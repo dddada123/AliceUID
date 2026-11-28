@@ -293,7 +293,21 @@ def light_texture_uri() -> str:
     return 'data:image/png;base64,' + base64.b64encode(output.getvalue()).decode('ascii')
 
 
-def apply_theme(context: dict, theme: str | None = None, *, scene_width=1000, scene_height=1400, with_wallpaper=True, boxes=None) -> dict:
+def configured_render_dpi() -> int:
+    try:
+        from ..nikke_config.config import AliceUIDConfig
+        dpi = int(AliceUIDConfig.get_config('AliceUID_RenderDpi').data or 144)
+        return max(72, min(288, dpi))
+    except (ImportError, AttributeError, KeyError, RuntimeError, TypeError, ValueError):
+        return 144
+
+
+def effective_dpr(dpi: int | None = None) -> float:
+    raw = configured_render_dpi() if dpi is None else int(dpi)
+    return max(1.0, min(3.0, float(raw) / 96.0))
+
+
+def apply_theme(context: dict, theme: str | None = None, *, scene_width=1000, scene_height=1400, with_wallpaper=True, boxes=None, dpi: int | None = None) -> dict:
     """Return a context copy with card_theme name, theme tokens and texture URI."""
     from .glass_settings import capture_glass, blur_radius
     from ..nikke_commands import command_prefix
@@ -312,26 +326,41 @@ def apply_theme(context: dict, theme: str | None = None, *, scene_width=1000, sc
                   soft='#334359' if dark else '#e6edf5',
                   texture_uri=light_texture_uri())
     from .glass import abstract_scene, apply_panel_blur, image_uri
+    dpr = effective_dpr(dpi)
+    phys_w = max(1, round(scene_width * dpr))
+    phys_h = max(1, round(scene_height * dpr))
+    # Cap backdrop pixels below wallpaper MAX_PIXELS (24M) for extra-tall cards
+    if phys_w * phys_h > 20_000_000:
+        scale_down = (20_000_000 / (phys_w * phys_h)) ** 0.5
+        phys_w = max(1, round(phys_w * scale_down))
+        phys_h = max(1, round(phys_h * scale_down))
+        box_scale = dpr * scale_down
+    else:
+        box_scale = dpr
     bg_source = 'local-card-bg'
     if with_wallpaper:
         from .wallpaper import wallpaper_scene
         from PIL import ImageFilter
         try:
-            scene = wallpaper_scene(scene_width, scene_height, theme)
+            scene = wallpaper_scene(phys_w, phys_h, theme)
         except FileNotFoundError:
-            scene = abstract_scene(scene_width, scene_height, theme)
+            scene = abstract_scene(phys_w, phys_h, theme)
             bg_source = 'abstract-fallback'
         bg_strength = context['glass_strength']
         card_blur = context['card_blur']
         if boxes:
             if bg_strength > 0:
-                scene = scene.filter(ImageFilter.GaussianBlur(blur_radius(bg_strength)))
+                scene = scene.filter(ImageFilter.GaussianBlur(blur_radius(bg_strength) * box_scale))
             if card_blur > 0:
-                scene = apply_panel_blur(scene, boxes, blur_radius(card_blur), theme=theme)
+                scaled_boxes = tuple(
+                    ((round(x * box_scale), round(y * box_scale), round(bw * box_scale), round(bh * box_scale)), max(1, round(r * box_scale)))
+                    for (x, y, bw, bh), r in boxes
+                )
+                scene = apply_panel_blur(scene, scaled_boxes, blur_radius(card_blur) * box_scale, theme=theme)
         else:
             effective = max(bg_strength, card_blur)
             if effective > 0:
-                scene = scene.filter(ImageFilter.GaussianBlur(blur_radius(effective)))
+                scene = scene.filter(ImageFilter.GaussianBlur(blur_radius(effective) * box_scale))
         photo_uri = image_uri(scene)
     else:
         photo_uri = ''

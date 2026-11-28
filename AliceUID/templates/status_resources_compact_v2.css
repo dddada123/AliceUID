@@ -40,22 +40,22 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
 .avatar-empty{font-weight:800;color:{{ accent }};font-size:19px}
 
 .res-id-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.res-eyebrow{font-size:8.5px;font-weight:800;letter-spacing:1.5px;color:{{ accent }}}
+.res-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.4px;color:{{ accent }}}
 .res-name{font-size:19px;font-weight:800;color:{{ lq.ink }};line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .res-meta-pills{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
 .meta-micro-pill{
   height:18px;padding:2px 7px 0;border-radius:6px;
   background:{{ lq.micro_pill_bg }};border:1px solid {{ lq.micro_pill_border }};
-  font-size:9.5px;font-weight:700;color:{{ lq.ink_soft }};
+  font-size:10px;font-weight:700;color:{{ lq.ink_soft }};
 }
-.meta-micro-pill img.micro-icon{width:10px;height:10px;flex:none;margin-top:-1px;display:block}
+.meta-micro-pill img.micro-icon{width:12px;height:12px;flex:none;margin-top:-1px;display:block}
 
 .res-summary{
   display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;
   padding-left:18px;height:50px;flex:none;border-left:1px dashed {{ lq.dashed_line }};
 }
 .res-summary h1{margin:0;font-size:21px;font-weight:800;color:{{ lq.ink }};line-height:24px}
-.res-brand{font-size:9.5px;font-weight:800;letter-spacing:1.2px;color:{{ accent }}}
+.res-brand{font-size:10px;font-weight:800;letter-spacing:1.2px;color:{{ accent }}}
 
 /* 2. 中段：左侧单列 5 项 + 右侧保管箱与产出融合卡 (690 x 272) */
 .mid-bento{width:690px;height:272px;display:flex;gap:12px;flex:none}
@@ -79,8 +79,8 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
   background:{{ lq.icon_stage_bg }};border:1px solid {{ lq.icon_stage_border }};
   display:flex;align-items:center;justify-content:center;
 }
-.res-icon-stage img{width:24px;height:24px;display:block}
-.res-item-name{font-size:12.5px;font-weight:800;color:{{ lq.ink }};line-height:15px;white-space:nowrap}
+.res-icon-stage img{width:24px;height:24px;object-fit:contain;display:block}
+.res-item-name{font-size:13px;font-weight:800;color:{{ lq.ink }};line-height:16px;white-space:nowrap}
 .res-amount{font-size:18px;font-weight:800;line-height:20px;color:{{ lq.ink }};font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;flex:none}
 
 /* 右侧保管箱容量 + 前哨基地产出融合卡 (402 x 272) */
@@ -93,10 +93,10 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
   padding-bottom:8px;border-bottom:1px dashed {{ lq.dashed_line }};
 }
 .storage-title-left{display:flex;align-items:center;gap:7px}
-.storage-title-icon{width:15px;height:15px;flex:none;display:block}
-.storage-title-left h2{margin:0;font-size:15px;font-weight:800;color:{{ lq.ink }};line-height:17px}
-.storage-state-pill{height:19px;padding:2px 7px 0;border-radius:6px;font-size:9.5px;font-weight:800}
-.storage-eyebrow{font-size:8.5px;font-weight:800;letter-spacing:1.1px;color:{{ lq.muted }}}
+.storage-title-icon{width:16px;height:16px;flex:none;display:block}
+.storage-title-left h2{margin:0;font-size:15px;font-weight:800;color:{{ lq.ink }};line-height:18px}
+.storage-state-pill{height:20px;padding:2px 8px 0;border-radius:6px;font-size:10px;font-weight:800}
+.storage-eyebrow{font-size:10px;font-weight:800;letter-spacing:1px;color:{{ lq.muted }}}
 
 /* 中段：左光学圆环 + 右 3 项保管箱产出 */
 .storage-mid{height:132px;display:flex;align-items:center;gap:14px;flex:none}
@@ -104,7 +104,7 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
 .ring-img{position:absolute;left:0;top:0;width:112px;height:112px;display:block}
 .ring-center{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1}
 .ring-pct{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;line-height:20px}
-.ring-sub{font-size:9px;font-weight:700;color:{{ lq.muted }};margin-top:3px}
+.ring-sub{font-size:10px;font-weight:700;color:{{ lq.muted }};margin-top:3px}
 
 .outpost-yields{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
 .yield-row{
@@ -118,9 +118,9 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
 .yield-bar.blue{background:{{ '#1565B4' if card_theme=='light' else '#6BC4FF' }}}
 .yield-left{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
 .yield-icon{width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center}
-.yield-icon img{width:22px;height:22px;display:block}
+.yield-icon img{width:22px;height:22px;object-fit:contain;display:block}
 .yield-name{font-size:12px;font-weight:800;color:{{ lq.ink }};white-space:nowrap}
-.yield-val{font-size:15.5px;font-weight:800;color:{{ lq.ink }};font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.yield-val{font-size:16px;font-weight:800;color:{{ lq.ink }};font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
 
 /* 底段：90% / 100% 预估双格 */
 .storage-estimates{
@@ -132,8 +132,8 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
   background:{{ lq.est_glass_bg }};border:1px solid {{ lq.est_glass_border }};
   display:flex;flex-direction:column;justify-content:center;gap:2px;
 }
-.est-label{font-size:9px;font-weight:700;color:{{ lq.muted }};line-height:11px}
-.est-val{font-size:11.5px;font-weight:800;color:{{ lq.ink }};line-height:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.est-label{font-size:10px;font-weight:700;color:{{ lq.muted }};line-height:12px}
+.est-val{font-size:12px;font-weight:800;color:{{ lq.ink }};line-height:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .storage-unknown-msg{
   height:50px;padding-top:8px;border-top:1px dashed {{ lq.dashed_line }};
   display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ lq.muted }};
@@ -144,8 +144,8 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
   width:690px;height:44px;padding:6px 16px;border-radius:15px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none;text-align:center;
 }
-.footer-line-1{font-size:9.5px;line-height:13px;color:{{ lq.ink_soft }};font-weight:600;white-space:nowrap}
-.footer-line-2{font-size:9.5px;line-height:13px;color:{{ lq.muted }};font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.footer-line-1{font-size:10px;line-height:13px;color:{{ lq.ink_soft }};font-weight:600;white-space:nowrap}
+.footer-line-2{font-size:10px;line-height:13px;color:{{ lq.muted }};font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* 4. 底部品牌胶囊 */
 .credit-row{height:22px;display:flex;align-items:center;justify-content:center;flex:none}

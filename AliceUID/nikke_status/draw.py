@@ -50,48 +50,45 @@ def _chevron_pattern_uri() -> str:
 
 
 @lru_cache(maxsize=32)
-def _crisp_icon_uri(path_str: str, css_px: int, dpr: float = 1.5) -> str:
-    """Pre-sample small resource icons to physical pixels with light unsharp mask."""
-    target = round(css_px * dpr)
-    with Image.open(path_str) as src:
-        im = src.convert('RGBA')
-        scale = min(target / im.width, target / im.height)
-        nw = max(1, round(im.width * scale))
-        nh = max(1, round(im.height * scale))
-        resized = im.resize((nw, nh), Image.Resampling.LANCZOS)
-        canvas = Image.new('RGBA', (target, target), (0, 0, 0, 0))
-        canvas.paste(resized, ((target - nw) // 2, (target - nh) // 2))
-        canvas = canvas.filter(ImageFilter.UnsharpMask(radius=0.8, percent=75, threshold=2))
-    buf = io.BytesIO()
-    canvas.save(buf, format='PNG')
-    return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode('ascii')
+def _raw_png_uri(path_str: str) -> str:
+    """Lossless original PNG data URI without pre-downsampling or unsharp ringing."""
+    return 'data:image/png;base64,' + base64.b64encode(Path(path_str).read_bytes()).decode('ascii')
 
 
-@lru_cache(maxsize=16)
-def _micro_icon_uri(kind: str, hex_color: str, size: int = 16) -> str:
+@lru_cache(maxsize=32)
+def _micro_icon_uri(kind: str, hex_color: str, css_size: int = 16, dpr: float = 2.0) -> str:
+    phys = max(1, round(css_size * dpr))
     s = 3
-    W = size * s
+    W = phys * s
     im = Image.new('RGBA', (W, W), (0, 0, 0, 0))
     draw = ImageDraw.Draw(im)
     rgb = tuple(int(hex_color.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
-    lw = max(3, round(1.5 * s))
+    unit = W / 16.0
+    lw = max(2, round(1.5 * unit))
     if kind == 'globe':
-        draw.ellipse((2 * s, 2 * s, 14 * s, 14 * s), outline=rgb, width=lw)
-        draw.line((2.5 * s, 8 * s, 13.5 * s, 8 * s), fill=rgb, width=lw)
-        draw.arc((5 * s, 2 * s, 11 * s, 14 * s), start=0, end=360, fill=rgb, width=lw)
+        draw.ellipse((2 * unit, 2 * unit, 14 * unit, 14 * unit), outline=rgb, width=lw)
+        draw.line((2.5 * unit, 8 * unit, 13.5 * unit, 8 * unit), fill=rgb, width=lw)
+        draw.arc((5 * unit, 2 * unit, 11 * unit, 14 * unit), start=0, end=360, fill=rgb, width=lw)
     elif kind == 'id':
-        draw.rounded_rectangle((2 * s, 3.5 * s, 14 * s, 12.5 * s), radius=2 * s, outline=rgb, width=lw)
-        draw.line((4.5 * s, 6.8 * s, 11.5 * s, 6.8 * s), fill=rgb, width=lw)
-        draw.line((4.5 * s, 9.5 * s, 9.2 * s, 9.5 * s), fill=rgb, width=lw)
+        draw.rounded_rectangle((2 * unit, 3.5 * unit, 14 * unit, 12.5 * unit), radius=2 * unit, outline=rgb, width=lw)
+        draw.line((4.5 * unit, 6.8 * unit, 11.5 * unit, 6.8 * unit), fill=rgb, width=lw)
+        draw.line((4.5 * unit, 9.5 * unit, 9.2 * unit, 9.5 * unit), fill=rgb, width=lw)
     elif kind == 'battery':
-        draw.rounded_rectangle((2 * s, 4 * s, 12.5 * s, 12 * s), radius=2 * s, outline=rgb, width=lw)
-        draw.rounded_rectangle((12.5 * s, 6.4 * s, 14.5 * s, 9.6 * s), radius=s, fill=rgb)
-        draw.line((5 * s, 6.5 * s, 5 * s, 9.5 * s), fill=rgb, width=lw)
-        draw.line((7.6 * s, 6.5 * s, 7.6 * s, 9.5 * s), fill=rgb, width=lw)
-    out = im.resize((size, size), Image.Resampling.LANCZOS)
+        draw.rounded_rectangle((2 * unit, 4 * unit, 12.5 * unit, 12 * unit), radius=2 * unit, outline=rgb, width=lw)
+        draw.rounded_rectangle((12.5 * unit, 6.4 * unit, 14.5 * unit, 9.6 * unit), radius=max(1, round(unit)), fill=rgb)
+        draw.line((5 * unit, 6.5 * unit, 5 * unit, 9.5 * unit), fill=rgb, width=lw)
+        draw.line((7.6 * unit, 6.5 * unit, 7.6 * unit, 9.5 * unit), fill=rgb, width=lw)
+    out = im.resize((phys, phys), Image.Resampling.LANCZOS)
     buf = io.BytesIO()
     out.save(buf, format='PNG')
     return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode('ascii')
+
+
+def _resource_render_dpi(context: dict | None = None) -> int:
+    if context and isinstance(context.get('render_dpi'), int):
+        return max(72, min(288, context['render_dpi']))
+    from ..nikke_render.theme import configured_render_dpi
+    return max(192, configured_render_dpi())
 
 
 def _optical_ring_uri(
@@ -285,10 +282,14 @@ def status_html(context, theme=None):
     context = copy.deepcopy(context)
     resolved_theme = theme or context.get('card_theme')
     if context.get('kind') == 'resources':
+        from ..nikke_render.theme import effective_dpr
+        render_dpi = _resource_render_dpi(context)
+        dpr = effective_dpr(render_dpi)
+        ring_phys = max(112, round(112 * dpr))
         resource_layout = get_resource_card_layout(context.get('resource_layout'))
         scene_h = 626 if resource_layout == '详细' else 492
         boxes = _BOXES_DETAIL if resource_layout == '详细' else _BOXES_COMPACT
-        context = apply_theme(context, resolved_theme, scene_width=730, scene_height=scene_h, boxes=boxes)
+        context = apply_theme(context, resolved_theme, scene_width=730, scene_height=scene_h, boxes=boxes, dpi=render_dpi)
         color = context['card_theme']
         accent = '#1565B4' if color == 'light' else '#6BC4FF'
         palette = v2_theme_tokens('Water', color, transparency=context.get('card_transparency'))['palette']
@@ -298,10 +299,10 @@ def status_html(context, theme=None):
         from ..nikke_resource.media import media_path
         for item in context.get('items', []):
             path = media_path('assets/status') / item['icon_name']
-            uri = 'data:image/png;base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
+            uri = _raw_png_uri(str(path))
             item['icon_url'] = uri
-            item['crisp_24_url'] = _crisp_icon_uri(str(path), 24, 1.5)
-            item['crisp_22_url'] = _crisp_icon_uri(str(path), 22, 1.5)
+            item['crisp_24_url'] = uri
+            item['crisp_22_url'] = uri
             cat, hl = _RESOURCE_META.get(item.get('name'), ('游戏资源', ''))
             item.setdefault('category', cat)
             item.setdefault('highlight', hl)
@@ -325,9 +326,9 @@ def status_html(context, theme=None):
         context['font_family'] = 'MiSans'
         context['credit_timestamp'] = datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d·%H:%M')
         context['chevron_pattern_uri'] = _chevron_pattern_uri()
-        context['icon_region_uri'] = _micro_icon_uri('globe', lq['ink_soft'], 11)
-        context['icon_uid_uri'] = _micro_icon_uri('id', lq['ink_soft'], 11)
-        context['icon_battery_uri'] = _micro_icon_uri('battery', accent, 16)
+        context['icon_region_uri'] = _micro_icon_uri('globe', lq['ink_soft'], 12, dpr)
+        context['icon_uid_uri'] = _micro_icon_uri('id', lq['ink_soft'], 12, dpr)
+        context['icon_battery_uri'] = _micro_icon_uri('battery', accent, 16, dpr)
 
         raw_color = str(context.get('storage_color') or '').lower()
         if not context.get('storage_known'):
@@ -336,7 +337,7 @@ def status_html(context, theme=None):
             context['storage_badge_bg'] = lq['est_glass_bg']
             context['storage_badge_border'] = lq['est_glass_border']
             context['storage_fill_gradient'] = accent
-            context['storage_ring_uri'] = _optical_ring_uri(0.0, (99, 200, 255), (29, 114, 210), color, size=112)
+            context['storage_ring_uri'] = _optical_ring_uri(0.0, (99, 200, 255), (29, 114, 210), color, size=ring_phys)
             context['ring_sub_text'] = '未知'
             context['est_90_color'] = lq['ink']
             context['est_full_color'] = lq['ink']
@@ -348,7 +349,7 @@ def status_html(context, theme=None):
             context['storage_badge_border'] = 'rgba(216,75,80,0.34)' if color == 'light' else 'rgba(255,110,116,0.40)'
             context['storage_fill_gradient'] = 'linear-gradient(90deg, #D84B50, #FF7A7F)'
             pct = float(Decimal(context['storage_width']))
-            context['storage_ring_uri'] = _optical_ring_uri(pct, (255, 148, 152), (216, 67, 78), color, size=112)
+            context['storage_ring_uri'] = _optical_ring_uri(pct, (255, 148, 152), (216, 67, 78), color, size=ring_phys)
             context['ring_sub_text'] = '已满仓' if pct >= 100 else '即将满仓'
             context['est_90_color'] = c
             context['est_full_color'] = c
@@ -360,7 +361,7 @@ def status_html(context, theme=None):
             context['storage_badge_border'] = 'rgba(227,147,39,0.32)' if color == 'light' else 'rgba(246,184,86,0.40)'
             context['storage_fill_gradient'] = 'linear-gradient(90deg, #E39327, #F6C15C)'
             pct = float(Decimal(context['storage_width']))
-            context['storage_ring_uri'] = _optical_ring_uri(pct, (246, 193, 92), (227, 147, 39), color, size=112)
+            context['storage_ring_uri'] = _optical_ring_uri(pct, (246, 193, 92), (227, 147, 39), color, size=ring_phys)
             context['ring_sub_text'] = '较高水位'
             context['est_90_color'] = c
             context['est_full_color'] = lq['ink']
@@ -371,7 +372,7 @@ def status_html(context, theme=None):
             context['storage_badge_border'] = 'rgba(21,101,180,0.32)' if color == 'light' else 'rgba(107,196,255,0.34)'
             context['storage_fill_gradient'] = 'linear-gradient(90deg, #1E7AD4, #4CA5F5)'
             pct = float(Decimal(context['storage_width']))
-            context['storage_ring_uri'] = _optical_ring_uri(pct, (99, 200, 255), (29, 114, 210), color, size=112)
+            context['storage_ring_uri'] = _optical_ring_uri(pct, (99, 200, 255), (29, 114, 210), color, size=ring_phys)
             context['ring_sub_text'] = '充能中'
             context['est_90_color'] = lq['ink']
             context['est_full_color'] = lq['ink']
@@ -395,7 +396,7 @@ async def draw_status(context, *, owner_key):
     font = resolve_font()
     resource_layout = get_resource_card_layout(context.get('resource_layout')) if context.get('kind') == 'resources' else None
     stable = dict(
-        context, render_version='alice-v1403-liquid-status-1', theme_mode=mode,
+        context, render_version='alice-v1406-sharp-1', theme_mode=mode,
         language=get_card_language(), font=font.fingerprint, owner=owner_key,
     )
     stable['presentation'] = status_style_key(layout=resource_layout)
@@ -412,8 +413,10 @@ async def draw_status(context, *, owner_key):
             return cached
 
     async def render():
-        root_width = 730 if context.get('kind') == 'resources' else 800
-        png = await render_html(status_html(context, get_card_theme(mode)), root_width=root_width)
+        is_res = context.get('kind') == 'resources'
+        root_width = 730 if is_res else 800
+        render_dpi = _resource_render_dpi(context) if is_res else None
+        png = await render_html(status_html(context, get_card_theme(mode)), root_width=root_width, dpi=render_dpi)
         if _epochs.get(owner, 0) != epoch:
             raise ValueError('绑定已更新，旧状态图已失效。')
         if store is not None:

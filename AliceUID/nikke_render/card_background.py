@@ -67,33 +67,38 @@ def compact_geometry(aggregate_count=0):
 
 
 @lru_cache(maxsize=18)
-def _backdrop(path_string,mtime_ns,size,width,height,boxes,theme,strength):
+def _backdrop(path_string,mtime_ns,size,width,height,boxes,theme,strength,dpr=1.0):
     path=Path(path_string)
     with Image.open(path) as original:
         source=original.convert('RGBA')
-    # Fill horizontally with uniform scaling, crop vertically; never stretch axes.
+    # Single-step scale to exact output physical pixels (shrink if wider, stretch if narrower)
     scale=max(width/source.width,height/source.height)
     source=source.resize((round(source.width*scale),round(source.height*scale)),Image.Resampling.LANCZOS)
     x=max(0,(source.width-width)//2)
     y=max(0,round((source.height-height)*.46))
     scene=source.crop((x,y,x+width,y+height))
-    scene=scene.filter(ImageFilter.GaussianBlur(blur_radius(strength)))
+    if strength > 0:
+        scene=scene.filter(ImageFilter.GaussianBlur(blur_radius(strength)*dpr))
     # Only a light veil; CSS .bento-card/.gear draws the glass panels cleanly.
     veil=(4,10,22,22) if theme=='dark' else (250,253,255,18)
     scene=Image.alpha_composite(scene,Image.new('RGBA',scene.size,veil))
     return image_uri(scene)
 
 
-def compact_backdrop(theme,geometry,strength=0):
+def compact_backdrop(theme,geometry,strength=0,*,dpi=None):
+    from .theme import effective_dpr
+    dpr = effective_dpr(dpi)
+    phys_w = max(1, round(geometry.width * dpr))
+    phys_h = max(1, round(geometry.height * dpr))
     try:
         chosen=choose_background(theme)
         stat=chosen.stat()
         return {'compact_background_uri':_backdrop(str(chosen.resolve()),stat.st_mtime_ns,stat.st_size,
-                  geometry.width,geometry.height,geometry.boxes,theme,strength),
+                  phys_w,phys_h,geometry.boxes,theme,strength,dpr),
                 'compact_background_name':chosen.name,'compact_geometry':geometry}
     except (ValueError, OSError):
         from .glass import abstract_scene
-        scene = abstract_scene(geometry.width, geometry.height, theme)
+        scene = abstract_scene(phys_w, phys_h, theme)
         return {'compact_background_uri': image_uri(scene),
                 'compact_background_name': 'abstract-fallback', 'compact_geometry': geometry}
 
@@ -119,29 +124,33 @@ def wide_background_candidates(theme=None):
 
 
 @lru_cache(maxsize=18)
-def _wide_photo(path_string,mtime_ns,size,strength=0):
+def _wide_photo(path_string,mtime_ns,size,width,height,strength=0,dpr=1.0):
     from PIL import ImageOps
     with Image.open(path_string) as original:
-        scene = ImageOps.fit(original.convert('RGB'), (WIDE_WIDTH,WIDE_HEIGHT),
+        scene = ImageOps.fit(original.convert('RGB'), (width, height),
                              method=Image.Resampling.LANCZOS, centering=(.5,.5))
     if strength > 0:
-        scene = scene.filter(ImageFilter.GaussianBlur(blur_radius(strength)))
+        scene = scene.filter(ImageFilter.GaussianBlur(blur_radius(strength)*dpr))
     return image_uri(scene)
 
 
-def wide_backdrop(theme='light', strength=0, *, background_name=None):
-    """Sharp full-bleed photo with fallback to abstract aurora when gallery is not yet ready."""
+def wide_backdrop(theme='light', strength=0, *, background_name=None, dpi=None):
+    """Single-step scale to exact output physical pixels (shrink if wider, stretch if narrower)."""
+    from .theme import effective_dpr
+    dpr = effective_dpr(dpi)
+    phys_w = max(1, round(WIDE_WIDTH * dpr))
+    phys_h = max(1, round(WIDE_HEIGHT * dpr))
     choices = wide_background_candidates(theme)
     if not choices:
         from .glass import abstract_scene
-        return dict(wide_background_uri=image_uri(abstract_scene(WIDE_WIDTH, WIDE_HEIGHT, theme)),
+        return dict(wide_background_uri=image_uri(abstract_scene(phys_w, phys_h, theme)),
                     wide_background_name='abstract-fallback')
     chosen = next((p for p in choices if p.name == background_name), None) or random.choice(choices)
     try:
         stat = chosen.stat()
-        return dict(wide_background_uri=_wide_photo(str(chosen.resolve()), stat.st_mtime_ns, stat.st_size, strength),
+        return dict(wide_background_uri=_wide_photo(str(chosen.resolve()), stat.st_mtime_ns, stat.st_size, phys_w, phys_h, strength, dpr),
                     wide_background_name=chosen.name)
     except OSError:
         from .glass import abstract_scene
-        return dict(wide_background_uri=image_uri(abstract_scene(WIDE_WIDTH, WIDE_HEIGHT, theme)),
+        return dict(wide_background_uri=image_uri(abstract_scene(phys_w, phys_h, theme)),
                     wide_background_name='abstract-fallback')

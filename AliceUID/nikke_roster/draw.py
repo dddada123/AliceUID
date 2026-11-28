@@ -185,7 +185,7 @@ def render_roster_html(context):
     if width * height > MAX_PIXELS:
         raise ValueError('角色数量超出完整长图安全限制，未生成截断图片。')
     grid_width = cols * ICON + (cols - 1) * GAP
-    prepared = apply_theme(context, context.get('card_theme'), scene_width=width, scene_height=height)
+    prepared = apply_theme(context, context.get('card_theme'), scene_width=width, scene_height=height, dpi=96)
     prepared.update(v2_theme_tokens(None, prepared['card_theme']))
     prepared['font_family'] = 'MiSans'
     prepared['credit_timestamp'] = datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d·%H:%M')
