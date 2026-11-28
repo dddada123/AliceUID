@@ -1,17 +1,25 @@
-"""External gallery & font sync engine with 3-tier fallback and CDN speedtest."""
+"""External gallery & font sync engine with remote manifest, 3-tier fallback, and CDN speedtest."""
 from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 import hashlib
+import ipaddress
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import time
 from typing import Any
 from urllib.parse import quote, urljoin, urlparse
 
 import httpx
+
+REMOTE_REPO = 'dddada123/AliceUID_PIC'
+REMOTE_BRANCH = 'main'
+REMOTE_MANIFEST_FILE = 'pic_manifest.json'
+CACHE_MANIFEST_NAME = 'pic_manifest.cache.json'
+_BJ_TZ = timezone(timedelta(hours=8))
 
 MIRROR_NODES = (
     'gh-proxy.com',
@@ -35,6 +43,9 @@ _GITHUB_ALLOWED_HOSTS = {
     *MIRROR_NODES,
 }
 
+_ALLOWED_ASSET_PREFIXES = ('aliceuid_pic/', 'formts/')
+_ALLOWED_ASSET_EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.ttf', '.otf', '.ttc'}
+
 _SYNC_LOCK = asyncio.Lock()
 _BEST_NODE_CACHE: tuple[str, float] | None = None
 _BEST_NODE_TTL = 1800.0
@@ -47,8 +58,11 @@ class SyncReport:
     total: int = 0
     already: int = 0
     downloaded: int = 0
+    updated: int = 0
     failed: int = 0
     used_mirror: str = ''
+    manifest_source: str = 'bundled'
+    manifest_changed: bool = False
     errors: list[str] = field(default_factory=list)
 
     @property
@@ -56,24 +70,117 @@ class SyncReport:
         return self.failed == 0
 
 
-def _manifest_path() -> Path:
+def _bundled_manifest_path() -> Path:
     return Path(__file__).resolve().parents[1] / 'data' / 'pic_manifest.json'
 
 
-def load_pic_manifest() -> dict[str, Any]:
-    p = _manifest_path()
-    if not p.is_file():
-        return {'schema_version': 1, 'repo': 'dddada123/AliceUID_PIC', 'branch': 'main', 'probe_file': 'README.md', 'assets': []}
-    return json.loads(p.read_text('utf-8'))
-
-
-def _resource_root() -> Path:
+def _resource_root() -> Path | None:
     from .media import external_resource_root
     ext = external_resource_root()
     if ext is not None:
         return ext
-    from ..nikke_config.config import RESOURCE_PATH
-    return RESOURCE_PATH
+    try:
+        from ..nikke_config.config import RESOURCE_PATH
+        return RESOURCE_PATH
+    except (ImportError, AttributeError, RuntimeError):
+        return None
+
+
+def _is_safe_rel_path(rel: str) -> bool:
+    if not rel or '\\' in rel or rel.startswith('/') or '\x00' in rel:
+        return False
+    p = PurePosixPath(rel)
+    if '..' in p.parts or p.is_absolute():
+        return False
+    if not any(rel.startswith(prefix) for prefix in _ALLOWED_ASSET_PREFIXES):
+        return False
+    return p.suffix.lower() in _ALLOWED_ASSET_EXTS
+
+
+def _is_safe_public_https(url: str) -> bool:
+    if not url:
+        return True
+    try:
+        parsed = urlparse(url)
+    except Exception:
+        return False
+    if parsed.scheme != 'https' or not parsed.hostname:
+        return False
+    if parsed.port not in (None, 443):
+        return False
+    host = parsed.hostname.lower()
+    if host in ('localhost', 'localhost.localdomain') or host.endswith('.local'):
+        return False
+    try:
+        ip = ipaddress.ip_address(host)
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+            return False
+    except ValueError:
+        pass
+    return True
+
+
+def _validate_manifest(raw: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(raw, dict) or not isinstance(raw.get('assets'), list):
+        raise ValueError('Manifest must be a dict with an assets list')
+    clean_assets = []
+    for item in raw['assets']:
+        if not isinstance(item, dict):
+            continue
+        repo_path = str(item.get('repo_path') or '').strip()
+        local_path = str(item.get('local_path') or repo_path).strip()
+        if not (_is_safe_rel_path(repo_path) and _is_safe_rel_path(local_path)):
+            continue
+        img_url = str(item.get('imagehost_url') or '').strip()
+        if img_url and not _is_safe_public_https(img_url):
+            img_url = ''
+        clean_assets.append({
+            'id': str(item.get('id') or Path(local_path).stem),
+            'category': str(item.get('category') or 'other'),
+            'repo_path': repo_path,
+            'local_path': local_path,
+            'imagehost_url': img_url,
+            'sha256': str(item.get('sha256') or '').strip().lower(),
+            'size': int(item.get('size') or 0),
+        })
+    return {
+        'schema_version': int(raw.get('schema_version') or 1),
+        'repo': REMOTE_REPO,
+        'branch': REMOTE_BRANCH,
+        'probe_file': str(raw.get('probe_file') or 'README.md'),
+        'assets': clean_assets,
+        'synced_at': str(raw.get('synced_at') or ''),
+    }
+
+
+def _manifest_digest(manifest: dict[str, Any]) -> str:
+    canonical = {k: v for k, v in manifest.items() if k != 'synced_at'}
+    return hashlib.sha256(json.dumps(canonical, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()
+
+
+def load_pic_manifest_with_source(resource_root: Path | None = None) -> tuple[dict[str, Any], str]:
+    root = resource_root or _resource_root()
+    if root is not None:
+        cache_path = root / CACHE_MANIFEST_NAME
+        if cache_path.is_file():
+            try:
+                data = _validate_manifest(json.loads(cache_path.read_text('utf-8')))
+                if data['assets']:
+                    return data, 'cache'
+            except Exception:
+                pass
+    bundled = _bundled_manifest_path()
+    if bundled.is_file():
+        try:
+            return _validate_manifest(json.loads(bundled.read_text('utf-8'))), 'bundled'
+        except Exception:
+            pass
+    return {'schema_version': 1, 'repo': REMOTE_REPO, 'branch': REMOTE_BRANCH, 'probe_file': 'README.md', 'assets': []}, 'bundled'
+
+
+def load_pic_manifest(resource_root: Path | None = None) -> dict[str, Any]:
+    manifest, _ = load_pic_manifest_with_source(resource_root=resource_root)
+    return manifest
 
 
 def _mirror_mode(choice: str | None = None) -> str:
@@ -84,6 +191,15 @@ def _mirror_mode(choice: str | None = None) -> str:
         except Exception:
             choice = 'gh-proxy.com (推荐)'
     return MIRROR_OPTION_MAP.get(choice, 'gh-proxy.com')
+
+
+def _mirror_order(mode: str, best_node: str | None = None) -> list[str]:
+    if mode == 'auto':
+        lead = best_node or MIRROR_NODES[0]
+        return [lead] + [n for n in MIRROR_NODES if n != lead] + ['direct']
+    if mode == 'direct':
+        return ['direct'] + list(MIRROR_NODES)
+    return [mode] + [n for n in MIRROR_NODES if n != mode] + ['direct']
 
 
 def _raw_url(repo: str, branch: str, repo_path: str) -> str:
@@ -99,10 +215,8 @@ def _allowed_hosts(manifest: dict[str, Any]) -> set[str]:
     hosts = set(_GITHUB_ALLOWED_HOSTS)
     for item in manifest.get('assets') or ():
         img_url = str(item.get('imagehost_url') or '').strip()
-        if img_url:
-            parsed = urlparse(img_url)
-            if parsed.scheme == 'https' and parsed.hostname:
-                hosts.add(parsed.hostname.lower())
+        if _is_safe_public_https(img_url) and img_url:
+            hosts.add(urlparse(img_url).hostname.lower())
     return hosts
 
 
@@ -163,12 +277,8 @@ async def select_best_mirror(manifest: dict[str, Any], *, force_retest: bool = F
         if now - ts < _BEST_NODE_TTL:
             return cached_node
 
-    probe_url = _raw_url(
-        manifest.get('repo', 'dddada123/AliceUID_PIC'),
-        manifest.get('branch', 'main'),
-        manifest.get('probe_file', 'README.md'),
-    )
-    allowed = _allowed_hosts(manifest)
+    probe_url = _raw_url(REMOTE_REPO, REMOTE_BRANCH, manifest.get('probe_file', 'README.md'))
+    allowed = set(_GITHUB_ALLOWED_HOSTS)
 
     async def probe(node: str) -> tuple[str, float]:
         t0 = time.monotonic()
@@ -220,9 +330,60 @@ def invalidate_mirror_cache() -> None:
     _BEST_NODE_CACHE = None
 
 
+def _atomic_write(target: Path, data: bytes) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_name(f'.{target.name}.{os.getpid()}.tmp')
+    tmp.write_bytes(data)
+    os.replace(tmp, target)
+
+
+def _file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open('rb') as f:
+        while True:
+            chunk = f.read(65536)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest().lower()
+
+
+async def fetch_remote_manifest(
+    mirror_order: list[str],
+    resource_root: Path,
+) -> tuple[dict[str, Any] | None, bool]:
+    """Fetch remote pic_manifest.json with minute-level cache busting; return (manifest, changed)."""
+    raw = _raw_url(REMOTE_REPO, REMOTE_BRANCH, REMOTE_MANIFEST_FILE)
+    bust = int(time.time() // 60)
+    raw_busted = f'{raw}?t={bust}'
+    allowed = set(_GITHUB_ALLOWED_HOSTS)
+
+    for node in mirror_order:
+        url = raw_busted if node == 'direct' else _mirror_url(node, raw_busted)
+        use_env = node == 'direct'
+        try:
+            data = await _fetch_https_bytes(url, allowed, trust_env=use_env, timeout_s=15.0)
+            parsed = _validate_manifest(json.loads(data.decode('utf-8')))
+            if not parsed['assets']:
+                continue
+            prev, prev_src = load_pic_manifest_with_source(resource_root)
+            changed = prev_src != 'cache' or _manifest_digest(parsed) != _manifest_digest(prev)
+            parsed['synced_at'] = datetime.now(_BJ_TZ).strftime('%Y-%m-%d %H:%M:%S')
+            _atomic_write(
+                resource_root / CACHE_MANIFEST_NAME,
+                (json.dumps(parsed, ensure_ascii=False, indent=2) + '\n').encode('utf-8'),
+            )
+            return parsed, changed
+        except Exception:
+            if node != 'direct':
+                invalidate_mirror_cache()
+            continue
+    return None, False
+
+
 def inspect_gallery_status(resource_root: Path | None = None) -> tuple[int, int, list[dict[str, Any]]]:
     root = resource_root or _resource_root()
-    manifest = load_pic_manifest()
+    manifest = load_pic_manifest(root)
     assets = manifest.get('assets') or []
     missing = []
     present = 0
@@ -235,35 +396,28 @@ def inspect_gallery_status(resource_root: Path | None = None) -> tuple[int, int,
     return len(assets), present, missing
 
 
-def _atomic_write(target: Path, data: bytes) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    tmp = target.with_name(f'.{target.name}.{os.getpid()}.tmp')
-    tmp.write_bytes(data)
-    os.replace(tmp, target)
-
-
 async def _download_single_asset(
     item: dict[str, Any],
     manifest: dict[str, Any],
     allowed: set[str],
     mirror_order: list[str],
 ) -> tuple[bytes, str]:
-    repo = manifest.get('repo', 'dddada123/AliceUID_PIC')
-    branch = manifest.get('branch', 'main')
+    repo = manifest.get('repo', REMOTE_REPO)
+    branch = manifest.get('branch', REMOTE_BRANCH)
     repo_path = item['repo_path']
     expected_sha = str(item.get('sha256') or '').strip()
     raw = _raw_url(repo, branch, repo_path)
 
     candidates: list[tuple[str, str, bool]] = []
     img_url = str(item.get('imagehost_url') or '').strip()
-    if img_url:
+    if img_url and _is_safe_public_https(img_url):
         candidates.append((img_url, 'imagehost', False))
     for node in mirror_order:
         if node == 'direct':
             candidates.append((raw, 'github-direct', True))
         else:
             candidates.append((_mirror_url(node, raw), f'mirror:{node}', False))
-    if ('direct' not in mirror_order):
+    if 'direct' not in mirror_order:
         candidates.append((raw, 'github-direct', True))
 
     last_err = 'unknown'
@@ -285,48 +439,73 @@ async def sync_missing_assets(
     force: bool = False,
     mirror_choice: str | None = None,
     resource_root: Path | None = None,
+    check_remote: bool = True,
 ) -> SyncReport:
-    """Download missing (or all when force=True) gallery/font assets into MAIN_PATH/resource."""
+    """Sync against latest remote manifest (additions + SHA-256 updates); never delete user uploads."""
     root = resource_root or _resource_root()
-    manifest = load_pic_manifest()
-    assets = manifest.get('assets') or []
-    report = SyncReport(total=len(assets))
-    if not assets:
-        return report
-
     async with _SYNC_LOCK:
-        targets = assets if force else [
-            item for item in assets
-            if not (root / item['local_path']).is_file() or (root / item['local_path']).stat().st_size == 0
-        ]
-        report.already = len(assets) - len(targets)
-        if not targets:
-            report.used_mirror = _mirror_mode(mirror_choice)
-            return report
-
+        local_manifest, local_src = load_pic_manifest_with_source(root)
         mode = _mirror_mode(mirror_choice)
         if mode == 'auto':
-            best = await select_best_mirror(manifest)
-            mirror_order = [best] + [n for n in MIRROR_NODES if n != best] + ['direct']
-            report.used_mirror = f'auto({best})'
-        elif mode == 'direct':
-            mirror_order = ['direct'] + list(MIRROR_NODES)
-            report.used_mirror = 'direct'
+            best = await select_best_mirror(local_manifest)
+            mirror_order = _mirror_order('auto', best)
+            used_mirror = f'auto({best})'
         else:
-            mirror_order = [mode] + [n for n in MIRROR_NODES if n != mode] + ['direct']
-            report.used_mirror = mode
+            mirror_order = _mirror_order(mode)
+            used_mirror = mode
+
+        manifest = local_manifest
+        manifest_source = local_src
+        manifest_changed = False
+        if check_remote:
+            remote_manifest, changed = await fetch_remote_manifest(mirror_order, root)
+            if remote_manifest is not None:
+                manifest = remote_manifest
+                manifest_source = 'remote'
+                manifest_changed = changed
+
+        assets = manifest.get('assets') or []
+        report = SyncReport(
+            total=len(assets),
+            used_mirror=used_mirror,
+            manifest_source=manifest_source,
+            manifest_changed=manifest_changed,
+        )
+        if not assets:
+            return report
+
+        targets: list[tuple[dict[str, Any], bool]] = []
+        for item in assets:
+            dest = root / item['local_path']
+            if force:
+                targets.append((item, dest.is_file()))
+            elif not dest.is_file() or dest.stat().st_size == 0:
+                targets.append((item, False))
+            else:
+                expected_sha = str(item.get('sha256') or '').strip().lower()
+                if expected_sha and _file_sha256(dest) != expected_sha:
+                    targets.append((item, True))
+                else:
+                    report.already += 1
+
+        if not targets:
+            return report
 
         allowed = _allowed_hosts(manifest)
-        for item in targets:
+        for item, is_update in targets:
             dest = root / item['local_path']
             try:
                 data, _src = await _download_single_asset(item, manifest, allowed, mirror_order)
                 _atomic_write(dest, data)
-                report.downloaded += 1
+                if is_update:
+                    report.updated += 1
+                else:
+                    report.downloaded += 1
             except Exception as exc:
                 report.failed += 1
                 report.errors.append(f"{item['local_path']}: {exc}")
-        if report.downloaded > 0:
+
+        if report.downloaded > 0 or report.updated > 0:
             try:
                 from ..nikke_render.fonts import _read_font
                 _read_font.cache_clear()
@@ -335,42 +514,52 @@ async def sync_missing_assets(
         return report
 
 
-async def _startup_sync_runner() -> None:
+async def _scheduled_sync_runner(trigger: str = 'startup') -> None:
     try:
         from gsuid_core.logger import logger
-        total, present, missing = inspect_gallery_status()
-        if not missing:
-            logger.info(f'[AliceUID] 外置图库与字体检查完成：已全部就绪 ({present}/{total})')
-            return
-        logger.info(f'[AliceUID] 检测到外置图库/字体缺失 {len(missing)}/{total} 项，开始后台静默拉取...')
         rep = await sync_missing_assets()
-        logger.info(
-            f'[AliceUID] 外置图库后台同步完成: 已就绪={rep.already + rep.downloaded}/{rep.total}, '
-            f'本次下载={rep.downloaded}, 失败={rep.failed}, 节点={rep.used_mirror}'
-        )
+        if trigger == 'startup' or rep.manifest_changed or rep.downloaded or rep.updated or rep.failed:
+            logger.info(
+                f'[AliceUID] 外置图库同步({trigger})完成: 清单={rep.manifest_source}, '
+                f'已就绪={rep.already + rep.downloaded + rep.updated}/{rep.total}, '
+                f'新增={rep.downloaded}, 更新={rep.updated}, 失败={rep.failed}, 节点={rep.used_mirror}'
+            )
         if rep.errors:
             logger.warning('[AliceUID] 外置图库部分拉取失败: ' + ' ; '.join(rep.errors[:5]))
     except Exception as exc:
         try:
             from gsuid_core.logger import logger
-            logger.warning(f'[AliceUID] 外置图库后台同步异常: {type(exc).__name__}: {exc}')
+            logger.warning(f'[AliceUID] 外置图库同步({trigger})异常: {type(exc).__name__}: {exc}')
         except Exception:
             pass
 
 
 def schedule_startup_sync(scheduler=None) -> None:
-    """Register a one-shot startup sync job on GsCore's shared AsyncIOScheduler."""
+    """Register startup one-shot sync and daily 04:30 CST manifest re-scan on GsCore's scheduler."""
     global _STARTUP_TASK
-    from datetime import datetime, timedelta, timezone
     try:
         if scheduler is None:
             from gsuid_core.aps import scheduler
         scheduler.add_job(
-            _startup_sync_runner,
+            _scheduled_sync_runner,
             'date',
+            args=('startup',),
             run_date=datetime.now(timezone.utc) + timedelta(seconds=2),
             id='aliceuid-pic-startup-sync',
             name='AliceUID外置图库与字体启动补齐',
+            replace_existing=True,
+            max_instances=1,
+            coalesce=True,
+        )
+        scheduler.add_job(
+            _scheduled_sync_runner,
+            'cron',
+            args=('daily',),
+            hour=4,
+            minute=30,
+            timezone='Asia/Shanghai',
+            id='aliceuid-pic-daily-sync',
+            name='AliceUID外置图库每日静默巡检',
             replace_existing=True,
             max_instances=1,
             coalesce=True,
@@ -384,4 +573,4 @@ def schedule_startup_sync(scheduler=None) -> None:
         return
     if _STARTUP_TASK is not None and not _STARTUP_TASK.done():
         return
-    _STARTUP_TASK = loop.create_task(_startup_sync_runner())
+    _STARTUP_TASK = loop.create_task(_scheduled_sync_runner('startup'))

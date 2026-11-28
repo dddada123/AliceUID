@@ -73,12 +73,14 @@ async def sync_gallery_cmd(bot, ev):
         return
     from ..nikke_resource.pic_sync import sync_missing_assets
     force = '强制' in (ev.text or '')
-    await bot.send('开始检查并同步外置图库与字体（图床优先 → GitHub 镜像 → 原生兜底），请稍候...')
+    await bot.send('开始重扫远端图库清单并同步素材（图床优先 → GitHub 镜像 → 原生兜底），请稍候...')
     rep = await sync_missing_assets(force=force)
+    src_label = {'remote': '远端最新清单', 'cache': '本地缓存清单（远端暂不可达）', 'bundled': '内置保底清单'}.get(rep.manifest_source, rep.manifest_source)
     msg = (
         f'[AliceUID·图库同步完成]\n'
+        f'• 清单来源：{src_label}\n'
         f'• 使用节点：{rep.used_mirror}\n'
-        f'• 清单总数：{rep.total} ｜ 已存在：{rep.already} ｜ 本次下载：{rep.downloaded} ｜ 失败：{rep.failed}'
+        f'• 清单总数：{rep.total} ｜ 新增：{rep.downloaded} ｜ 更新：{rep.updated} ｜ 已就绪：{rep.already} ｜ 失败：{rep.failed}'
     )
     if rep.errors:
         msg += '\n• 失败明细（前3条）：' + '；'.join(rep.errors[:3])

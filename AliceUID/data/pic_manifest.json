@@ -210,15 +210,6 @@
       "imagehost_url": "",
       "sha256": "7bcbe4abf9e73fb3e5edc9efbde98d83b025aaf0afe5e5ac5ab59dddf5c1be8c",
       "size": 7581152
-    },
-    {
-      "id": "font_sanjiruiheijianti-chaocu-2",
-      "category": "font",
-      "repo_path": "formts/SanJiRuiHeiJianTi-ChaoCu-2.ttf",
-      "local_path": "formts/SanJiRuiHeiJianTi-ChaoCu-2.ttf",
-      "imagehost_url": "",
-      "sha256": "03508d4491b7d7400d19434504665235d2d76d7dfedad8f54dc98bc25e9861fb",
-      "size": 3165788
     }
   ]
 }

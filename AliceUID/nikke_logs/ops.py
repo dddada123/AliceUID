@@ -118,13 +118,16 @@ async def run_self_check() -> str:
     cache_root = MAIN_PATH / 'cache'
     cache_files, cache_bytes = _dir_stats(cache_root)
     try:
-        from ..nikke_resource.pic_sync import inspect_gallery_status
+        from ..nikke_resource.pic_sync import inspect_gallery_status, load_pic_manifest_with_source
+        manifest, m_src = load_pic_manifest_with_source()
         g_total, g_present, g_missing = inspect_gallery_status()
         mirror_cfg = AliceUIDConfig.get_config('AliceUID_PicMirror').data
+        synced_at = manifest.get('synced_at') or ''
+        sync_note = f'，清单={m_src}' + (f'@{synced_at}' if synced_at else '')
         g_status = (
-            f'✅ 已就绪 {g_present}/{g_total}（节点：{mirror_cfg}）'
+            f'✅ 已就绪 {g_present}/{g_total}（节点：{mirror_cfg}{sync_note}）'
             if not g_missing else
-            f'⚠️ 就绪 {g_present}/{g_total}，缺 {len(g_missing)} 项（可用 {command_prefix()}更新图库 补齐）'
+            f'⚠️ 就绪 {g_present}/{g_total}，缺 {len(g_missing)} 项（可用 {command_prefix()}更新图库 补齐{sync_note}）'
         )
         lines.append(f'• 外置图库与字体：{g_status}')
     except Exception:
