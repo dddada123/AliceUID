@@ -10,7 +10,7 @@ import re
 from threading import RLock
 from PIL import ImageFont
 
-from ..nikke_resource.media import media_path
+from ..nikke_resource.media import font_dirs, media_path
 FONT_ROOT=media_path('formts')
 FONT_KEY='AliceUID_CardFont'
 FALLBACK='黑体（兜底）'
@@ -48,19 +48,22 @@ def _read_font(path_string,mtime_ns,size):
 
 def scan_fonts():
     found={}
-    try:
-        paths=sorted(FONT_ROOT.iterdir(),key=lambda item:item.name.casefold())
-    except OSError:
-        return found
-    for path in paths:
+    for directory in font_dirs():
         try:
-            if path.suffix.lower() not in EXTENSIONS or not path.is_file() or path.is_symlink():continue
-            if not path.resolve().is_relative_to(FONT_ROOT.resolve()):continue
-            stat=path.stat()
-            if not 0<stat.st_size<=MAX_FONT_BYTES:continue
-            found[path.name]=_read_font(str(path.resolve()),stat.st_mtime_ns,stat.st_size)
-        except (OSError,ValueError,RuntimeError):
+            paths=sorted(directory.iterdir(),key=lambda item:item.name.casefold())
+        except OSError:
             continue
+        root_resolved=directory.resolve()
+        for path in paths:
+            try:
+                if path.name in found:continue
+                if path.suffix.lower() not in EXTENSIONS or not path.is_file() or path.is_symlink():continue
+                if not path.resolve().is_relative_to(root_resolved):continue
+                stat=path.stat()
+                if not 0<stat.st_size<=MAX_FONT_BYTES:continue
+                found[path.name]=_read_font(str(path.resolve()),stat.st_mtime_ns,stat.st_size)
+            except (OSError,ValueError,RuntimeError):
+                continue
     return found
 
 

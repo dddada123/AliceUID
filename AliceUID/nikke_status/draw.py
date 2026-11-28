@@ -259,6 +259,26 @@ def status_style_key(*, layout=None):
     return dict(style_version(), resource_layout=get_resource_card_layout(layout))
 
 
+_BOXES_DETAIL = (
+    ((22, 22, 686, 92), 20),
+    ((22, 126, 164, 108), 18), ((196, 126, 164, 108), 18),
+    ((370, 126, 164, 108), 18), ((544, 126, 164, 108), 18),
+    ((22, 244, 164, 108), 18), ((196, 244, 164, 108), 18),
+    ((370, 244, 164, 108), 18), ((544, 244, 164, 108), 18),
+    ((22, 364, 686, 142), 20),
+    ((22, 518, 686, 58), 18),
+)
+
+_BOXES_COMPACT = (
+    ((20, 20, 690, 84), 20),
+    ((20, 116, 276, 48), 14), ((20, 172, 276, 48), 14),
+    ((20, 228, 276, 48), 14), ((20, 284, 276, 48), 14),
+    ((20, 340, 276, 48), 14),
+    ((308, 116, 402, 272), 20),
+    ((20, 400, 690, 44), 15),
+)
+
+
 def status_html(context, theme=None):
     from ..nikke_render.fonts import apply_font_html
     from ..nikke_render.glass_settings import get_resource_card_layout
@@ -267,10 +287,11 @@ def status_html(context, theme=None):
     if context.get('kind') == 'resources':
         resource_layout = get_resource_card_layout(context.get('resource_layout'))
         scene_h = 626 if resource_layout == '详细' else 492
-        context = apply_theme(context, resolved_theme, scene_width=730, scene_height=scene_h)
+        boxes = _BOXES_DETAIL if resource_layout == '详细' else _BOXES_COMPACT
+        context = apply_theme(context, resolved_theme, scene_width=730, scene_height=scene_h, boxes=boxes)
         color = context['card_theme']
         accent = '#1565B4' if color == 'light' else '#6BC4FF'
-        palette = v2_theme_tokens('Water', color, opacity=context.get('card_opacity'))['palette']
+        palette = v2_theme_tokens('Water', color, transparency=context.get('card_transparency'))['palette']
         lq = _liquid_resource_palette(color, palette)
         by_name = {}
         from .builder import compact_number
@@ -358,7 +379,7 @@ def status_html(context, theme=None):
 
     height = max(760, 440 + 118 * len(context.get('bosses', [])))
     context = apply_theme(context, resolved_theme, scene_width=800, scene_height=height)
-    context.update(v2_theme_tokens(None, context['card_theme'], opacity=context.get('card_opacity')))
+    context.update(v2_theme_tokens(None, context['card_theme'], transparency=context.get('card_transparency')))
     context['font_family'] = 'MiSans'
     context['credit_timestamp'] = datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d·%H:%M')
     return apply_font_html(ENV.get_template('status.html').render(**context), embed=False)

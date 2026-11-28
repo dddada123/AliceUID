@@ -1,6 +1,21 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.03**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.04**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.04 · 图库字体外置轻量包、三选项透明度等级与登录页双主题（2026-11-28）
+
+- **图库与字体外置迁移 + 三段式 CDN 测速下载（插件包极致瘦身）**：
+  - 全量壁纸与字体外置至 GsCore 数据目录 `data/AliceUID/resource/aliceuid_pic/`（`landscape|portrait|wallpaper` × `day|night`）及 `resource/formts/`；插件本体仅保留 `ICON.png`、`assets/status` 小图标与映射清单 `data/pic_manifest.json`；
+  - 新增 `nikke_resource/pic_sync.py`：支持「图床直链优先 → GitHub 镜像加速（默认 `gh-proxy.com`，支持 `智能测速国内镜像` 10s+20s 并发测速、`hk.gh-proxy.com`、`gh.dpik.top`、`edgeone.gh-proxy.com`）→ GitHub 原生直链兜底」，带域名白名单与 SHA-256 校验；启动时后台异步静默补齐，并新增 Bot 主 `nk更新图库` 与 `nk自检` 图库体检；
+  - 完整兼容直接覆盖升级的老用户：读取顺序为「外置 `resource/` → 旧版残留 `card_bg/` 与 `formts/` → 本地极光/黑体兜底」。
+- **7 大自定义素材上传 + 登录页亮/暗双主题**：
+  - 后台新增 6 类背景图上传（横版/竖版/登录页 × 亮色/暗色）与 1 类自定义字体上传，落盘即刻参与随机抽选或字体下拉列表；
+  - 新增 `AliceUID_LoginTheme`（默认 `随机`，可选 `亮色` / `暗色`），新增登录页 Liquid Light 亮色毛玻璃样式并随机抽取对应 `wallpaper/{day|night}/` 背景。
+- **模糊度与透明度等级三选项拆分**：
+  - 拆分为 `AliceUID_GlassStrength`（背景模糊，默认 `0`）、`AliceUID_CardBlur`（卡片模糊，默认 `0`，固定布局支持框内局部模糊）与 `AliceUID_CardTransparency`（卡片透明度等级 `0~100`，默认 `50` 对应亮色均值 `64%` / 暗色均值 `74%`，`0`=纯实心、`100`=全透明）；
+  - 首次升级将老用户非零旧模糊值一次性自动归零，并清理 `1.4.03` 临时键 `AliceUID_CardOpacity`。
 
 ---
 

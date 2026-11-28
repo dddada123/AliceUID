@@ -16,7 +16,7 @@
   body{
     margin:0;color:#fff;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    background:#0b0d16 url('/nikke/assets/ALICEUID_Login_liberalio_.jpg') center/cover no-repeat fixed;
+    background:#0b0d16 {{LOGIN_BG_STYLE}};
     display:flex;align-items:center;justify-content:flex-end;
     padding:32px 7vw;
   }
@@ -122,9 +122,105 @@
   .cookie-visibility{position:absolute;z-index:3;right:9px;top:9px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid #c2cad4;border-radius:7px;background:#f4f6f9;color:#344863;cursor:pointer}
   .cookie-visibility svg{width:20px;height:20px}
   #cookie-file{max-width:100%;font-size:12px}
+
+  /* 亮色主题（Liquid Light 登录页风格） */
+  body.theme-light{
+    --muted:#51657F;
+    color:#162336;
+    background-color:#eef3fa;
+  }
+  body.theme-light::before{
+    background:linear-gradient(90deg,rgba(255,250,252,.04) 0%,rgba(255,248,252,.14) 46%,rgba(244,248,255,.52) 100%);
+  }
+  body.theme-light .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.82) 0%,rgba(250,252,255,.72) 100%);
+    border:1px solid rgba(255,255,255,.92);
+    box-shadow:0 22px 60px rgba(24,38,66,.18),inset 0 1px 1px rgba(255,255,255,.98);
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+  }
+  body.theme-light .brand img{
+    border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 6px 18px rgba(20,38,68,.14);
+  }
+  body.theme-light .brand h1{color:#162336}
+  body.theme-light label{color:#1C2E45}
+  body.theme-light input[type=email],
+  body.theme-light input[type=password],
+  body.theme-light input[type=text]{
+    background:rgba(255,255,255,.92);
+    border:1px solid rgba(25,50,82,.18);
+    color:#162336;
+  }
+  body.theme-light input[type=email]:focus,
+  body.theme-light input[type=password]:focus,
+  body.theme-light input[type=text]:focus{
+    border-color:rgba(232,70,124,.82);
+    box-shadow:0 0 0 3px rgba(232,70,124,.16);
+    background:#fff;
+  }
+  body.theme-light .btn{
+    box-shadow:0 4px 14px rgba(232,70,124,.28);
+  }
+  body.theme-light .btn.ghost{
+    background:rgba(255,255,255,.68);
+    border:1px solid rgba(25,50,82,.14);
+    color:#24364E;
+    box-shadow:none;
+  }
+  body.theme-light .btn.ghost:hover{
+    background:rgba(255,255,255,.92);
+    border-color:rgba(232,70,124,.38);
+  }
+  body.theme-light .modes [aria-selected="true"]:not(:disabled){
+    background:var(--pink);
+    border-color:var(--pink);
+    color:#fff;
+    box-shadow:0 4px 14px rgba(232,70,124,.28);
+  }
+  body.theme-light .modes .btn:disabled,
+  body.theme-light .modes .btn:disabled:hover{
+    color:rgba(36,54,78,.42);
+    background:rgba(25,50,82,.05);
+    border-color:rgba(25,50,82,.10);
+  }
+  body.theme-light .hint{color:#4D627C}
+  body.theme-light .hint b{color:#162336}
+  body.theme-light .status.info{
+    background:rgba(22,104,184,.08);
+    border:1px solid rgba(22,104,184,.22);
+    color:#1D446E;
+  }
+  body.theme-light .status.err{
+    background:rgba(207,75,69,.10);
+    border:1px solid rgba(207,75,69,.28);
+    color:#B42D28;
+  }
+  body.theme-light .status.ok{
+    background:rgba(20,125,100,.10);
+    border:1px solid rgba(20,125,100,.28);
+    color:#126A54;
+  }
+  body.theme-light .captcha{border-top:1px dashed rgba(25,50,82,.16)}
+  body.theme-light .cap-stage{border:1px solid rgba(25,50,82,.18);background:#eef2f7}
+  body.theme-light .cap-tip,
+  body.theme-light .range-meta{color:#51657F}
+  body.theme-light .success .big{color:#147D64}
+  body.theme-light dialog{
+    color:#162336;
+    background:rgba(255,255,255,.96);
+    border:1px solid rgba(25,50,82,.14);
+    box-shadow:0 20px 50px rgba(20,38,68,.20);
+  }
+  body.theme-light dialog::backdrop{background:rgba(15,28,48,.42)}
+  body.theme-light .foot{color:#5E738E}
+  @media (max-width:760px){
+    body.theme-light::before{background:rgba(244,248,255,.45)}
+    body.theme-light .card{background:rgba(255,255,255,.88)}
+  }
 </style>
 </head>
-<body>
+<body class="{{LOGIN_THEME_CLASS}}">
 <div class="card">
   <div class="brand">
     <img src="/nikke/assets/ICON.png?v=1.0.0" alt="AliceUID">

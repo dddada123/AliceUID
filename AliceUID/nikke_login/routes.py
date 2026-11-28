@@ -6,12 +6,14 @@ import asyncio
 import base64
 import html
 import hashlib
+import random
 import secrets
 import math
 import time
 import re
 from pathlib import Path
 from typing import Optional
+from urllib.parse import quote
 
 from fastapi import Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -139,15 +141,67 @@ class CookiePayload(BaseModel):
     generation: int
 
 
+def _resolve_login_mode() -> str:
+    try:
+        raw = str(AliceUIDConfig.get_config("AliceUID_LoginTheme").data or "随机")
+    except Exception:
+        raw = "随机"
+    if raw == "亮色":
+        return "day"
+    if raw == "暗色":
+        return "night"
+    return random.choice(("day", "night"))
+
+
+def _choose_login_bg_url(mode: str) -> str:
+    from ..nikke_resource.media import IMAGE_EXTENSIONS, login_wallpaper_dirs
+    candidates = []
+    for directory in login_wallpaper_dirs(mode):
+        if directory.is_dir():
+            files = sorted(
+                p for p in directory.iterdir()
+                if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
+            )
+            if files:
+                candidates = files
+                break
+    if candidates:
+        chosen = random.choice(candidates)
+        return f"/nikke/login-bg/{mode}/{quote(chosen.name)}"
+    if mode == "night" and (ASSETS_PATH / "ALICEUID_Login_liberalio_.jpg").is_file():
+        return "/nikke/assets/ALICEUID_Login_liberalio_.jpg"
+    return ""
+
+
 def _render(token: str, area_label: str, ttl: int) -> str:
     text = TEMPLATE.read_text(encoding="utf-8")
     mode = "cookie" if AliceUIDConfig.get_config("AliceUID_LoginMode").data == "cookie" else "browser"
+    login_mode = _resolve_login_mode()
+    bg_url = _choose_login_bg_url(login_mode)
+    bg_style = f"url('{bg_url}') center/cover no-repeat fixed" if bg_url else ""
+    theme_class = "theme-light" if login_mode == "day" else "theme-dark"
     return (text.replace("{{TOKEN}}", html.escape(token)).replace("{{REGION}}", html.escape(area_label))
             .replace("{{TTL}}", str(ttl // 60)).replace("{{MODE}}", mode).replace('{{COMMAND_PREFIX}}', command_prefix())
+            .replace('{{LOGIN_THEME_CLASS}}', theme_class)
+            .replace('{{LOGIN_BG_STYLE}}', bg_style)
             .replace('{{EMAIL_LOGIN_AVAILABLE}}', 'true' if email_login_available() else 'false')
             .replace('{{EMAIL_TAB_DISABLED}}', '' if email_login_available() else 'disabled aria-disabled="true"')
             .replace('{{EMAIL_NOTICE_HIDDEN}}', 'hidden' if email_login_available() else '')
             .replace('{{EMAIL_LOGIN_NOTICE}}', html.escape(EMAIL_LOGIN_NOTICE)))
+
+
+@app.get("/nikke/login-bg/{mode}/{filename}")
+async def nikke_login_bg(mode: str, filename: str):
+    if mode not in ("day", "night") or Path(filename).name != filename or ".." in filename:
+        return JSONResponse({"ok": False}, status_code=404)
+    from ..nikke_resource.media import IMAGE_EXTENSIONS, login_wallpaper_dirs
+    if Path(filename).suffix.lower() not in IMAGE_EXTENSIONS:
+        return JSONResponse({"ok": False}, status_code=404)
+    for directory in login_wallpaper_dirs(mode):
+        path = directory / filename
+        if path.is_file():
+            return FileResponse(path)
+    return JSONResponse({"ok": False}, status_code=404)
 
 
 @app.get("/nikke/assets/{filename}")

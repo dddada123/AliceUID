@@ -242,35 +242,37 @@ V2_PALETTES = {
 }
 
 
-def _scale_alpha(base_alpha: float, opacity: int) -> float:
-    from .glass_settings import OPACITY_DEFAULT
-    op = max(0, min(100, int(opacity)))
-    if op == OPACITY_DEFAULT:
+def _scale_alpha(base_alpha: float, transparency: int) -> float:
+    from .glass_settings import TRANSPARENCY_DEFAULT
+    lvl = max(0, min(100, int(transparency)))
+    if lvl == TRANSPARENCY_DEFAULT:
         return base_alpha
-    if op < OPACITY_DEFAULT:
-        return base_alpha * (op / OPACITY_DEFAULT)
-    return base_alpha + (1.0 - base_alpha) * ((op - OPACITY_DEFAULT) / (100 - OPACITY_DEFAULT))
+    if lvl > TRANSPARENCY_DEFAULT:
+        t = (lvl - TRANSPARENCY_DEFAULT) / (100 - TRANSPARENCY_DEFAULT)
+        return base_alpha * (1.0 - t)
+    t = (TRANSPARENCY_DEFAULT - lvl) / TRANSPARENCY_DEFAULT
+    return base_alpha + (1.0 - base_alpha) * t
 
 
-def glass_gradient(theme: str = 'light', opacity: int | None = None) -> str:
-    """Return unified glass panel & Powered By pill background gradient for the configured opacity."""
-    from .glass_settings import get_card_opacity, valid_opacity
-    op = opacity if valid_opacity(opacity) else get_card_opacity()
+def glass_gradient(theme: str = 'light', transparency: int | None = None) -> str:
+    """Return unified glass panel & Powered By pill gradient for transparency level (0=solid, 50=base, 100=clear)."""
+    from .glass_settings import get_card_transparency, valid_transparency
+    lvl = transparency if valid_transparency(transparency) else get_card_transparency()
     if theme == 'dark':
-        a_top = _scale_alpha(0.80, op)
-        a_bot = _scale_alpha(0.68, op)
+        a_top = _scale_alpha(0.80, lvl)
+        a_bot = _scale_alpha(0.68, lvl)
         return f'linear-gradient(180deg, rgba(16,28,48,{a_top:.2f}) 0%, rgba(10,18,34,{a_bot:.2f}) 100%)'
-    a_top = _scale_alpha(0.72, op)
-    a_bot = _scale_alpha(0.56, op)
+    a_top = _scale_alpha(0.72, lvl)
+    a_bot = _scale_alpha(0.56, lvl)
     return f'linear-gradient(180deg, rgba(255,255,255,{a_top:.2f}) 0%, rgba(255,255,255,{a_bot:.2f}) 100%)'
 
 
-def v2_theme_tokens(element_key: str | None = None, theme: str = 'light', *, opacity: int | None = None) -> dict:
+def v2_theme_tokens(element_key: str | None = None, theme: str = 'light', *, transparency: int | None = None) -> dict:
     """Return unified Bento v2 palette and theme accent tokens (gold on dark, crimson on light)."""
     color = 'dark' if theme == 'dark' else 'light'
     acc = V2_UNIFIED_ACCENTS
     palette = dict(V2_PALETTES[color])
-    palette['glass_bg'] = glass_gradient(color, opacity=opacity)
+    palette['glass_bg'] = glass_gradient(color, transparency=transparency)
     return {
         'palette': palette,
         'element_accent': acc[color],
@@ -291,11 +293,11 @@ def light_texture_uri() -> str:
     return 'data:image/png;base64,' + base64.b64encode(output.getvalue()).decode('ascii')
 
 
-def apply_theme(context: dict, theme: str | None = None, *, scene_width=1000, scene_height=1400, with_wallpaper=True) -> dict:
+def apply_theme(context: dict, theme: str | None = None, *, scene_width=1000, scene_height=1400, with_wallpaper=True, boxes=None) -> dict:
     """Return a context copy with card_theme name, theme tokens and texture URI."""
-    from .glass_settings import capture_glass,blur_radius
+    from .glass_settings import capture_glass, blur_radius
     from ..nikke_commands import command_prefix
-    context=capture_glass(context)
+    context = capture_glass(context)
     theme = theme if theme in ('light', 'dark') else get_card_theme()
     dark = theme == 'dark'
     tokens = dict(page='#141c28' if dark else '#e9eef4',
@@ -309,18 +311,33 @@ def apply_theme(context: dict, theme: str | None = None, *, scene_width=1000, sc
                   container_glass='rgba(20,32,50,.30)' if dark else 'rgba(248,251,255,.30)',
                   soft='#334359' if dark else '#e6edf5',
                   texture_uri=light_texture_uri())
-    from .glass import image_uri
+    from .glass import abstract_scene, apply_panel_blur, image_uri
+    bg_source = 'local-card-bg'
     if with_wallpaper:
         from .wallpaper import wallpaper_scene
-        scene=wallpaper_scene(scene_width,scene_height,theme)
         from PIL import ImageFilter
-        photo_uri=image_uri(scene.filter(ImageFilter.GaussianBlur(blur_radius(context['glass_strength']))))
-
+        try:
+            scene = wallpaper_scene(scene_width, scene_height, theme)
+        except FileNotFoundError:
+            scene = abstract_scene(scene_width, scene_height, theme)
+            bg_source = 'abstract-fallback'
+        bg_strength = context['glass_strength']
+        card_blur = context['card_blur']
+        if boxes:
+            if bg_strength > 0:
+                scene = scene.filter(ImageFilter.GaussianBlur(blur_radius(bg_strength)))
+            if card_blur > 0:
+                scene = apply_panel_blur(scene, boxes, blur_radius(card_blur), theme=theme)
+        else:
+            effective = max(bg_strength, card_blur)
+            if effective > 0:
+                scene = scene.filter(ImageFilter.GaussianBlur(blur_radius(effective)))
+        photo_uri = image_uri(scene)
     else:
-        photo_uri=''
+        photo_uri = ''
     return dict(context, command_prefix=command_prefix(), card_theme=theme, theme=tokens, texture_uri=tokens['texture_uri'],
                 frost_scene_uri=photo_uri, frost_panel_uri='',
-                background_source='local-card-bg',background_scene_width=scene_width,background_scene_height=scene_height)
+                background_source=bg_source, background_scene_width=scene_width, background_scene_height=scene_height)
 
 
 WIDE_ART_BASE_SCALE = 0.825

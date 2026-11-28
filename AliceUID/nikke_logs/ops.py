@@ -117,6 +117,18 @@ async def run_self_check() -> str:
 
     cache_root = MAIN_PATH / 'cache'
     cache_files, cache_bytes = _dir_stats(cache_root)
+    try:
+        from ..nikke_resource.pic_sync import inspect_gallery_status
+        g_total, g_present, g_missing = inspect_gallery_status()
+        mirror_cfg = AliceUIDConfig.get_config('AliceUID_PicMirror').data
+        g_status = (
+            f'✅ 已就绪 {g_present}/{g_total}（节点：{mirror_cfg}）'
+            if not g_missing else
+            f'⚠️ 就绪 {g_present}/{g_total}，缺 {len(g_missing)} 项（可用 {command_prefix()}更新图库 补齐）'
+        )
+        lines.append(f'• 外置图库与字体：{g_status}')
+    except Exception:
+        pass
     lines.append(
         f'• 本地数据：绑定账号 {bind_count if bind_count >= 0 else "未知"} 个'
         f' ｜ 角色库 {static_count if static_count >= 0 else "未知"} 名'

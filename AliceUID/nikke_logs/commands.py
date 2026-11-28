@@ -64,3 +64,22 @@ async def clean_cache_cmd(bot, ev):
     from .ops import clean_cache
     result = await asyncio.to_thread(clean_cache, (ev.text or '').strip())
     await bot.send(result)
+
+
+@sv_logs.on_command(('更新图库', '同步图库'), block=True)
+async def sync_gallery_cmd(bot, ev):
+    if getattr(ev, 'user_pm', 6) != 0 and not is_master(ev.user_id):
+        await bot.send('仅Bot主可以更新外置图库与字体。')
+        return
+    from ..nikke_resource.pic_sync import sync_missing_assets
+    force = '强制' in (ev.text or '')
+    await bot.send('开始检查并同步外置图库与字体（图床优先 → GitHub 镜像 → 原生兜底），请稍候...')
+    rep = await sync_missing_assets(force=force)
+    msg = (
+        f'[AliceUID·图库同步完成]\n'
+        f'• 使用节点：{rep.used_mirror}\n'
+        f'• 清单总数：{rep.total} ｜ 已存在：{rep.already} ｜ 本次下载：{rep.downloaded} ｜ 失败：{rep.failed}'
+    )
+    if rep.errors:
+        msg += '\n• 失败明细（前3条）：' + '；'.join(rep.errors[:3])
+    await bot.send(msg)

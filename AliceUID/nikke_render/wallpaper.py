@@ -40,8 +40,7 @@ def _validate(width: int, height: int, theme: str) -> None:
 def _sources(theme: str) -> tuple[Path, ...]:
     provider = get_background_provider()
     paths = tuple(sorted(set(p for p in provider.candidates(theme)
-                             if p.is_file() and p.name.startswith(_PREFIXES[theme])
-                             and p.suffix.lower() in _EXTENSIONS)))
+                             if p.is_file() and p.suffix.lower() in _EXTENSIONS)))
     if not paths:
         raise FileNotFoundError(f'No {theme} wallpaper photos from background provider')
     return paths

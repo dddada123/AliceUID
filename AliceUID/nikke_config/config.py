@@ -21,7 +21,16 @@ DATA_PATH.mkdir(parents=True, exist_ok=True)
 RESOURCE_PATH = MAIN_PATH / "resource"
 CACHE_PATH = MAIN_PATH / "cache"
 PLAYER_PATH = MAIN_PATH / "players"
-for directory in (*(RESOURCE_PATH / item.directory for item in RESOURCE_TYPES.values()), CACHE_PATH, PLAYER_PATH):
+_EXTERNAL_PIC_DIRS = (
+    RESOURCE_PATH / "aliceuid_pic" / "landscape" / "day",
+    RESOURCE_PATH / "aliceuid_pic" / "landscape" / "night",
+    RESOURCE_PATH / "aliceuid_pic" / "portrait" / "day",
+    RESOURCE_PATH / "aliceuid_pic" / "portrait" / "night",
+    RESOURCE_PATH / "aliceuid_pic" / "wallpaper" / "day",
+    RESOURCE_PATH / "aliceuid_pic" / "wallpaper" / "night",
+    RESOURCE_PATH / "formts",
+)
+for directory in (*(RESOURCE_PATH / item.directory for item in RESOURCE_TYPES.values()), *_EXTERNAL_PIC_DIRS, CACHE_PATH, PLAYER_PATH):
     directory.mkdir(parents=True, exist_ok=True)
 
 # 随插件分发的静态表（角色/词条/关卡）与登录页素材

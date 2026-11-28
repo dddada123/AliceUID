@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "repo": "dddada123/AliceUID_PIC",
+  "branch": "main",
+  "probe_file": "README.md",
+  "assets": [
+    {
+      "id": "landscape_day_beach_29",
+      "category": "landscape_day",
+      "repo_path": "aliceuid_pic/landscape/day/Beach_29.webp",
+      "local_path": "aliceuid_pic/landscape/day/Beach_29.webp",
+      "imagehost_url": "",
+      "sha256": "4ad49abb65940ffed93d574754779cae40f89d3e68bce4029ddc214d28758e35",
+      "size": 328838
+    },
+    {
+      "id": "landscape_day_blue_water_island_house_outdoors_29",
+      "category": "landscape_day",
+      "repo_path": "aliceuid_pic/landscape/day/Blue_Water_Island_House_Outdoors_29.webp",
+      "local_path": "aliceuid_pic/landscape/day/Blue_Water_Island_House_Outdoors_29.webp",
+      "imagehost_url": "",
+      "sha256": "95079716df3f47d2256d0dd687506006e6d779b5557dfc7c9eba4d822a147209",
+      "size": 1118898
+    },
+    {
+      "id": "landscape_day_cafe_29",
+      "category": "landscape_day",
+      "repo_path": "aliceuid_pic/landscape/day/Cafe_29.webp",
+      "local_path": "aliceuid_pic/landscape/day/Cafe_29.webp",
+      "imagehost_url": "",
+      "sha256": "f3f5038ac560bb54147db505121e0782c95bb08bb6cec30081f52126e2b096a3",
+      "size": 930598
+    },
+    {
+      "id": "landscape_day_cherry_blossom",
+      "category": "landscape_day",
+      "repo_path": "aliceuid_pic/landscape/day/Cherry_blossom.webp",
+      "local_path": "aliceuid_pic/landscape/day/Cherry_blossom.webp",
+      "imagehost_url": "",
+      "sha256": "c6d12fc5b4d699e8f267048c757fcf82c4f1f2f7a76674019527f01fa60565b1",
+      "size": 397686
+    },
+    {
+      "id": "landscape_day_clean_beach",
+      "category": "landscape_day",
+      "repo_path": "aliceuid_pic/landscape/day/Clean_Beach.webp",
+      "local_path": "aliceuid_pic/landscape/day/Clean_Beach.webp",
+      "imagehost_url": "",
+      "sha256": "2a6b3feb5d3d655ae58f65532cd3401add7c66a823f27e8032d652740e18cf9f",
+      "size": 201822
+    },
+    {
+      "id": "landscape_day_imitation_ark_2",
+      "category": "landscape_day",
+      "repo_path": "aliceuid_pic/landscape/day/Imitation_Ark_2.webp",
+      "local_path": "aliceuid_pic/landscape/day/Imitation_Ark_2.webp",
+      "imagehost_url": "",
+      "sha256": "a2e7f1d0fe851f877ac9dd586dfb410462c350f89fdebbe0eba613ef0e75b753",
+      "size": 1095234
+    },
+    {
+      "id": "landscape_day_lift_elevator",
+      "category": "landscape_day",
+      "repo_path": "aliceuid_pic/landscape/day/Lift_Elevator.webp",
+      "local_path": "aliceuid_pic/landscape/day/Lift_Elevator.webp",
+      "imagehost_url": "",
+      "sha256": "9a2e1101050fbaeb4146aba4b06686457953fa0ca4479d2ef49b29ae2a3bb650",
+      "size": 546026
+    },
+    {
+      "id": "landscape_day_lift_elevator_29",
+      "category": "landscape_day",
+      "repo_path": "aliceuid_pic/landscape/day/Lift_Elevator_29.webp",
+      "local_path": "aliceuid_pic/landscape/day/Lift_Elevator_29.webp",
+      "imagehost_url": "",
+      "sha256": "df1ca8d767b5eaf43b061154148a8eeb8ce3de28427f5c07d65f3b1d0e28581e",
+      "size": 1009704
+    },
+    {
+      "id": "landscape_night_cherry_blossom_29",
+      "category": "landscape_night",
+      "repo_path": "aliceuid_pic/landscape/night/Cherry_blossom_29.webp",
+      "local_path": "aliceuid_pic/landscape/night/Cherry_blossom_29.webp",
+      "imagehost_url": "",
+      "sha256": "aee2ca4d079627ee3465d826af44b9b6547e5da0bdc35b740f9bacef28679852",
+      "size": 357736
+    },
+    {
+      "id": "landscape_night_crown_night_1",
+      "category": "landscape_night",
+      "repo_path": "aliceuid_pic/landscape/night/Crown_night_1.webp",
+      "local_path": "aliceuid_pic/landscape/night/Crown_night_1.webp",
+      "imagehost_url": "",
+      "sha256": "f7bb7f296740b622d1f3ae92a9c834e6696784418d8340c52bf4337d67b1681c",
+      "size": 294930
+    },
+    {
+      "id": "landscape_night_crown_night_2",
+      "category": "landscape_night",
+      "repo_path": "aliceuid_pic/landscape/night/Crown_night_2.webp",
+      "local_path": "aliceuid_pic/landscape/night/Crown_night_2.webp",
+      "imagehost_url": "",
+      "sha256": "8a8f5e3b343ec4e85c15d6297e7b0fc25b400715ddeddd0ca16ac02b6989c4c4",
+      "size": 697544
+    },
+    {
+      "id": "landscape_night_hotel_29_night",
+      "category": "landscape_night",
+      "repo_path": "aliceuid_pic/landscape/night/Hotel_29_night.webp",
+      "local_path": "aliceuid_pic/landscape/night/Hotel_29_night.webp",
+      "imagehost_url": "",
+      "sha256": "d77a0b1c0096c9be2a873082d85a5f6743398df80d5e6358cd136af43ed64859",
+      "size": 672304
+    },
+    {
+      "id": "landscape_night_ice_land_29",
+      "category": "landscape_night",
+      "repo_path": "aliceuid_pic/landscape/night/Ice_Land_29.webp",
+      "local_path": "aliceuid_pic/landscape/night/Ice_Land_29.webp",
+      "imagehost_url": "",
+      "sha256": "60670ffb4f098fdbd15073bfed29a8a1a2221301d5392637c1e853e3a0327a12",
+      "size": 1302298
+    },
+    {
+      "id": "landscape_night_land_29",
+      "category": "landscape_night",
+      "repo_path": "aliceuid_pic/landscape/night/Land_29.webp",
+      "local_path": "aliceuid_pic/landscape/night/Land_29.webp",
+      "imagehost_url": "",
+      "sha256": "480fac60a9f77515e4183040343225f19dde73da8cd1fd2c4cd6993aa634fbad",
+      "size": 588554
+    },
+    {
+      "id": "portrait_day_day01",
+      "category": "portrait_day",
+      "repo_path": "aliceuid_pic/portrait/day/day01.jpg",
+      "local_path": "aliceuid_pic/portrait/day/day01.jpg",
+      "imagehost_url": "",
+      "sha256": "54a81f9d5c310c99e4748903784256beb42169fef2a25e3119b98a858cd503c2",
+      "size": 1677241
+    },
+    {
+      "id": "portrait_day_day02",
+      "category": "portrait_day",
+      "repo_path": "aliceuid_pic/portrait/day/day02.jpg",
+      "local_path": "aliceuid_pic/portrait/day/day02.jpg",
+      "imagehost_url": "",
+      "sha256": "2996b9d43d64f71878ae1ace84b602285ab0fd1369859a46a674aafebcc04b8e",
+      "size": 783432
+    },
+    {
+      "id": "portrait_day_day03",
+      "category": "portrait_day",
+      "repo_path": "aliceuid_pic/portrait/day/day03.jpg",
+      "local_path": "aliceuid_pic/portrait/day/day03.jpg",
+      "imagehost_url": "",
+      "sha256": "e39ebc2159fb379439d3d96e8334c3fee099360357d07669529370403467c96e",
+      "size": 1548978
+    },
+    {
+      "id": "portrait_night_night01",
+      "category": "portrait_night",
+      "repo_path": "aliceuid_pic/portrait/night/night01.jpg",
+      "local_path": "aliceuid_pic/portrait/night/night01.jpg",
+      "imagehost_url": "",
+      "sha256": "66739f3053c2a49a56d943f7688eac99e6ab49be66eb3595afe0d6bcd518286d",
+      "size": 411148
+    },
+    {
+      "id": "portrait_night_night02",
+      "category": "portrait_night",
+      "repo_path": "aliceuid_pic/portrait/night/night02.jpg",
+      "local_path": "aliceuid_pic/portrait/night/night02.jpg",
+      "imagehost_url": "",
+      "sha256": "36af4eb9b7ffc8798d7edd32f7246a23dc8565277898d79870845f38f83deee9",
+      "size": 1130628
+    },
+    {
+      "id": "portrait_night_night03",
+      "category": "portrait_night",
+      "repo_path": "aliceuid_pic/portrait/night/night03.jpg",
+      "local_path": "aliceuid_pic/portrait/night/night03.jpg",
+      "imagehost_url": "",
+      "sha256": "be66da290b8bb49a1be0d2da858c19c08790a642c86c762262a6b9f282607b89",
+      "size": 1878768
+    },
+    {
+      "id": "login_day_aliceuid_login_alice",
+      "category": "login_day",
+      "repo_path": "aliceuid_pic/wallpaper/day/ALICEUID_Login_Alice.jpg",
+      "local_path": "aliceuid_pic/wallpaper/day/ALICEUID_Login_Alice.jpg",
+      "imagehost_url": "https://s1.imagehub.cc/images/2026/11/28/cfb001f244d74a2119feb57bd78c193d.jpg",
+      "sha256": "cbd6b98b083575f64c726353b9d1523b336ef6d470629017087db8f1fc6921d3",
+      "size": 415627
+    },
+    {
+      "id": "login_night_aliceuid_login_liberalio",
+      "category": "login_night",
+      "repo_path": "aliceuid_pic/wallpaper/night/ALICEUID_Login_liberalio.jpg",
+      "local_path": "aliceuid_pic/wallpaper/night/ALICEUID_Login_liberalio.jpg",
+      "imagehost_url": "https://s1.imagehub.cc/images/2026/11/28/ca55bb788b4d8a3a956f3939036b7c03.jpg",
+      "sha256": "c1b3aff25d57b3ba55d1fcde481a8d2480e3f7cff703296d5632739967714613",
+      "size": 957629
+    },
+    {
+      "id": "font_aazongyiyuan-2",
+      "category": "font",
+      "repo_path": "formts/AaZongYiYuan-2.ttf",
+      "local_path": "formts/AaZongYiYuan-2.ttf",
+      "imagehost_url": "",
+      "sha256": "7bcbe4abf9e73fb3e5edc9efbde98d83b025aaf0afe5e5ac5ab59dddf5c1be8c",
+      "size": 7581152
+    },
+    {
+      "id": "font_sanjiruiheijianti-chaocu-2",
+      "category": "font",
+      "repo_path": "formts/SanJiRuiHeiJianTi-ChaoCu-2.ttf",
+      "local_path": "formts/SanJiRuiHeiJianTi-ChaoCu-2.ttf",
+      "imagehost_url": "",
+      "sha256": "03508d4491b7d7400d19434504665235d2d76d7dfedad8f54dc98bc25e9861fb",
+      "size": 3165788
+    }
+  ]
+}

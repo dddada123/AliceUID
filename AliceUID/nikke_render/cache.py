@@ -32,7 +32,7 @@ def file_version(path):
 def style_version(*, dpi=None, theme=None):
     from .fonts import resolve_font
     from .language import get_card_language
-    from .glass_settings import get_glass_strength, get_card_opacity
+    from .glass_settings import get_glass_strength, get_card_blur, get_card_transparency
     from .theme import get_card_theme_mode
     from .background_sources import get_background_provider
     provider = get_background_provider()
@@ -47,12 +47,19 @@ def style_version(*, dpi=None, theme=None):
         except (ImportError, AttributeError, KeyError, TypeError, ValueError):
             dpi = 144
     from ..nikke_time import DISPLAY_VERSION
-    from ..nikke_resource.media import media_path
+    from ..nikke_resource.media import media_path, font_dirs
+    font_files = [
+        (str(p), file_version(p))
+        for d in font_dirs() if d.is_dir()
+        for p in sorted(d.iterdir())
+        if p.is_file() and p.suffix.lower() in ('.ttf', '.otf', '.ttc')
+    ]
     return dict(time_display=DISPLAY_VERSION, font=resolve_font().fingerprint, language=get_card_language(), backgrounds=backgrounds,
+                fonts=font_files,
                 bundled_assets=[(str(p.relative_to(media_path('assets'))), file_version(p))
                                 for p in sorted(media_path('assets').rglob('*'))
                                 if p.is_file() and p.suffix.lower() in ('.png', '.jpg', '.svg', '.webp')],
-                glass=get_glass_strength(), opacity=get_card_opacity(), theme=theme or get_card_theme_mode(), dpi=dpi,
+                glass=get_glass_strength(), card_blur=get_card_blur(), transparency=get_card_transparency(), theme=theme or get_card_theme_mode(), dpi=dpi,
                 templates=[(p.name, file_version(p)) for p in sorted((PACKAGE/'templates').iterdir())
                            if p.suffix in ('.html', '.css')],
                 renderer=[(n, file_version(PACKAGE/'nikke_render'/n))

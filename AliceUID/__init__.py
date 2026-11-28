@@ -94,6 +94,8 @@ if os.environ.get("ALICEUID_STANDALONE") != "1":
     setup_cdk(policy)
 
     from .nikke_logs import commands as _log_commands  # noqa: F401
+    from .nikke_resource.pic_sync import schedule_startup_sync  # noqa: E402
+    schedule_startup_sync()
 
     # 必须在全部 SV 和 setup 后扫描真实 Core Trigger，保留原生名单与 finally。
     guard_plugin_triggers(SL.plugins["AliceUID"], policy)

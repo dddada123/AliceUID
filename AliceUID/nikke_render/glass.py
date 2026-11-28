@@ -73,6 +73,29 @@ def compose_frost(background: Image.Image, boxes, *, theme='dark', blur=BLUR) ->
     return result
 
 
+def apply_panel_blur(background: Image.Image, boxes, blur_px: float, *, theme: str = 'light') -> Image.Image:
+    """Apply Gaussian blur inside fixed Bento card boxes while leaving background crisp."""
+    if blur_px <= 0 or not boxes:
+        return background
+    base = background.convert('RGBA')
+    result = base.copy()
+    w, h = base.size
+    pad = int(blur_px * 3) + 2
+    bright = 1.04 if theme == 'dark' else 1.01
+    for (x, y, bw, bh), radius in boxes:
+        crop_box = (max(0, x - pad), max(0, y - pad), min(w, x + bw + pad), min(h, y + bh + pad))
+        ox, oy = x - crop_box[0], y - crop_box[1]
+        filtered = base.crop(crop_box).filter(ImageFilter.GaussianBlur(blur_px))
+        filtered = ImageEnhance.Color(filtered).enhance(1.12)
+        filtered = ImageEnhance.Brightness(filtered).enhance(bright)
+        panel = filtered.crop((ox, oy, ox + bw, oy + bh))
+        mask = Image.new('L', (bw * 3, bh * 3), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, bw * 3 - 1, bh * 3 - 1), radius=radius * 3, fill=255)
+        panel.putalpha(mask.resize((bw, bh), Image.Resampling.LANCZOS))
+        result.alpha_composite(panel, (x, y))
+    return result
+
+
 @lru_cache(maxsize=12)
 def scene_uri(width=1000, height=1400, theme='dark', inset=24) -> str:
     return image_uri(abstract_scene(width,height,theme))

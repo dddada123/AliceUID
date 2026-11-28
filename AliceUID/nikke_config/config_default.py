@@ -4,12 +4,15 @@ from typing import Dict
 from gsuid_core.utils.plugins_config.models import (
     GSC,
     GsBoolConfig,
+    GsDivider,
+    GsFilesUploadConfig,
     GsIntConfig,
     GsListStrConfig,
     GsStrConfig,
 )
 
 from ..nikke_render.fonts import factory_default, font_options
+from ..nikke_resource.media import resource_upload_dir
 
 CONFIG_DEFAULT: Dict[str, GSC] = {
     # 查询策略与缓存
@@ -120,16 +123,60 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
         "卡片文字语言", "只影响卡片显示；社区数据仍使用繁体中文读取。", "zh-CN", options=["zh-CN", "zh-TW"],
     ),
     'AliceUID_CardFont': GsStrConfig(
-        "卡片字体", "读取插件formts目录；新字体放入后刷新本页。字体不可读自动用黑体，列表保留显式兜底项。", factory_default(), options=font_options(),
+        "卡片字体", "优先读取外置 resource/formts 目录，兼容插件内旧版 formts；上传新字体后刷新本页即可选择。字体不可读自动用黑体兜底。", factory_default(), options=font_options(),
     ),
     'AliceUID_GlassStrength': GsIntConfig(
-        "背景与卡片模糊强度（%）", "控制全部卡片的背景与面板模糊强度（0～100%），默认 0%（高清通透原图），调高可开启毛玻璃效果；保存后新渲染生效。", 0, 100,
+        "背景模糊强度（%）", "控制卡片底层壁纸的高斯模糊强度（0～100%，0=100% 清晰原图），默认 0%；首次升级统一归零以呈现 Liquid 效果，保存后新渲染生效。", 0, 100,
     ),
-    'AliceUID_CardOpacity': GsIntConfig(
-        "卡片面板不透明度（%）", "控制全部卡片玻璃面板与底部 Powered By 胶囊的不透明度（0～100%，0=全透明，100=纯实心），默认 64%（与 nk别名查询 一致：亮色 72%→56%、暗色 80%→68%）；保存后新渲染生效。", 64, 100,
+    'AliceUID_CardBlur': GsIntConfig(
+        "卡片模糊强度（%）", "控制玻璃面板内部毛玻璃模糊强度（0～100%，0=清透玻璃），默认 0%；固定布局卡片支持框内局部模糊，流式动态卡片取 max(背景模糊, 卡片模糊)。调高即可切回毛玻璃风格。", 0, 100,
+    ),
+    'AliceUID_CardTransparency': GsIntConfig(
+        "卡片透明度等级（0~100）", "0=完全不透明（纯实心），50=默认 Liquid 基准（亮色均值 64% / 暗色均值 74%），100=完全透明；同步控制全部卡片面板与底部 Powered By 胶囊。", 50, 100,
     ),
     'AliceUID_ResourceCardLayout': GsStrConfig(
         "资源查询卡片布局", "控制 nk资源查询 默认展示样式：紧凑（默认，730px 精简大圆环版）或 详细（全信息网格+进度条）。查询时可用 nk资源查询 紧凑 / nk资源查询 详细 临时指定。", "紧凑", options=["紧凑", "详细"],
+    ),
+    'AliceUID_LoginTheme': GsStrConfig(
+        "登录界面主题", "控制网页登录入口背景与卡片主题：随机（默认，每次随机亮色或暗色）、亮色、暗色。", "随机", options=["随机", "亮色", "暗色"],
+    ),
+    'AliceUID_PicMirror': GsStrConfig(
+        "图库与字体下载节点",
+        "用于从 AliceUID_PIC 仓库拉取背景图与字体（若清单中配置了图床链接则优先直连图床，失败后再走镜像与 GitHub 原生兜底）。推荐 gh-proxy.com 或智能测速国内镜像。",
+        "gh-proxy.com (推荐)",
+        options=[
+            "gh-proxy.com (推荐)",
+            "智能测速国内镜像 (国内免梯推荐)",
+            "hk.gh-proxy.com",
+            "gh.dpik.top",
+            "edgeone.gh-proxy.com",
+            "Github 原生拉取 (海外/代理专用)",
+        ],
+    ),
+    'AliceUID_CustomMediaDivider': GsDivider(
+        "自定义背景图与字体上传（落盘至 data/AliceUID/resource，立即生效）",
+        "上传的图片将与官方外置图库一同参与随机抽选；上传字体后刷新本页即可在「卡片字体」中选择。",
+    ),
+    'AliceUID_UploadLandscapeDay': GsFilesUploadConfig(
+        "上传横版亮色背景图", "用于 nk信息 / 横版角色练度卡（亮色主题），支持 jpg/jpeg/png/webp。", resource_upload_dir("aliceuid_pic", "landscape", "day"), suffix="png",
+    ),
+    'AliceUID_UploadLandscapeNight': GsFilesUploadConfig(
+        "上传横版暗色背景图", "用于 nk信息 / 横版角色练度卡（暗色主题），支持 jpg/jpeg/png/webp。", resource_upload_dir("aliceuid_pic", "landscape", "night"), suffix="png",
+    ),
+    'AliceUID_UploadPortraitDay': GsFilesUploadConfig(
+        "上传竖版亮色背景图", "用于资源/帮助/出刀/日历/别名/主力/纵版卡片（亮色主题），支持 jpg/jpeg/png/webp。", resource_upload_dir("aliceuid_pic", "portrait", "day"), suffix="png",
+    ),
+    'AliceUID_UploadPortraitNight': GsFilesUploadConfig(
+        "上传竖版暗色背景图", "用于资源/帮助/出刀/日历/别名/主力/纵版卡片（暗色主题），支持 jpg/jpeg/png/webp。", resource_upload_dir("aliceuid_pic", "portrait", "night"), suffix="png",
+    ),
+    'AliceUID_UploadLoginDay': GsFilesUploadConfig(
+        "上传登录界面亮色背景图", "用于登录页面亮色主题随机背景，支持 jpg/jpeg/png/webp。", resource_upload_dir("aliceuid_pic", "wallpaper", "day"), suffix="png",
+    ),
+    'AliceUID_UploadLoginNight': GsFilesUploadConfig(
+        "上传登录界面暗色背景图", "用于登录页面暗色主题随机背景，支持 jpg/jpeg/png/webp。", resource_upload_dir("aliceuid_pic", "wallpaper", "night"), suffix="png",
+    ),
+    'AliceUID_UploadFonts': GsFilesUploadConfig(
+        "上传自定义卡片字体", "上传 .ttf/.otf/.ttc 字体文件至 resource/formts 目录，上传后刷新本页选择。", resource_upload_dir("formts"), suffix="ttf",
     ),
     'AliceUID_RenderDpi': GsIntConfig(
         "渲染分辨率 DPI",
