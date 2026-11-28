@@ -1,6 +1,13 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.04**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.05**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.05 · 修复外置图库启动同步调度与默认字体自动回切（2026-11-28）
+
+- **修复外置图库/字体启动自动拉取未触发**：将启动补齐任务由同步导入阶段 `asyncio.get_running_loop()` 改为挂载至 GsCore 共享 `AsyncIOScheduler`（启动 2 秒后自动检查并静默补齐缺失图片与字体）。
+- **修复首次安装默认字体未自动回切**：出厂默认项保持 `AaZongYiYuan-2.ttf`（文件未就绪时临时兜底黑体，后台下载完成后自动清缓存并无缝切换为圆体，无需手动改后台配置）。
 
 ---
 

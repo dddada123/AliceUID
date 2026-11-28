@@ -67,13 +67,18 @@ def scan_fonts():
     return found
 
 
-def font_options():return [*scan_fonts(),FALLBACK]
+def font_options():
+    names = list(scan_fonts())
+    if SHIPPED_DEFAULT not in names:
+        names.insert(0, SHIPPED_DEFAULT)
+    return [*names, FALLBACK]
 
 
 def factory_default():
-    fonts=scan_fonts()
-    if SHIPPED_DEFAULT in fonts:return SHIPPED_DEFAULT
-    return next(iter(fonts)) if len(fonts)==1 else FALLBACK
+    fonts = scan_fonts()
+    if SHIPPED_DEFAULT in fonts:
+        return SHIPPED_DEFAULT
+    return next(iter(fonts)) if len(fonts) == 1 else SHIPPED_DEFAULT
 
 
 def resolve_font(value=None):

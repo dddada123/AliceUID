@@ -326,36 +326,62 @@ async def sync_missing_assets(
             except Exception as exc:
                 report.failed += 1
                 report.errors.append(f"{item['local_path']}: {exc}")
+        if report.downloaded > 0:
+            try:
+                from ..nikke_render.fonts import _read_font
+                _read_font.cache_clear()
+            except Exception:
+                pass
         return report
 
 
-def schedule_startup_sync() -> None:
-    """Non-blocking background check on GsCore startup to fetch missing external media."""
+async def _startup_sync_runner() -> None:
+    try:
+        from gsuid_core.logger import logger
+        total, present, missing = inspect_gallery_status()
+        if not missing:
+            logger.info(f'[AliceUID] 外置图库与字体检查完成：已全部就绪 ({present}/{total})')
+            return
+        logger.info(f'[AliceUID] 检测到外置图库/字体缺失 {len(missing)}/{total} 项，开始后台静默拉取...')
+        rep = await sync_missing_assets()
+        logger.info(
+            f'[AliceUID] 外置图库后台同步完成: 已就绪={rep.already + rep.downloaded}/{rep.total}, '
+            f'本次下载={rep.downloaded}, 失败={rep.failed}, 节点={rep.used_mirror}'
+        )
+        if rep.errors:
+            logger.warning('[AliceUID] 外置图库部分拉取失败: ' + ' ; '.join(rep.errors[:5]))
+    except Exception as exc:
+        try:
+            from gsuid_core.logger import logger
+            logger.warning(f'[AliceUID] 外置图库后台同步异常: {type(exc).__name__}: {exc}')
+        except Exception:
+            pass
+
+
+def schedule_startup_sync(scheduler=None) -> None:
+    """Register a one-shot startup sync job on GsCore's shared AsyncIOScheduler."""
     global _STARTUP_TASK
+    from datetime import datetime, timedelta, timezone
+    try:
+        if scheduler is None:
+            from gsuid_core.aps import scheduler
+        scheduler.add_job(
+            _startup_sync_runner,
+            'date',
+            run_date=datetime.now(timezone.utc) + timedelta(seconds=2),
+            id='aliceuid-pic-startup-sync',
+            name='AliceUID外置图库与字体启动补齐',
+            replace_existing=True,
+            max_instances=1,
+            coalesce=True,
+        )
+        return
+    except Exception:
+        pass
     try:
         loop = asyncio.get_running_loop()
     except RuntimeError:
         return
     if _STARTUP_TASK is not None and not _STARTUP_TASK.done():
         return
-
-    async def _runner():
-        try:
-            from gsuid_core.logger import logger
-            total, present, missing = inspect_gallery_status()
-            if not missing:
-                return
-            logger.info(f'[AliceUID] 检测到外置图库/字体缺失 {len(missing)}/{total} 项，开始后台静默拉取...')
-            rep = await sync_missing_assets()
-            logger.info(
-                f'[AliceUID] 外置图库后台同步完成: 已就绪={rep.already + rep.downloaded}/{rep.total}, '
-                f'本次下载={rep.downloaded}, 失败={rep.failed}, 节点={rep.used_mirror}'
-            )
-        except Exception as exc:
-            try:
-                from gsuid_core.logger import logger
-                logger.warning(f'[AliceUID] 外置图库后台同步异常: {type(exc).__name__}')
-            except Exception:
-                pass
-
-    _STARTUP_TASK = loop.create_task(_runner())
+    _STARTUP_TASK = loop.create_task(_startup_sync_runner())
