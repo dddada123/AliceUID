@@ -46,14 +46,65 @@ async def export_logs(bot, ev):
         _busy.discard(owner)
 
 
+def _parse_self_check_args(raw_text: str, default_mode: str) -> tuple[str, str | None]:
+    text = str(raw_text or '').strip()
+    mode = default_mode if default_mode in ('卡片模式', '转发模式', '纯文本模式') else '卡片模式'
+    if any(tok in text for tok in ('纯文本', '文本', '文字')):
+        mode = '纯文本模式'
+    elif '转发' in text:
+        mode = '转发模式'
+    elif '卡片' in text:
+        mode = '卡片模式'
+
+    theme = None
+    if '亮色' in text:
+        theme = 'light'
+    elif '暗色' in text:
+        theme = 'dark'
+    return mode, theme
+
+
 @sv_logs.on_command(('自检', '插件自检'), block=True)
 async def self_check_cmd(bot, ev):
     if getattr(ev, 'user_pm', 6) != 0 and not is_master(ev.user_id):
         await bot.send('仅Bot主可以执行插件自检。')
         return
-    from .ops import run_self_check
-    report = await run_self_check()
-    await bot.send(report)
+    from ..nikke_config.config import AliceUIDConfig
+    from ..nikke_message import send_with_forward
+    from .draw import draw_self_check
+    from .ops import collect_self_check_data, format_self_check_text
+
+    default_mode = str(AliceUIDConfig.get_config('AliceUID_SelfCheckMode').data or '卡片模式')
+    mode, theme_override = _parse_self_check_args(getattr(ev, 'text', ''), default_mode)
+    data = await collect_self_check_data()
+    report_text = format_self_check_text(data)
+
+    if mode == '纯文本模式':
+        await bot.send(report_text, at_sender=False)
+        return
+
+    try:
+        card_png = await draw_self_check(data, card_theme=theme_override)
+    except asyncio.CancelledError:
+        raise
+    except Exception as exc:
+        record_failure('插件自检', 'RENDER', exc)
+        await bot.send(f'{report_text}\n（自检卡片渲染异常，已自动回退纯文本：{type(exc).__name__}）', at_sender=False)
+        return
+
+    if mode == '转发模式':
+        await send_with_forward(
+            bot,
+            ev,
+            [report_text, card_png],
+            config_key='self_check',
+            title=f'[AliceUID·插件自检] v{data["version"]}',
+            at_sender=False,
+            preserve_order=True,
+        )
+        return
+
+    await bot.send(MessageSegment.image(card_png), at_sender=False)
 
 
 @sv_logs.on_command('清理缓存', block=True)

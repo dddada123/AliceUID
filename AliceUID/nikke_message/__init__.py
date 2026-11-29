@@ -125,7 +125,8 @@ async def send_with_forward(bot, ev, message, *, config_key, title=None, at_send
             'AliceUID_UnionForward': 'union', 'AliceUID_RaidGuideForward': 'raid_guide',
             'AliceUID_GuideForward': 'guide', 'AliceUID_CalendarForward': 'calendar',
             'AliceUID_LoginForward': 'login', 'AliceUID_CDKForward': 'cdk',
-            'AliceUID_CDKResultForward': 'cdk_result', 'AliceUID_AccountListForward': 'accounts'}.get(config_key, 'other')
+            'AliceUID_CDKResultForward': 'cdk_result', 'AliceUID_AccountListForward': 'accounts',
+            'self_check': 'self_check'}.get(config_key or '', 'other')
     bucket = 'login' if kind == 'login' else ('image' if has_images else 'text')
 
     mode = getattr(core_bot, 'enable_forward', '允许')
@@ -137,7 +138,7 @@ async def send_with_forward(bot, ev, message, *, config_key, title=None, at_send
 
     eligible = True
     skip_reason = None
-    if bool(AliceUIDConfig.get_config(config_key).data) is False:
+    if config_key and config_key != 'self_check' and bool(AliceUIDConfig.get_config(config_key).data) is False:
         eligible, skip_reason = False, 'config_disabled'
     elif mode not in (None, '允许'):
         eligible, skip_reason = False, 'core_forward_disabled'

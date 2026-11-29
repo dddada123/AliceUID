@@ -1,0 +1,142 @@
+/* nk自检 Bento 诊断卡片 (1280 x 720 CSS px) */
+html,body{width:1280px;height:720px;overflow:hidden}
+.page{
+  position:relative;width:1280px;height:720px;overflow:hidden;
+  color:{{ palette.ink }};
+  background:{{ palette.page_bg }} url('{{ wide_background_uri }}') center/100% 100% no-repeat;
+}
+
+/* 左侧：爱丽丝：仙境兔女郎 纯装饰立绘窗 (x:24, y:24, 424 x 652) */
+.bunny-stage{
+  position:absolute;left:24px;top:24px;width:424px;height:652px;
+  overflow:hidden;
+  background:{{ 'rgba(255,255,255,0.22)' if card_theme=='light' else 'rgba(5,13,25,0.28)' }};
+  z-index:2;
+}
+.stage-art-wrap{
+  position:absolute;inset:0;overflow:hidden;border-radius:19px;z-index:2;
+}
+.stage-art-wrap img{position:absolute;display:block;object-fit:contain}
+.portrait-shadow{filter:none!important;transform:none;pointer-events:none;z-index:0}
+.stage-art-wrap img.hero-fg{z-index:1}
+.stage-icon-fallback{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+}
+.stage-icon-fallback .avatar-glass,.stage-icon-fallback .avatar-glass>img{
+  width:168px;height:168px;border-radius:36px;
+}
+
+/* 右侧诊断 Bento 主区 (x:460, y:24, 796 x 652) */
+.diag-right{
+  position:absolute;left:460px;top:24px;width:796px;height:652px;
+  display:flex;flex-direction:column;gap:12px;z-index:3;
+}
+
+/* 顶部标题卡 (796 x 92) */
+.diag-hero{
+  width:796px;height:92px;padding:14px 18px;
+  display:flex;align-items:center;gap:14px;flex:none;
+}
+.diag-hero .avatar-glass,.diag-hero .avatar-glass>img{width:58px;height:58px;border-radius:14px}
+.diag-title-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.diag-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.5px;color:{{ accent }}}
+.diag-title-row{display:flex;align-items:center;gap:10px}
+.diag-title-row h1{margin:0;font-size:23px;font-weight:800;line-height:28px;color:{{ palette.ink }}}
+.diag-ver-pill{
+  height:22px;padding:2px 9px 0;border-radius:7px;
+  background:{{ palette.slot_bg }};border:1px solid {{ palette.sub_border }};
+  font-size:11px;font-weight:800;color:{{ palette.ink }};
+}
+.diag-sub{font-size:11px;font-weight:600;color:{{ palette.muted }}}
+
+.health-badge{
+  height:34px;padding:2px 14px 0;border-radius:11px;
+  display:inline-flex;align-items:center;gap:8px;flex:none;
+  font-size:13px;font-weight:800;
+}
+.health-badge.ok{
+  background:{{ 'rgba(18,148,86,0.14)' if card_theme=='light' else 'rgba(56,217,138,0.16)' }};
+  border:1px solid {{ 'rgba(18,148,86,0.34)' if card_theme=='light' else 'rgba(56,217,138,0.38)' }};
+  color:{{ '#0E7A46' if card_theme=='light' else '#5CE8A0' }};
+}
+.health-badge.warn{
+  background:{{ 'rgba(204,122,12,0.15)' if card_theme=='light' else 'rgba(247,185,72,0.18)' }};
+  border:1px solid {{ 'rgba(204,122,12,0.38)' if card_theme=='light' else 'rgba(247,185,72,0.42)' }};
+  color:{{ '#A65F00' if card_theme=='light' else '#FFD074' }};
+}
+.health-badge.err{
+  background:{{ 'rgba(198,56,75,0.15)' if card_theme=='light' else 'rgba(255,122,138,0.18)' }};
+  border:1px solid {{ 'rgba(198,56,75,0.38)' if card_theme=='light' else 'rgba(255,122,138,0.42)' }};
+  color:{{ '#B02337' if card_theme=='light' else '#FF9BA7' }};
+}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot.ok{background:{{ '#129456' if card_theme=='light' else '#4BE396' }}}
+.dot.warn{background:{{ '#CC7A0C' if card_theme=='light' else '#F7B948' }}}
+.dot.err{background:{{ '#C6384B' if card_theme=='light' else '#FF7A8A' }}}
+
+/* 通用面板头部 */
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.panel-head h3{margin:0;font-size:15px;font-weight:800;color:{{ palette.ink }}}
+.head-tag{font-size:10px;font-weight:800;letter-spacing:1px;color:{{ accent }}}
+
+/* 1. 运行环境与核心依赖 (796 x 136) */
+.diag-deps{width:796px;height:136px;padding:13px 18px;flex:none}
+.deps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dep-chip{
+  height:36px;padding:0 11px;border-radius:10px;
+  background:{{ palette.slot_bg }};border:1px solid {{ palette.sub_border }};
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+}
+.dep-left{display:flex;align-items:center;gap:7px;min-width:0}
+.dep-name{font-size:12px;font-weight:800;color:{{ palette.ink }};white-space:nowrap}
+.dep-ver{font-size:11px;font-weight:700;color:{{ palette.muted }};font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dep-ver.missing{color:{{ '#C6384B' if card_theme=='light' else '#FF8A98' }}}
+
+/* 2. 核心服务与配置健康 (796 x 244) */
+.diag-services{width:796px;height:244px;padding:13px 18px;flex:none}
+.svc-list{display:flex;flex-direction:column;gap:7px}
+.svc-row{
+  height:34px;padding:0 12px;border-radius:10px;
+  background:{{ palette.slot_bg }};border:1px solid {{ palette.sub_border }};
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.svc-label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:{{ palette.ink }};flex:none}
+.svc-detail{
+  font-size:12px;font-weight:700;color:{{ palette.muted }};
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+.svc-detail.ok{color:{{ '#0E7A46' if card_theme=='light' else '#68EAAA' }}}
+.svc-detail.warn{color:{{ '#A65F00' if card_theme=='light' else '#FFD074' }}}
+.svc-detail.err{color:{{ '#B02337' if card_theme=='light' else '#FF9BA7' }}}
+
+/* 3 & 4. 底部双列 Bento (796 x 144) */
+.diag-bottom{width:796px;height:144px;display:flex;gap:12px;flex:none}
+.diag-data-card{width:342px;height:144px;padding:13px 16px;flex:none}
+.data-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.data-kpi{
+  height:78px;padding:8px 6px;border-radius:12px;
+  background:{{ palette.slot_bg }};border:1px solid {{ palette.sub_border }};
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+}
+.data-kpi span{font-size:11px;font-weight:700;color:{{ palette.muted }}}
+.data-kpi b{font-size:24px;font-weight:800;line-height:26px;color:{{ palette.ink }};font-variant-numeric:tabular-nums}
+
+.diag-cache-card{width:442px;height:144px;padding:13px 16px;flex:none;display:flex;flex-direction:column;justify-content:space-between}
+.cache-summary{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.cache-total{font-size:20px;font-weight:800;color:{{ palette.ink }};font-variant-numeric:tabular-nums}
+.cache-sub{font-size:11px;font-weight:700;color:{{ palette.muted }}}
+.cache-buckets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.bucket-cell{
+  height:48px;padding:6px 4px;border-radius:10px;
+  background:{{ palette.slot_bg }};border:1px solid {{ palette.sub_border }};
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+.bucket-cell span{font-size:10px;font-weight:700;color:{{ palette.muted }}}
+.bucket-cell b{font-size:11px;font-weight:800;color:{{ palette.ink }};font-variant-numeric:tabular-nums}
+
+/* 底部统一品牌胶囊 */
+.footer-bar{
+  position:absolute;left:0;right:0;bottom:10px;
+  display:flex;justify-content:center;z-index:5;
+}

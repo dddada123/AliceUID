@@ -337,6 +337,12 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
     'AliceUID_AIQueryEnabled': GsBoolConfig(
         "允许AI调用只读查询", "默认关闭；开启后须同时启用Core AI并重启完成注册。开放帮助、本人资料、角色练度和角色别名查询；始终遵守Core与AliceUID权限。关闭后立即拒绝AI调用，普通命令不受影响。", False,
     ),
+    'AliceUID_SelfCheckMode': GsStrConfig(
+        "插件自检输出模式",
+        f"{command_prefix()}自检（Bot主专属）的默认输出方式：卡片模式=直接发送Bento自检卡片（不@人）；转发模式=合并转发纯文本+卡片；纯文本模式=仅发送纯文本报告（同1.4.07）。",
+        "卡片模式",
+        options=["卡片模式", "转发模式", "纯文本模式"],
+    ),
 
     # 兼容保留项（一般无需修改）
     'AliceUID_CacheTTL': GsIntConfig(

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AliceUID 插件自检</title>
+<style>
+{% include 'alice_v2_tokens.css' %}
+{% include 'self_check_v2.css' %}
+</style>
+</head>
+<body>
+<div class="page {{ card_theme }}">
+  <aside class="bento-card bunny-stage">
+    <div class="stage-art-wrap">
+      {% if hero_art_url %}
+        {% if hero_shadow_url %}
+        <img class="portrait-shadow" src="{{ hero_shadow_url }}" style="{{ hero_shadow_style }}" alt="">
+        {% endif %}
+        <img class="hero-fg" src="{{ hero_art_url }}" style="{{ hero_art_style }}" alt="爱丽丝：仙境兔女郎">
+      {% else %}
+        <div class="stage-icon-fallback">
+          <div class="avatar-glass">
+            <img src="{{ icon_uri }}" alt="AliceUID">
+            <span class="avatar-glass-edge"></span>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="diag-right">
+    <header class="bento-card diag-hero">
+      <div class="avatar-glass">
+        <img src="{{ icon_uri }}" alt="AliceUID">
+        <span class="avatar-glass-edge"></span>
+      </div>
+      <div class="diag-title-copy">
+        <span class="diag-eyebrow">ALICEUID // SYSTEM DIAGNOSTICS</span>
+        <div class="diag-title-row">
+          <h1>AliceUID 插件自检</h1>
+          <span class="ui-pill diag-ver-pill">v{{ version }} · Build {{ build }}</span>
+        </div>
+        <div class="diag-sub">运行环境、核心服务、本地数据与可再生缓存实时诊断（敏感凭据已自动脱敏）</div>
+      </div>
+      {% set badge_cls = 'err' if error_count > 0 else ('warn' if issue_count > 0 else 'ok') %}
+      {% set badge_text = ('存在 ' ~ error_count ~ ' 项异常') if error_count > 0 else (('存在 ' ~ issue_count ~ ' 项提醒') if issue_count > 0 else '全部正常') %}
+      <div class="ui-pill health-badge {{ badge_cls }}">
+        <span class="dot {{ badge_cls }}"></span>
+        <span>{{ badge_text }}</span>
+      </div>
+    </header>
+
+    <section class="bento-card diag-deps">
+      <div class="panel-head">
+        <h3>运行环境与核心依赖</h3>
+        <span class="head-tag">RUNTIME &amp; PACKAGES</span>
+      </div>
+      <div class="deps-grid">
+        {% for dep in deps %}
+        <div class="dep-chip">
+          <div class="dep-left">
+            <span class="dot {{ 'ok' if dep.ready else 'err' }}"></span>
+            <span class="dep-name">{{ dep.name }}</span>
+          </div>
+          <span class="dep-ver{{ '' if dep.ready else ' missing' }}">{{ dep.ver }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="bento-card diag-services">
+      <div class="panel-head">
+        <h3>核心服务与配置健康</h3>
+        <span class="head-tag">SERVICES &amp; HEALTH</span>
+      </div>
+      <div class="svc-list">
+        {% for svc in services %}
+        <div class="svc-row">
+          <div class="svc-label">
+            <span class="dot {{ svc.level }}"></span>
+            <span>{{ svc.label }}</span>
+          </div>
+          <div class="svc-detail {{ svc.level }}">{{ svc.detail }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="diag-bottom">
+      <div class="bento-card diag-data-card">
+        <div class="panel-head">
+          <h3>本地数据概览</h3>
+          <span class="head-tag">DATA</span>
+        </div>
+        <div class="data-kpis">
+          {% for kpi in data_kpis %}
+          <div class="data-kpi">
+            <span>{{ kpi.label }}</span>
+            <b>{{ kpi.value }}</b>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="bento-card diag-cache-card">
+        <div class="panel-head">
+          <h3>可再生缓存明细</h3>
+          <span class="head-tag">{{ prefix }}清理缓存</span>
+        </div>
+        <div class="cache-summary">
+          <span class="cache-total">{{ cache_mb }} MB</span>
+          <span class="cache-sub">共 {{ cache_files }} 个缓存文件（不含玩家数据）</span>
+        </div>
+        <div class="cache-buckets">
+          {% for b in cache_buckets %}
+          <div class="bucket-cell">
+            <span>{{ b.label }}</span>
+            <b>{{ b.size }}</b>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="footer-bar">
+    <span class="brand-credit-pill">Powered By GsCore &amp; Created By AliceUID · {{ timestamp }}</span>
+  </footer>
+</div>
+</body>
+</html>
