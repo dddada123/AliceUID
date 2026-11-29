@@ -6,19 +6,26 @@ html,body{width:1280px;height:720px;overflow:hidden}
   background:{{ palette.page_bg }} url('{{ wide_background_uri }}') center/100% 100% no-repeat;
 }
 
-/* 左侧：爱丽丝：仙境兔女郎 纯装饰立绘窗 (x:24, y:24, 424 x 652) */
-.bunny-stage{
-  position:absolute;left:24px;top:24px;width:424px;height:652px;
-  overflow:hidden;
-  background:{{ 'rgba(255,255,255,0.22)' if card_theme=='light' else 'rgba(5,13,25,0.28)' }};
-  z-index:2;
+/* 全局柔和渐变过渡 (对齐 nk横版角色卡) */
+.stage-scrim{
+  position:absolute;inset:0;
+  background:{{ 'linear-gradient(180deg, rgba(242,247,255,0.18) 0%, rgba(242,247,255,0.0) 26%, rgba(235,242,252,0.0) 70%, rgba(230,238,248,0.34) 100%)' if card_theme=='light' else 'linear-gradient(180deg, rgba(5,12,24,0.30) 0%, rgba(5,12,24,0.04) 26%, rgba(5,12,24,0.04) 70%, rgba(4,10,20,0.46) 100%)' }};
+  z-index:0;pointer-events:none;
 }
-.stage-art-wrap{
-  position:absolute;inset:0;overflow:hidden;border-radius:19px;z-index:2;
+.panel-ambient{
+  position:absolute;inset:0;
+  background:{{ 'linear-gradient(90deg, rgba(240,246,255,0.0) 0%, rgba(240,246,255,0.0) 32%, rgba(240,246,255,0.14) 50%, rgba(240,246,255,0.24) 100%)' if card_theme=='light' else 'linear-gradient(90deg, rgba(4,10,20,0.0) 0%, rgba(4,10,20,0.0) 32%, rgba(4,10,20,0.22) 50%, rgba(4,10,20,0.36) 100%)' }};
+  z-index:0;pointer-events:none;
 }
-.stage-art-wrap img{position:absolute;display:block;object-fit:contain}
+
+/* 左侧：爱丽丝：仙境兔女郎 无边框开放立绘舞台 (对齐 nk横版角色卡) */
+.wide-art{
+  position:absolute;left:0;top:0;width:460px;height:720px;
+  overflow:visible;z-index:2;
+}
+.wide-art img{position:absolute;display:block;object-fit:contain}
 .portrait-shadow{filter:none!important;transform:none;pointer-events:none;z-index:0}
-.stage-art-wrap img.hero-fg{z-index:1}
+.wide-art img.hero-fg{z-index:1}
 .stage-icon-fallback{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
 }

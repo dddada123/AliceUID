@@ -1,6 +1,13 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.08**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.09**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.09 · `nk自检` 开放式无边框立绘舞台与智能构图（2026-11-29）
+
+- **左侧装饰舞台对齐 `nk横版角色卡` 风格**：移除 `1.4.08` 左侧立绘卡片边框与框底，改为全画布 `.stage-scrim` + `.panel-ambient` 渐变过渡与开放式 `.wide-art`（`overflow: visible`），让 **爱丽丝：仙境兔女郎** 透明大立绘自然融入背景。
+- **恢复智能锚点构图**：`prepare_self_check_art()` 与 `render_self_check_html()` 接入 `cached_anchor` + `upper_body_placement()` + `_scale_placement(..., 0.94)` 智能识别定位与 `portrait_shadow()` 轮廓柔光。
 
 ---
 

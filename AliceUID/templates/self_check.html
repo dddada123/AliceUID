@@ -10,23 +10,24 @@
 </head>
 <body>
 <div class="page {{ card_theme }}">
-  <aside class="bento-card bunny-stage">
-    <div class="stage-art-wrap">
-      {% if hero_art_url %}
-        {% if hero_shadow_url %}
-        <img class="portrait-shadow" src="{{ hero_shadow_url }}" style="{{ hero_shadow_style }}" alt="">
-        {% endif %}
-        <img class="hero-fg" src="{{ hero_art_url }}" style="{{ hero_art_style }}" alt="爱丽丝：仙境兔女郎">
-      {% else %}
-        <div class="stage-icon-fallback">
-          <div class="avatar-glass">
-            <img src="{{ icon_uri }}" alt="AliceUID">
-            <span class="avatar-glass-edge"></span>
-          </div>
-        </div>
+  <div class="stage-scrim"></div>
+  <div class="panel-ambient"></div>
+
+  <div class="wide-art">
+    {% if hero_art_url %}
+      {% if hero_shadow_url %}
+      <img class="portrait-shadow" src="{{ hero_shadow_url }}" style="{{ hero_shadow_style }}" alt="">
       {% endif %}
-    </div>
-  </aside>
+      <img class="hero-fg" src="{{ hero_art_url }}" style="{{ hero_art_style }}" alt="爱丽丝：仙境兔女郎">
+    {% else %}
+      <div class="stage-icon-fallback">
+        <div class="avatar-glass">
+          <img src="{{ icon_uri }}" alt="AliceUID">
+          <span class="avatar-glass-edge"></span>
+        </div>
+      </div>
+    {% endif %}
+  </div>
 
   <div class="diag-right">
     <header class="bento-card diag-hero">
