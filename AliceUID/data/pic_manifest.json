@@ -185,6 +185,18 @@
       "size": 1878768
     },
     {
+      "id": "sp_full_c472_00",
+      "category": "sp_full",
+      "repo_path": "aliceuid_pic/sp/characters/full/c472_00.png",
+      "local_path": "aliceuid_pic/sp/characters/full/c472_00.png",
+      "imagehost_url": "",
+      "sha256": "ab4ac2f74c572e9ce7e474a872125b87ff1879167dec3005f764dbebfed794c4",
+      "size": 1928739,
+      "resource_id": 472,
+      "skin_index": 0,
+      "character_name": "红莲：弑神"
+    },
+    {
       "id": "login_day_aliceuid_login_alice",
       "category": "login_day",
       "repo_path": "aliceuid_pic/wallpaper/day/ALICEUID_Login_Alice.jpg",

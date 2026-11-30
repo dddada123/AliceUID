@@ -34,10 +34,12 @@ async def prepare_profile_art(context, resources):
     from ..nikke_resource.special_art import load_special_art_payload
     sp_full = load_special_art_payload('full', rid, skin)
     if sp_full is not None:
-        sp_uri, _, _, sp_bounds = sp_full
+        sp_uri, _, sp_framing, sp_bounds = sp_full
         result['hero_art_kind'] = 'full'
         result['hero_art_url'] = sp_uri
         result['hero_art_notice'] = ''
+        if sp_framing:
+            result['hero_sp_framing'] = sp_framing
         if sp_bounds is not None:
             result['hero_full_bounds'] = sp_bounds
         return result

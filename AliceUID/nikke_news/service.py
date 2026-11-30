@@ -8,13 +8,15 @@ from functools import lru_cache
 from pathlib import Path
 import time
 
+try:
+    from gsuid_core.logger import logger
+except ImportError:
+    import logging
+    logger = logging.getLogger('AliceUID')
 from ..nikke_guide.draw import render_post_long_image_with_meta
 from ..nikke_guide.matcher import norm_key
-from ..nikke_guide.registry import GuideAuthor
 from ..nikke_guide.source import (
     POST_URL,
-    download_image_bytes,
-    extract_image_urls,
     html_to_plain_text,
     split_text_chunks,
 )
@@ -23,8 +25,6 @@ from ..nikke_render.theme import get_card_theme
 from .classifier import CATEGORY_LABELS, resolve_category_token
 from .source import (
     OFFICIAL_DISPLAY_NAME,
-    OFFICIAL_HOMEPAGE_URL,
-    OFFICIAL_INTL_OPENID,
     extract_official_lead_image,
     fetch_official_detail,
     fetch_official_posts,
@@ -34,14 +34,6 @@ from .store import NewsPost, NewsStore
 _BJ_TZ = timezone(timedelta(hours=8))
 _SYNC_LOCK = asyncio.Lock()
 _SERVICE: 'NewsService | None' = None
-
-_OFFICIAL_GUIDE_AUTHOR = GuideAuthor(
-    author_id='nikke_official',
-    intl_openid=OFFICIAL_INTL_OPENID,
-    display_name=OFFICIAL_DISPLAY_NAME,
-    homepage_url=OFFICIAL_HOMEPAGE_URL,
-    language_preference=('zh-TW', 'zh-CN'),
-)
 
 
 @lru_cache(maxsize=2)
@@ -142,55 +134,34 @@ class NewsService:
                     lead_img_fn=extract_official_lead_image,
                 )
                 current = self.store.get_post(current.post_uuid) or current
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning(f'[AliceUID] 公告正文拉取失败 post={current.post_uuid} error_type={type(exc).__name__}')
 
         title = display_title(current)
         plain = display_plain(html_to_plain_text(current.content_html))
-        urls = extract_image_urls(current.content_html)[:20]
-        images_by_url: dict[str, bytes] = {}
-        if urls:
-            sem = asyncio.Semaphore(4)
-            async def _dl(u: str):
-                async with sem:
-                    try:
-                        images_by_url[u] = await download_image_bytes(u)
-                    except Exception:
-                        pass
-            await asyncio.gather(*(_dl(u) for u in urls))
 
         long_image = None
         try:
-            theme = get_card_theme(default='light')
-            from ..nikke_guide.store import IndexedPost
-            pseudo_post = IndexedPost(
-                post_uuid=current.post_uuid,
-                author_id=_OFFICIAL_GUIDE_AUTHOR.author_id,
-                title=title,
-                title_norm=current.title_norm,
-                language=get_card_language(),
-                original_language='zh-TW',
-                plate_id=43,
-                tags=(CATEGORY_LABELS.get(current.category, '公告'),),
-                category='topic',
-                subject=CATEGORY_LABELS.get(current.category, '官方公告'),
-                name_code=None,
-                post_url=current.post_url,
-                lead_image_url=current.lead_image_url,
-                created_on=current.created_on,
-                modified_on=current.modified_on,
-                content_html=current.content_html,
-                indexed_at=current.fetched_at,
-            )
+            payload = {
+                'post_uuid': current.post_uuid,
+                'title': title,
+                'content': current.content_html,
+                'created_on': current.created_on,
+            }
             long_image, _ = await render_post_long_image_with_meta(
-                pseudo_post,
-                _OFFICIAL_GUIDE_AUTHOR,
-                display_title=title,
-                content_html=current.content_html,
-                images_by_url=images_by_url,
-                theme=theme,
+                payload,
+                author_name=OFFICIAL_DISPLAY_NAME,
+                category_label=CATEGORY_LABELS.get(current.category, '公告'),
+                post_url=current.post_url,
+                quality=95,
+                theme=get_card_theme(default='light'),
+                language=get_card_language(),
             )
-        except Exception:
+        except Exception as exc:
+            logger.warning(
+                f'[AliceUID] 公告长图渲染失败，降级纯文字 post={current.post_uuid} '
+                f'error_type={type(exc).__name__} detail={exc}'
+            )
             long_image = None
 
         return NewsDelivery(post=current, title=title, long_image=long_image, plain_text=plain)

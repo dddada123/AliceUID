@@ -37,7 +37,10 @@ async def nikke_help(bot, ev):
         from .cache import cached_help
         image = await cached_help(context, draw_help)
     except Exception as exc:
-        logger.warning(f'[AliceUID] 帮助图片渲染失败，回退文字 error_type={type(exc).__name__}')
+        logger.warning(
+            f'[AliceUID] 帮助图片渲染失败，回退文字 error_type={type(exc).__name__} '
+            f'items={sum(len(section["items"]) for section in context["sections"])} detail={exc}'
+        )
         from ..nikke_message.persona import send_reply
         await send_reply(bot, ev, help_text(context), at_sender=True)
         return

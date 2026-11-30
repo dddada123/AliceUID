@@ -317,7 +317,11 @@ def render_character_html(context: dict, style: str | None = None, theme: str | 
         else:
             offset_pct = get_wide_art_scale_offset()
         scale_mult = WIDE_ART_BASE_SCALE * max(0.10, 1.0 + offset_pct / 100.0)
-        context['wide_art_style'] = _scale_placement(raw_placement, 546, scale_mult, ax) if exact_full else raw_placement
+        wide_style = _scale_placement(raw_placement, 546, scale_mult, ax) if exact_full else raw_placement
+        if exact_full and context.get('sp_framing'):
+            from ..nikke_resource.special_art import apply_sp_framing
+            wide_style = apply_sp_framing(wide_style, context.get('sp_framing'))
+        context['wide_art_style'] = wide_style
     from ..nikke_render.icon_effects import apply_icon_effects, portrait_shadow
     context = apply_icon_effects(context)
     if style == 'wide':
@@ -350,11 +354,20 @@ async def draw_character(context: dict, style: str | None = None, theme: str | N
         resources = None  # Pure offline adapters can supply their own painter.
     stable=content_context(context)
     from .aliases import aliases_for_code
+    from ..nikke_resource.special_art import special_art_cache_token
     code=context['name_code']
-    stable.update(render_version='alice-v1401-bento-2',
+    rid_val = context.get('resource_id')
+    skin_val = context.get('costume') if context.get('costume') is not None else context.get('skin_index', 0)
+    if resources is not None and hasattr(resources, '_selected_skin'):
+        try:
+            skin_val = resources._selected_skin(context)
+        except Exception:
+            pass
+    stable.update(render_version='alice-v1412-bento-1',
                   theme=theme,style=style,presentation_mode=character_presentation_mode(),
                   wide_art_scale=get_wide_art_scale_offset(),
                   aliases=aliases_for_code(code),
+                  special_art=special_art_cache_token(rid_val, skin_val),
                   presentation=style_version())
     store=get_panel_cache()
     from ..nikke_resource.cache import read_metadata

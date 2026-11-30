@@ -59,6 +59,9 @@ def render_profile_html(context: dict) -> str:
             placement = _scale_placement(raw_placement, 424, 0.90, ax)
         else:
             placement = portrait_placement(source, 'portraits', 424, 672)
+        if result.get('hero_art_kind') == 'full' and result.get('hero_sp_framing'):
+            from ..nikke_resource.special_art import apply_sp_framing
+            placement = apply_sp_framing(placement, result.get('hero_sp_framing'))
         result['hero_art_style'] = placement or 'width:424px;height:672px;left:0px;top:0px'
         result['hero_shadow_url'], result['hero_shadow_style'] = portrait_shadow(source, result['hero_art_style'], glow=result['card_theme'] == 'dark')
     else:
@@ -114,11 +117,17 @@ async def draw_profile(context: dict) -> bytes:
     from ..nikke_render.render import render_html
     from ..nikke_resource.service import get_resources
     from ..nikke_render.cache import get_card_cache, fingerprint, card_key
+    from ..nikke_resource.special_art import special_art_cache_token
     resources = get_resources()
     cache = get_card_cache() if context.get('_cache_scope') else None
     slot = fingerprint(['profile', context.get('_cache_scope')])
     dependencies = cache.dependencies(slot) if cache else []
-    key = lambda: card_key(context, resources, dependencies=dependencies)
+    team = context.get('top_nikke') or []
+    lead = team[profile_lead_index(team)] if team else {}
+    lead_rid = lead.get('resource_id') if isinstance(lead, dict) else None
+    lead_skin = resources._selected_skin(lead) if isinstance(lead, dict) and callable(getattr(resources, '_selected_skin', None)) else 0
+    sp_token = special_art_cache_token(lead_rid, lead_skin)
+    key = lambda: fingerprint([card_key(context, resources, dependencies=dependencies), sp_token])
     async def build():
         from ..nikke_resource.cache import track_assets
         with track_assets() as paths:

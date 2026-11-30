@@ -254,6 +254,20 @@ def _scale_alpha(base_alpha: float, transparency: int) -> float:
     return base_alpha + (1.0 - base_alpha) * t
 
 
+PAGE_SCRIM_BASE_ALPHA = 0.48
+MAX_SCENE_SIDE = 8192  # pytakumi 图像解码器单边上限，超过即 RuntimeError
+MAX_SCENE_PIXELS = 20_000_000
+
+
+def page_scrim(theme: str = 'light', transparency: int | None = None) -> str:
+    """Full-page scrim gradient alpha tied to AliceUID_CardTransparency."""
+    from .glass_settings import get_card_transparency, valid_transparency
+    level = transparency if valid_transparency(transparency) else get_card_transparency()
+    alpha = _scale_alpha(PAGE_SCRIM_BASE_ALPHA, level)
+    rgb = '10,18,34' if theme == 'dark' else '255,255,255'
+    return f'rgba({rgb},{alpha:.2f})'
+
+
 def glass_gradient(theme: str = 'light', transparency: int | None = None) -> str:
     """Return unified glass panel & Powered By pill gradient for transparency level (0=solid, 50=base, 100=clear)."""
     from .glass_settings import get_card_transparency, valid_transparency
@@ -329,9 +343,11 @@ def apply_theme(context: dict, theme: str | None = None, *, scene_width=1000, sc
     dpr = effective_dpr(dpi)
     phys_w = max(1, round(scene_width * dpr))
     phys_h = max(1, round(scene_height * dpr))
-    # Cap backdrop pixels below wallpaper MAX_PIXELS (24M) for extra-tall cards
-    if phys_w * phys_h > 20_000_000:
-        scale_down = (20_000_000 / (phys_w * phys_h)) ** 0.5
+    # 双约束：像素总量（PIL 侧壁纸预算）+ 单边长度（pytakumi 解码器硬上限）。
+    area_scale = (MAX_SCENE_PIXELS / (phys_w * phys_h)) ** 0.5 if phys_w * phys_h > MAX_SCENE_PIXELS else 1.0
+    side_scale = MAX_SCENE_SIDE / max(phys_w, phys_h) if max(phys_w, phys_h) > MAX_SCENE_SIDE else 1.0
+    scale_down = min(area_scale, side_scale)
+    if scale_down < 1.0:
         phys_w = max(1, round(phys_w * scale_down))
         phys_h = max(1, round(phys_h * scale_down))
         box_scale = dpr * scale_down

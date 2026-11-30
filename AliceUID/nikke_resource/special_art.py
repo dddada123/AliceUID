@@ -39,8 +39,11 @@ def use_special_art_enabled() -> bool:
 
 def _sp_dirs() -> tuple[Path, Path] | None:
     try:
-        from .media import resource_dir
-        base = resource_dir('aliceuid_pic', 'sp', 'characters')
+        from .media import external_resource_root
+        root = external_resource_root()
+        if root is None:
+            return None
+        base = root / 'aliceuid_pic' / 'sp' / 'characters'
         return base / 'full', base / 'portraits'
     except Exception:
         return None
@@ -58,8 +61,11 @@ def _dir_mtimes(dirs: tuple[Path, Path]) -> tuple[int, int]:
 
 def _manifest_framing_map() -> dict[str, dict]:
     try:
-        from .media import resource_dir
-        cache_path = resource_dir('pic_manifest.cache.json')
+        from .media import external_resource_root
+        root = external_resource_root()
+        if root is None:
+            return {}
+        cache_path = root / 'pic_manifest.cache.json'
         if not cache_path.is_file():
             return {}
         data = json.loads(cache_path.read_text('utf-8'))
@@ -169,3 +175,56 @@ def load_special_art_payload(kind: str, resource_id: int, skin_index: int = 0) -
         except (OSError, ValueError, TypeError, AttributeError):
             pass
     return uri, entry.sha256, entry.framing, bounds
+
+
+def special_art_cache_token(resource_id: int | None, skin_index: int | None = 0) -> tuple[bool, str, str, str]:
+    """Return stable cache token (enabled, full_sha, portrait_sha, framing_json) for render cache keys."""
+    if not use_special_art_enabled():
+        return (False, '', '', '')
+    if resource_id is None:
+        return (True, '', '', '')
+    try:
+        rid = int(resource_id)
+        skin = int(skin_index or 0)
+    except (TypeError, ValueError):
+        return (True, '', '', '')
+    full_entry = get_special_art('full', rid, skin)
+    port_entry = get_special_art('portraits', rid, skin)
+    framing_sig = json.dumps(full_entry.framing, ensure_ascii=False, sort_keys=True) if full_entry and full_entry.framing else ''
+    return (
+        True,
+        full_entry.sha256 if full_entry else '',
+        port_entry.sha256 if port_entry else '',
+        framing_sig,
+    )
+
+
+def apply_sp_framing(placement: str, framing: dict | None) -> str:
+    """Apply SP framing (scale, offset_x, offset_y) onto an existing px placement string."""
+    if not placement or not isinstance(framing, dict) or not framing:
+        return placement
+    vals = {k: float(v) for k, v in re.findall(r'(width|height|left|top):(-?[0-9.]+)px', placement)}
+    if set(vals) != {'width', 'height', 'left', 'top'}:
+        return placement
+    try:
+        scale = max(0.5, min(2.0, float(framing.get('scale', 1.0))))
+    except (TypeError, ValueError):
+        scale = 1.0
+    try:
+        offset_x = max(-300.0, min(300.0, float(framing.get('offset_x', 0.0))))
+    except (TypeError, ValueError):
+        offset_x = 0.0
+    try:
+        offset_y = max(-300.0, min(300.0, float(framing.get('offset_y', 0.0))))
+    except (TypeError, ValueError):
+        offset_y = 0.0
+    if abs(scale - 1.0) > 1e-6:
+        cx = vals['left'] + vals['width'] / 2.0
+        cy = vals['top'] + vals['height'] / 2.0
+        vals['width'] *= scale
+        vals['height'] *= scale
+        vals['left'] = cx - vals['width'] / 2.0
+        vals['top'] = cy - vals['height'] / 2.0
+    vals['left'] += offset_x
+    vals['top'] += offset_y
+    return f"width:{vals['width']:.2f}px;height:{vals['height']:.2f}px;left:{vals['left']:.2f}px;top:{vals['top']:.2f}px"

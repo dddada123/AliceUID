@@ -1,103 +1,77 @@
-/* nk帮助 Bento v2 样式 (1000px) */
+/* nk帮助 紧凑双列 v3 (1000px design width, integer px fonts) */
 html,body{width:1000px;margin:0;padding:0}
+
 .help-page{
-  width:1000px;padding:24px;color:{{ palette.ink }};
-  background:{{ palette.page_bg }} url('{{ frost_scene_uri }}') center top/100% auto no-repeat;
+  width:1000px;padding:14px 16px 12px;color:{{ palette.ink }};
+  background-color:{{ palette.page_bg }};
+  background-image:linear-gradient({{ scrim }},{{ scrim }}),url('{{ frost_scene_uri }}');
+  background-size:100% 100%,cover;
+  background-position:center,center;
+  background-repeat:no-repeat,no-repeat;
 }
+
+/* ---- 头部 ---- */
 .hero{
-  padding:22px 26px;display:flex;align-items:center;gap:24px;margin-bottom:14px;
+  padding:10px 14px;display:flex;align-items:center;gap:14px;margin-bottom:8px;border-radius:16px;
 }
-.hero .avatar-glass,.hero .avatar-glass>img{width:142px;height:142px;border-radius:18px}
-.hero-content{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
-.eyebrow-row{display:flex;align-items:center;gap:8px}
-.eyebrow{font-size:11px;font-weight:800;letter-spacing:2px;color:{{ element_accent }};line-height:14px}
-.ver-pill{
-  height:20px;padding:2px 9px 0;border-radius:6px;
-  background:{{ element_accent_soft }};border:1px solid {{ element_accent_border }};
-  color:{{ element_accent }};font-size:10px;font-weight:800;
-}
-.hero h1{margin:0;font-size:32px;line-height:38px;font-weight:800;color:{{ palette.ink }}}
-.hero-sub{margin:0;font-size:14px;line-height:20px;color:{{ palette.muted }}}
-.hero-badges{display:flex;align-items:center;gap:8px;margin-top:2px}
-.role-pill{
-  height:24px;padding:2px 11px 0;border-radius:8px;
-  background:{{ palette.slot_bg }};border:1px solid {{ palette.sub_border }};
-  color:{{ palette.ink }};font-size:11px;font-weight:700;
-}
-.prefix-pill{
-  height:24px;padding:2px 11px 0;border-radius:8px;
-  background:{{ element_accent_soft }};border:1px solid {{ element_accent_border }};
-  color:{{ element_accent }};font-size:11px;font-weight:800;
-}
+.hero .avatar-glass,.hero .avatar-glass>img{width:72px;height:72px;border-radius:12px}
+.hero-content{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.eyebrow-row{display:flex;align-items:center;gap:6px}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.5px;line-height:12px;color:{{ element_accent }}}
+.hero h1{margin:0;font-size:21px;line-height:24px;font-weight:800;color:{{ palette.ink }}}
+.hero-sub{margin:0;font-size:11px;line-height:14px;color:{{ palette.muted }}}
+.hero-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:1px}
 
-/* Quick Start 整合卡 */
-.quick-card{padding:16px 20px;margin-bottom:14px;display:flex;flex-direction:column;gap:12px}
-.panel-head{display:flex;align-items:center;justify-content:space-between}
-.panel-title{font-size:14px;font-weight:800;color:{{ palette.ink }};display:flex;align-items:center;gap:8px}
-.title-dot{width:7px;height:7px;border-radius:50%;background:{{ element_accent }}}
-.panel-en{font-size:10px;font-weight:800;letter-spacing:1.4px;color:{{ palette.muted }}}
-.steps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ver-pill,.role-pill,.prefix-pill{height:18px;padding:2px 8px 0;border-radius:6px;font-size:10px;font-weight:800}
+.ver-pill{background:{{ element_accent_soft }};border:1px solid {{ element_accent_border }};color:{{ element_accent }}}
+.role-pill{background:{{ palette.slot_bg }};border:1px solid {{ palette.sub_border }};color:{{ palette.ink }}}
+.prefix-pill{background:{{ palette.slot_bg }};border:1px solid {{ palette.sub_border }};color:{{ palette.ink }}}
+
+/* ---- 快速开始 ---- */
+.quick-card{padding:8px 12px;margin-bottom:8px;border-radius:16px;
+  display:flex;flex-direction:column;gap:6px}
+.steps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .step-slot{
-  border-radius:13px;background:{{ palette.slot_bg }};border:1px solid {{ palette.sub_border }};
-  padding:12px 14px;display:flex;flex-direction:column;gap:4px;
-}
-.step-num{font-size:10px;font-weight:800;letter-spacing:1.5px;color:{{ element_accent }}}
-.step-cmd{font-size:18px;font-weight:800;color:{{ palette.ink }};line-height:24px}
-.step-desc{font-size:11px;color:{{ palette.muted }};line-height:17px;margin:0}
-.regions-bar{
-  padding:10px 12px;border-radius:12px;background:{{ palette.slot_bg }};border:1px solid {{ palette.sub_border }};
-  display:flex;flex-direction:column;align-items:center;gap:8px;
-}
-.regions-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.region-pill{
-  height:26px;padding:2px 12px 0;border-radius:8px;
-  background:{{ palette.pill_inner_bg }};border:1px solid {{ palette.sub_border }};
-  font-size:11px;font-weight:700;color:{{ palette.ink }};
-}
-.region-note{font-size:11px;color:{{ palette.muted }};line-height:16px;text-align:center}
-
-/* 模块双列/通栏 Bento */
-.sections{display:flex;flex-direction:column;gap:14px}
-.section-band{display:flex;align-items:stretch;gap:14px;width:952px}
-.section{flex:none;min-width:0;padding:18px 20px}
-.section.half{width:469px}
-.section.wide{width:952px}
-.section-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
-.section h2{margin:0;font-size:18px;line-height:24px;font-weight:800;color:{{ palette.ink }}}
-.tag-pill{
-  height:20px;padding:2px 8px 0;border-radius:6px;
-  background:{{ element_accent_soft }};border:1px solid {{ element_accent_border }};
-  color:{{ element_accent }};font-size:10px;font-weight:800;
-}
-.description{font-size:11px;color:{{ palette.muted }};line-height:17px;margin:0 0 11px}
-.section-items{display:flex;flex-direction:column;gap:7px}
-.item-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
-.section.half .item-row{grid-template-columns:minmax(0,1fr)}
-.section.wide .item-row.single{grid-template-columns:minmax(0,1fr)}
-.item-slot{
-  position:relative;border-radius:11px;padding:9px 11px 9px 14px;
+  height:56px;padding:7px 9px;border-radius:9px;box-sizing:border-box;
   background:{{ palette.slot_bg }};border:1px solid {{ palette.sub_border }};
-  display:flex;flex-direction:column;gap:3px;min-width:0;
+  display:flex;flex-direction:column;justify-content:center;gap:1px;
 }
-.item-bar{
-  position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;
-  background:{{ element_accent }};opacity:0.82;
-}
-.command{font-size:13px;font-weight:800;color:{{ palette.ink }};line-height:19px;overflow-wrap:anywhere}
-.explain{font-size:11px;color:{{ palette.muted }};line-height:16px;overflow-wrap:anywhere}
+.step-num{font-size:10px;font-weight:800;letter-spacing:1.1px;line-height:12px;color:{{ element_accent }}}
+.step-cmd{font-size:13px;font-weight:800;line-height:16px;color:{{ palette.ink }}}
+.step-desc{margin:0;font-size:10px;line-height:13px;color:{{ palette.muted }}}
+.regions-bar{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.regions-list{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.region-pill{height:18px;padding:2px 7px 0;border-radius:5px;font-size:10px;font-weight:700;
+  color:{{ palette.ink }};background:{{ palette.pill_inner_bg }};border:1px solid {{ palette.sub_border }}}
+.region-note{font-size:10px;line-height:13px;color:{{ palette.muted }}}
 
-/* 底部提示与署名 */
-.notice-card{margin-top:14px;padding:15px 20px;display:flex;flex-direction:column;gap:5px}
-.notice-title{font-size:12px;font-weight:800;color:{{ element_accent }};margin-bottom:2px}
-.notice-card p{margin:0;font-size:11px;line-height:17px;color:{{ palette.muted }}}
-.help-footer{
-  margin-top:12px;display:flex;align-items:center;justify-content:center;
-  font-size:10px;color:{{ palette.credit_ink }};
-}
-.help-footer b{color:{{ palette.ink }}}
-.brand-credit-pill{
-  display:inline-flex;align-items:center;justify-content:center;line-height:1;
-  height:24px;padding:2px 14px 0;border-radius:999px;
-  background:{{ palette.glass_bg }};border:1px solid {{ palette.glass_border }};box-shadow:{{ palette.glass_shadow }};
-  font-size:10px;font-weight:700;color:{{ palette.credit_ink }};
-}
+/* ---- 模块双列 ---- */
+.sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.section{min-width:0;padding:8px 10px 7px;border-radius:14px}
+.section.wide{grid-column:span 2}
+.section-header{display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding-bottom:4px;margin-bottom:2px;border-bottom:1px solid {{ palette.sub_border }}}
+.section h2{margin:0;font-size:13px;line-height:16px;font-weight:800;color:{{ palette.ink }}}
+.tag-pill{height:16px;padding:1px 6px 0;border-radius:5px;font-size:10px;font-weight:800;
+  background:{{ element_accent_soft }};border:1px solid {{ element_accent_border }};color:{{ element_accent }}}
+
+.section-items{display:flex;flex-direction:column;gap:2px}
+.section.wide .section-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:12px;row-gap:2px}
+
+/* 条目 = 一行两列：命令列定宽 + 说明列自适应 */
+.item-row{position:relative;display:flex;align-items:center;gap:6px;min-width:0;
+  padding:2px 6px 2px 8px;border-radius:5px;background:{{ palette.slot_bg }}}
+.item-bar{position:absolute;left:0;top:3px;bottom:3px;width:2px;border-radius:0 2px 2px 0;
+  background:{{ element_accent }};opacity:0.78}
+.command{flex:0 0 162px;min-width:0;font-size:11px;font-weight:800;line-height:14px;
+  color:{{ palette.ink }};word-break:break-word}
+.section.wide .command{flex:0 0 154px}
+.explain{flex:1 1 auto;min-width:0;font-size:10px;line-height:14px;color:{{ palette.muted }}}
+
+/* ---- 页尾 ---- */
+.notice-card{margin-top:8px;padding:8px 12px;border-radius:14px;display:flex;flex-direction:column;gap:2px}
+.notice-title{font-size:11px;font-weight:800;line-height:14px;color:{{ element_accent }}}
+.notice-card p{margin:0;font-size:10px;line-height:13px;color:{{ palette.muted }}}
+.help-footer{margin-top:6px;display:flex;align-items:center;justify-content:center}
+.brand-credit-pill{height:18px;padding:2px 12px 0;font-size:10px}

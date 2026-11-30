@@ -1,6 +1,18 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.11**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.12**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.12 · 帮助图紧凑双列重构/人脸居中、公告长图修复与 SP 立绘全链路修复（2026-11-30）
+
+- **修复 `nk帮助` 超 8192px 崩溃并重构为紧凑双列 + 智能人脸居中**：
+  - 在 `nikke_render/theme.py` 为场景图增加 `MAX_SCENE_SIDE = 8192` 单边钳位（`box_scale` 同步缩放），并新增公共 `page_scrim()` 随 `AliceUID_CardTransparency` 联动调节蒙层透明度。
+  - 重构 `help.html` / `help_v2.css`（全整数像素字号、单行双列高密度条目）并合并精简同类指令（普通用户 49→36 条、Bot 主 67→51 条，含补齐 `1.4.11` 官方公告指令）；场景高度动态钳位 `1250–1700px`，接入 `AliceUID_ResourceSmartFocus` 实现帮助图背景 YuNet 人脸居中裁切。
+- **修复 `nk公告` 长图静默失败**：修正 `nikke_news/service.py` 调用 `render_post_long_image_with_meta()` 的参数签名与 `dict` 载荷，移除冗余预下载，异常时输出完整诊断日志。
+- **修复 SP 立绘差分（如红莲：弑神 `c472_00.png`）不生效**：
+  - 修复 `nikke_resource/special_art.py` 误导入不存在的 `media.resource_dir`（改用 `external_resource_root()`）导致 SP 索引为空的致命问题。
+  - 角色面板与名片渲染缓存键纳入 `AliceUID_UseSpecialArt` 开关、SP 文件 `sha256` 及 `framing` 摘要，并在大立绘渲染时接入 `sp_framing` 缩放与偏移；同步更新内置 `data/pic_manifest.json`。
 
 ---
 

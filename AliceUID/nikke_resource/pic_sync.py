@@ -134,7 +134,7 @@ def _validate_manifest(raw: dict[str, Any]) -> dict[str, Any]:
         img_url = str(item.get('imagehost_url') or '').strip()
         if img_url and not _is_safe_public_https(img_url):
             img_url = ''
-        clean_assets.append({
+        entry: dict[str, Any] = {
             'id': str(item.get('id') or Path(local_path).stem),
             'category': str(item.get('category') or 'other'),
             'repo_path': repo_path,
@@ -142,7 +142,19 @@ def _validate_manifest(raw: dict[str, Any]) -> dict[str, Any]:
             'imagehost_url': img_url,
             'sha256': str(item.get('sha256') or '').strip().lower(),
             'size': int(item.get('size') or 0),
-        })
+        }
+        raw_framing = item.get('framing')
+        if isinstance(raw_framing, dict) and raw_framing:
+            clean_framing: dict[str, float] = {}
+            for fk in ('scale', 'offset_x', 'offset_y'):
+                if fk in raw_framing:
+                    try:
+                        clean_framing[fk] = float(raw_framing[fk])
+                    except (TypeError, ValueError):
+                        pass
+            if clean_framing:
+                entry['framing'] = clean_framing
+        clean_assets.append(entry)
     return {
         'schema_version': int(raw.get('schema_version') or 1),
         'repo': REMOTE_REPO,

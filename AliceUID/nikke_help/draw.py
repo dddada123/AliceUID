@@ -27,97 +27,80 @@ def build_help_context(permission: int = 6, *, login_mode='browser') -> dict:
     if type(permission) is not int or not 0 <= permission <= 6:
         permission = 6
     permission = 0 if permission == 0 else 6
+    p = command_prefix()
     sections = [
-        {'title': '账号与 UID', 'tag': '本人账号', 'description': '登录绑定、凭据维护与 UID 登记（仅操作本人）。', 'items': [
-            {'command': f'{command_prefix()}我的账号 / {command_prefix()}我的状态', 'description': '查看绑定区服、缓存与自动化状态总览'},
-            {'command': f'{command_prefix()}重新登录 / {command_prefix()}重新登陆', 'description': '更新本人 Cookie 并在同步后自动发送名片'},
-            {'command': f'{command_prefix()}导入cookie 日服 Cookie内容', 'description': '高级导入（仅限私聊，需指定区服）'},
-            {'command': f'{command_prefix()}解绑', 'description': '退出登录绑定并停止自动社区'},
-            {'command': f'{command_prefix()}绑定UID', 'description': '查看社区标识 / 游戏 UID / 分享链接绑定用法'},
-            {'command': f'{command_prefix()}我的UID / {command_prefix()}解绑UID', 'description': '查看或清除本地 UID 登记'},
+        {'title': '账号与 UID', 'tag': '本人账号', 'description': '登录绑定、凭据维护、UID 登记与官网妮姬隐私。', 'items': [
+            {'command': f'{p}我的账号 / 我的状态', 'description': '查看绑定区服、缓存与自动化状态总览'},
+            {'command': f'{p}重新登录', 'description': '更新本人 Cookie 并在同步后自动发送名片'},
+            {'command': f'{p}导入cookie 日服 Cookie内容', 'description': '高级导入（仅限私聊，需指定区服）'},
+            {'command': f'{p}解绑', 'description': '退出登录绑定并停止自动社区'},
+            {'command': f'{p}绑定UID / 我的UID / 解绑UID', 'description': '登记、查看或清除本地社区标识 / 游戏 UID'},
+            {'command': f'{p}妮姬公开 / 隐藏 / 公开状态', 'description': '控制或查看 Blablalink 官网个人妮姬资料公开范围'},
         ]},
         {'title': '社区功能', 'tag': '社区日常', 'description': 'Blablalink 自动与手动签到、浏览及点赞。', 'items': [
-            {'command': f'{command_prefix()}签到', 'description': '立即为本人执行本周期社区签到'},
-            {'command': f'{command_prefix()}开启全量签到', 'description': '开启本人每日签到、浏览及点赞并立即执行'},
-            {'command': f'{command_prefix()}自动社区 状态', 'description': '查看自动社区开关与上次完成日期'},
-            {'command': f'{command_prefix()}自动社区 开启', 'description': f'授权自动签到与浏览（每天 {sign_time} 开始）'},
-            {'command': f'{command_prefix()}自动社区 关闭', 'description': '停止自动签到、浏览与点赞'},
-            {'command': f'{command_prefix()}自动社区 点赞开启', 'description': '单独开启社区自动点赞'},
-            {'command': f'{command_prefix()}自动社区 点赞关闭', 'description': '关闭社区自动点赞'},
+            {'command': f'{p}签到 / 开启全量签到', 'description': '立即签到，或一键开启并执行每日签到、浏览与点赞'},
+            {'command': f'{p}自动社区 开启/关闭/状态', 'description': f'开关自动签到与浏览（每天 {sign_time} 开始）或查看状态'},
+            {'command': f'{p}自动社区 点赞开启/点赞关闭', 'description': '单独开关社区自动点赞'},
         ]},
-        {'title': '官网妮姬隐私', 'tag': '本人账号', 'full_width': True, 'description': '控制 Blablalink 官网个人妮姬资料的公开范围。', 'items': [
-            {'command': f'{command_prefix()}妮姬公开', 'description': '将官网妮姬资料设为所有人可见'},
-            {'command': f'{command_prefix()}妮姬隐藏', 'description': '隐藏官网妮姬资料'},
-            {'command': f'{command_prefix()}妮姬公开状态', 'description': '查看官网当前公开状态'},
-        ]},
-        {'title': '攻略查询', 'tag': '无需登录', 'description': 'Blablalink 攻略长图与联盟战攻略查询，支持自动中文翻译。', 'items': [
-            {'command': f'{command_prefix()}<角色/关键词>攻略', 'description': '查询角色、单突或机制攻略并转发长图与正文'},
-            {'command': f'{command_prefix()}攻略查询 [筛选/页码]', 'description': '查看最新攻略（转发默认20篇）并检查新帖，支持翻页'},
-            {'command': f'{command_prefix()}查询1 ～ {command_prefix()}查询20', 'description': '收到攻略或角色候选列表后 120 秒内回复编号获取'},
-            {'command': f'{command_prefix()}会战攻略 / {command_prefix()}会战阵容', 'description': '获取当期或最近一期联盟战攻略与阵容长图'},
+        {'title': '攻略与公告', 'tag': '无需登录', 'description': 'Blablalink 攻略长图、联盟战攻略与官方最新公告查询。', 'items': [
+            {'command': f'{p}<角色/关键词>攻略', 'description': '查询角色、单突或机制攻略并转发长图与正文'},
+            {'command': f'{p}攻略查询 [筛选/页码]', 'description': '查看最新攻略（转发默认20篇）并检查新帖，支持翻页'},
+            {'command': f'{p}查询1 ～ 查询20', 'description': '收到攻略或角色候选列表后 120 秒内回复编号获取'},
+            {'command': f'{p}会战攻略 / 会战阵容', 'description': '获取当期或最近一期联盟战攻略与阵容长图'},
+            {'command': f'{p}公告 [分类/序号] / 刷新公告', 'description': '查看 Blablalink 官方最新公告与长图，或立即刷新'},
+            {'command': f'{p}订阅公告 / 取消订阅公告 / 公告订阅状态', 'description': '管理本群官方公告 20 分钟自动推送（群管/Bot主）'},
         ]},
         {'title': '联盟查询', 'tag': '联盟与会战', 'description': '联盟突袭出刀统计、个人详情与 BOSS 血量。', 'items': [
-            {'command': f'{command_prefix()}出刀 / {command_prefix()}查刀', 'description': '查看联盟出刀统计、伤害与击杀前三'},
-            {'command': f'{command_prefix()}出刀速查 Day2 / {command_prefix()}出刀 Day1', 'description': '按指定会战阶段统计出刀与击杀进度'},
-            {'command': f'{command_prefix()}出刀详情 [排名]', 'description': f'查本人或指定排名的出刀详情（如 {command_prefix()}出刀详情10）'},
-            {'command': f'{command_prefix()}会战血量 [刷新]', 'description': '查看联盟当前阶段与 BOSS 血量'},
+            {'command': f'{p}出刀 / 查刀', 'description': '查看联盟出刀统计、伤害与击杀前三'},
+            {'command': f'{p}出刀 Day1 / 出刀速查 Day2', 'description': '按指定会战阶段统计出刀与击杀进度'},
+            {'command': f'{p}出刀详情 [排名]', 'description': f'查本人或指定排名的出刀详情（如 {p}出刀详情10）'},
+            {'command': f'{p}会战血量 [刷新]', 'description': '查看联盟当前阶段与 BOSS 血量'},
         ]},
-        {'title': '个人查询', 'tag': '本人面板与公开工具', 'full_width': True, 'description': '指挥官名片、角色练度、图鉴、练度导出、活动日历与别名查询。', 'items': [
-            {'command': f'{command_prefix()}信息 / {command_prefix()}名片', 'description': '展示指挥官名片、战役爬塔与主推立绘'},
-            {'command': f'{command_prefix()}信息刷新 / {command_prefix()}刷新信息', 'description': '快速刷新本人名片资料并出图'},
-            {'command': f'{command_prefix()}爱丽丝练度 / {command_prefix()}爱丽丝面板', 'description': '查看指定角色立绘、装备与技能练度'},
-            {'command': f'{command_prefix()}刷新爱丽丝面板', 'description': '替换角色名，刷新该角色最新面板并出图'},
-            {'command': f'{command_prefix()}卡片 / {command_prefix()}阵容卡片', 'description': '生成主力妮姬卡片（任一技能 ≥ Lv.7）'},
-            {'command': f'{command_prefix()}图鉴 / {command_prefix()}妮姬图鉴', 'description': '生成全量图鉴（含灰阶未解锁妮姬展示）'},
-            {'command': f'{command_prefix()}刷新面板', 'description': '全量刷新本人资料与全部角色练度并出图'},
-            {'command': f'{command_prefix()}练度全量导出', 'description': '导出原始练度 Excel（支持公开链接）'},
-            {'command': f'{command_prefix()}400练度全量导出[json] [链接]', 'description': '导出原始与指定等级模拟对照（400 可替换）'},
-            {'command': f'{command_prefix()}练度全量导出json / JSON', 'description': '导出实际等级 JSON，便于分析'},
-            {'command': f'{command_prefix()}日历 [帮助]', 'description': '生成官网当期活动日历与卡池排期图（无需登录）'},
-            {'command': f'{command_prefix()}<角色>别名查询 / {command_prefix()}角色别名查询 <名称>', 'description': '查询角色官方名称与可用别名（无需登录）'},
+        {'title': '个人查询', 'tag': '本人面板与公开工具', 'description': '指挥官名片、角色练度、图鉴、练度导出、活动日历与别名查询。', 'items': [
+            {'command': f'{p}信息 / 名片 [刷新]', 'description': '展示或快速刷新指挥官名片、战役爬塔与主推立绘'},
+            {'command': f'{p}[刷新]<角色>面板 / 练度', 'description': '查看或刷新指定角色立绘、装备与技能练度'},
+            {'command': f'{p}卡片 / 阵容卡片', 'description': '生成主力妮姬卡片（任一技能 ≥ Lv.7）'},
+            {'command': f'{p}图鉴 / 妮姬图鉴', 'description': '生成全量图鉴（含灰阶未解锁妮姬展示）'},
+            {'command': f'{p}刷新面板', 'description': '全量刷新本人资料与全部角色练度并出图'},
+            {'command': f'{p}[400]练度全量导出[json] [链接]', 'description': '导出原始或指定等级模拟 Excel/JSON（支持公开链接）'},
+            {'command': f'{p}日历 [帮助]', 'description': '生成官网当期活动日历与卡池排期图（无需登录）'},
+            {'command': f'{p}<角色>别名查询', 'description': '查询角色官方名称与可用别名（无需登录）'},
         ]},
         {'title': '收菜与个人突袭', 'tag': '本人助手', 'description': '前哨基地收菜提醒与个人突袭智能配队推荐。', 'items': [
-            {'command': f'{command_prefix()}资源查询 [刷新]', 'description': '查看本人收菜进度与 90%/满仓预计时间，每 5 分钟可查询一次'},
-            {'command': f'{command_prefix()}开启收菜提醒 / {command_prefix()}关闭收菜提醒', 'description': '开关当前会话的收菜提醒（连续两晚满仓自动暂停）'},
-            {'command': f'{command_prefix()}收菜提醒状态', 'description': '查看收菜提醒状态、当前进度与下次检查时间'},
-            {'command': f'{command_prefix()}收菜免打扰 00:00-08:00', 'description': '设置收菜免打扰时段（北京时间，输入关闭取消）'},
-            {'command': f'{command_prefix()}个人突袭推荐[火/水/风/电/铁] [主题]', 'description': '实验性：按弱点属性生成个人突袭配队推荐'},
-            {'command': f'{command_prefix()}个人突袭推荐[属性]刷新 [主题]', 'description': '重新计算指定属性配队（主题可选亮色/暗色/随机）'},
+            {'command': f'{p}资源查询 [刷新]', 'description': '查看本人收菜进度与 90%/满仓预计时间，每 5 分钟可查询一次'},
+            {'command': f'{p}开启/关闭收菜提醒 / 收菜提醒状态', 'description': '开关当前会话收菜提醒或查进度（连两晚满仓自动暂停）'},
+            {'command': f'{p}收菜免打扰 00:00-08:00', 'description': '设置收菜免打扰时段（北京时间，输入关闭取消）'},
+            {'command': f'{p}个人突袭推荐[属性][刷新] [主题]', 'description': '实验性：按火/水/风/电/铁生成或重算配队（亮/暗/随机）'},
         ]},
         {'title': '兑换码', 'tag': 'CDK', 'description': '官方、GameWith 与成员兑换码整合查询及自动兑换。', 'items': [
-            {'command': f'{command_prefix()}查询兑换码', 'description': '查看当前可用兑换码与奖励详情（无需绑定，不兑换）'},
-            {'command': f'{command_prefix()}兑换码速查', 'description': '快速列出当前兑换码（无需绑定，不兑换）'},
-            {'command': f'{command_prefix()}兑换码', 'description': '列出当前码并为已绑定用户自动兑换未领取项'},
-            {'command': f'{command_prefix()}兑换码ABCDEFG', 'description': '兑换单个指定兑换码（仅操作本人）'},
-            {'command': f'{command_prefix()}兑换官方兑换码 / {command_prefix()}第三方兑换码', 'description': '仅兑换对应来源的当前可用兑换码'},
-            {'command': f'{command_prefix()}增加兑换码ABCDEFG', 'description': '提交并核验新兑换码，有效时自动为开启者兑换'},
-            {'command': f'{command_prefix()}自动兑换码 / {command_prefix()}关闭自动兑换码', 'description': '开关本人新兑换码自动兑换'},
-        ]}
+            {'command': f'{p}查询兑换码 / 兑换码速查', 'description': '查看当前可用兑换码与奖励详情（无需绑定，不兑换）'},
+            {'command': f'{p}兑换码 [指定码]', 'description': '列出当前码并自动兑换未领取项，或跟具体码单兑'},
+            {'command': f'{p}兑换官方兑换码 / 第三方兑换码', 'description': '仅兑换对应来源的当前可用兑换码'},
+            {'command': f'{p}增加兑换码<CDK>', 'description': '提交并核验新兑换码，有效时自动为开启者兑换'},
+            {'command': f'{p}[关闭]自动兑换码', 'description': '开关本人新兑换码自动兑换'},
+        ]},
     ]
     if permission == 0:
         sections.extend([
             {'title': '数据库与全局管理', 'tag': '仅 Bot 主', 'description': '公开数据库、账号权限、角色别名与全局外观维护。', 'items': [
-                {'command': f'{command_prefix()}数据库更新 [状态/帮助]', 'description': '增量更新角色资料与图库，或查看日历调度状态'},
-                {'command': f'{command_prefix()}攻略重索引 [清空]', 'description': 'Bot主重新回溯全量攻略索引；追加“清空”可重置后重建'},
-                {'command': f'{command_prefix()}日志导出[分钟数]', 'description': f'导出最近 1～1440 分钟脱敏诊断日志（如 {command_prefix()}日志导出10）'},
-                {'command': f'{command_prefix()}自检 / {command_prefix()}清理缓存', 'description': '运行环境与配置体检，或清理可再生图片/攻略缓存'},
-                {'command': f'{command_prefix()}刷新兑换码', 'description': '立即检查并同步最新官方/第三方兑换码'},
-                {'command': f'{command_prefix()}启用自动兑换码 / {command_prefix()}停用自动兑换码', 'description': '控制全插件自动兑换码总开关'},
-                {'command': f'{command_prefix()}全员自动兑换码 / {command_prefix()}关闭全员自动兑换码', 'description': '批量开关全部已绑定用户的自动兑换'},
-                {'command': f'{command_prefix()}账号列表', 'description': '查看已绑定账号摘要（不含凭据）'},
-                {'command': f'{command_prefix()}用户黑名单 / {command_prefix()}用户白名单', 'description': '添加或移除 QQ 号以控制全局使用权限'},
-                {'command': f'{command_prefix()}<角色名>新增别名<别名>', 'description': f'添加全局角色别名（如 {command_prefix()}红莲暗影新增别名黑莲）'},
-                {'command': f'{command_prefix()}注销别名 <别名> / {command_prefix()}别名导出', 'description': '屏蔽指定别名或导出完整别名表 Markdown'},
-                {'command': '后台：每日签到 / 外观 / 绑定管理', 'description': '在 GsCore 网页后台调整签到时间、主题语言、立绘样式与绑定管理'},
+                {'command': f'{p}数据库更新 [状态/帮助]', 'description': '增量更新角色资料与图库，或查看日历调度状态'},
+                {'command': f'{p}攻略重索引 [清空]', 'description': '重新回溯全量攻略索引；追加“清空”可重置后重建'},
+                {'command': f'{p}日志导出[分钟数]', 'description': f'导出最近 1～1440 分钟脱敏诊断日志（如 {p}日志导出10）'},
+                {'command': f'{p}自检 [卡片/转发/文字] / 清理缓存', 'description': '运行环境与配置体检，或清理可再生图片/攻略缓存'},
+                {'command': f'{p}刷新兑换码', 'description': '立即检查并同步最新官方/第三方兑换码'},
+                {'command': f'{p}启用/停用自动兑换码', 'description': '控制全插件自动兑换码总开关'},
+                {'command': f'{p}[关闭]全员自动兑换码', 'description': '批量开关全部已绑定用户的自动兑换'},
+                {'command': f'{p}账号列表 / 用户黑名单 / 白名单', 'description': '查看已绑定账号摘要，或增删 QQ 号权限名单'},
+                {'command': f'{p}<角色>新增别名 / 注销别名 / 别名导出', 'description': f'管理全局角色别名（如 {p}红莲暗影新增别名黑莲）或导出'},
+                {'command': '后台：每日签到 / 外观 / SP立绘 / 绑定管理', 'description': '在 GsCore 网页后台调整全局外观、上传 SP 立绘与绑定管理'},
             ]},
-            {'title': '群组查询与管理', 'tag': '仅 Bot 主', 'full_width': True, 'description': '群查询开关、签到通知、自动兑换与群名单维护。', 'items': [
-                {'command': f'{command_prefix()}群查询 开启 / 关闭 / 状态', 'description': '管理本群查询权限及当前状态'},
-                {'command': f'{command_prefix()}签到查询 [页码]', 'description': '查看本群成员本周期本地签到记录'},
-                {'command': f'{command_prefix()}签到群通知 开启/关闭/状态', 'description': '设置当前群的每日签到汇总通知'},
-                {'command': f'{command_prefix()}全群签到通知 开启/关闭/状态', 'description': '批量设置所有群的签到通知开关'},
-                {'command': f'{command_prefix()}群黑名单 / {command_prefix()}群白名单', 'description': f'添加或移除群号，查看 {command_prefix()}群策略 状态'},
-                {'command': f'{command_prefix()}全群自动兑换码 / {command_prefix()}关闭全群自动兑换码', 'description': '批量设置本群已绑定成员的自动兑换开关'},
-            ]}
+            {'title': '群组查询与管理', 'tag': '仅 Bot 主', 'description': '群查询开关、签到通知、自动兑换与群名单维护。', 'items': [
+                {'command': f'{p}群查询 开启/关闭/状态', 'description': '管理本群查询权限及当前状态'},
+                {'command': f'{p}签到查询 [页码]', 'description': '查看本群成员本周期本地签到记录'},
+                {'command': f'{p}[全群]签到通知 开启/关闭/状态', 'description': '设置本群或所有群的每日签到汇总通知'},
+                {'command': f'{p}群黑名单 / 群白名单 / 群策略 状态', 'description': '添加或移除群号，或查看当前群策略状态'},
+                {'command': f'{p}[关闭]全群自动兑换码', 'description': '批量设置本群已绑定成员的自动兑换开关'},
+            ]},
         ])
     steps = [
         {'number': '01', 'command': f'{command_prefix()}登录', 'description': '登录/登陆均可，先选择角色所在区服'},
@@ -149,42 +132,59 @@ def help_text(context: dict) -> str:
     return '\n'.join(lines)
 
 
-def section_bands(sections: list[dict]) -> list[list[dict]]:
-    """Half-width small modules; wide modules contain left-to-right item pairs."""
-    bands, pending = [], []
+WIDE_ITEM_THRESHOLD = 8
+
+
+def _help_smart_focus_enabled() -> bool:
+    try:
+        from ..nikke_config.config import AliceUIDConfig
+        val = AliceUIDConfig.get_config('AliceUID_ResourceSmartFocus').data
+        return True if val is None else bool(val)
+    except Exception:
+        return True
+
+
+def section_cards(sections: list[dict]) -> list[dict]:
+    """Flat card list in document order, at most two cards per row, no grid holes."""
+    cards: list[dict] = []
+    pending: dict | None = None
     for section in sections:
-        items = section['items']
+        items = section.get('items') or []
         if not items:
             continue
-        wide = len(items) > 7 or section.get('full_width', False)
-        columns = 2 if wide else 1
-        prepared = dict(section, wide=wide,
-                        rows=[items[i:i + columns] for i in range(0, len(items), columns)])
-        if wide:
-            if pending:
-                bands.append(pending)
-                pending = []
-            bands.append([prepared])
+        if len(items) > WIDE_ITEM_THRESHOLD:
+            if pending is not None:
+                cards.append(dict(pending, wide=True))
+                pending = None
+            cards.append(dict(section, wide=True))
+        elif pending is None:
+            pending = dict(section, wide=False)
         else:
-            pending.append(prepared)
-            if len(pending) == 2:
-                bands.append(pending)
-                pending = []
-    if pending:
-        bands.append(pending)
-    return bands
+            cards.append(pending)
+            cards.append(dict(section, wide=False))
+            pending = None
+    if pending is not None:
+        cards.append(dict(pending, wide=True))
+    return cards
 
 
 def render_help_html(context: dict) -> str:
     from datetime import datetime, timedelta, timezone
     from ..nikke_render.fonts import apply_font_html
-    from ..nikke_render.theme import v2_theme_tokens
-    items=sum(len(section.get('items',[])) for section in context.get('sections',[]))
-    scene_height=max(2200,900+items*90)
-    prepared = dict(context, section_bands=section_bands(context['sections']))
-    themed = apply_theme(prepared, context.get("card_theme"),scene_height=scene_height)
+    from ..nikke_render.theme import page_scrim, v2_theme_tokens
+    cards = section_cards(context.get('sections', []))
+    items = sum(len(card['items']) for card in cards)
+    scene_height = min(1700, max(1250, 420 + items * 24))
+    prepared = dict(context, section_cards=cards, item_total=items)
+    themed = apply_theme(
+        prepared,
+        context.get("card_theme"),
+        scene_height=scene_height,
+        smart_focus=_help_smart_focus_enabled(),
+    )
     themed.update(v2_theme_tokens(None, themed['card_theme']))
     themed['font_family'] = 'MiSans'
+    themed['scrim'] = page_scrim(themed['card_theme'], themed.get('card_transparency'))
     themed['credit_timestamp'] = datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d·%H:%M')
     return apply_font_html(_ENV.get_template('help.html').render(**themed), embed=False)
 

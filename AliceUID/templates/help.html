@@ -25,17 +25,13 @@
       <h1>指挥官，从这里开始</h1>
       <p class="hero-sub">绑定你的区服，一站式查看个人名片、角色练度、资源收菜、联盟出刀与兑换码。</p>
       <div class="hero-badges">
-        <span class="ui-pill role-pill">{{ role }}指令 · 当前可用功能</span>
+        <span class="ui-pill role-pill">{{ role }}指令 · {{ item_total }} 项</span>
         <span class="ui-pill prefix-pill">指令前缀 {{ command_prefix }}</span>
       </div>
     </div>
   </header>
 
   <section class="bento-card quick-card">
-    <div class="panel-head">
-      <div class="panel-title"><span class="title-dot"></span><span>三步快速上手</span></div>
-      <span class="panel-en">QUICK START</span>
-    </div>
     <div class="steps-grid">
       {% for step in steps %}
       <div class="step-slot">
@@ -51,36 +47,28 @@
         <span class="ui-pill region-pill">{{ command }}</span>
         {% endfor %}
       </div>
-      <div class="region-note">「登录」也可写成「登陆」，含区服登录和重新登录；请选择角色实际所在区服，不会自动换区。</div>
+      <div class="region-note">「登录」也可写成「登陆」；请选择角色实际所在区服，不会自动换区。</div>
     </div>
   </section>
 
   <div class="sections">
-    {% for band in section_bands %}
-    <div class="section-band">
-      {% for section in band %}
-      <section class="bento-card section {{ 'wide' if section.wide else 'half' }}" data-module="{{ section.title }}" data-count="{{ section['items']|length }}">
-        <div class="section-header">
-          <h2>{{ section.title }}</h2>
-          <span class="ui-pill tag-pill">{{ section.tag }} · {{ section['items']|length }}条</span>
+    {% for section in section_cards %}
+    <section class="bento-card section {{ 'wide' if section.wide else 'half' }}"
+             data-module="{{ section.title }}" data-count="{{ section['items']|length }}">
+      <div class="section-header">
+        <h2>{{ section.title }}</h2>
+        <span class="ui-pill tag-pill">{{ section.tag }} · {{ section['items']|length }}</span>
+      </div>
+      <div class="section-items">
+        {% for item in section['items'] %}
+        <div class="item-row">
+          <span class="item-bar"></span>
+          <div class="command">{{ item.command }}</div>
+          <div class="explain">{{ item.description }}</div>
         </div>
-        <p class="description">{{ section.description }}</p>
-        <div class="section-items">
-          {% for row in section.rows %}
-          <div class="item-row{% if row|length == 1 %} single{% endif %}">
-            {% for item in row %}
-            <div class="item-slot">
-              <span class="item-bar"></span>
-              <div class="command">{{ item.command }}</div>
-              <div class="explain">{{ item.description }}</div>
-            </div>
-            {% endfor %}
-          </div>
-          {% endfor %}
-        </div>
-      </section>
-      {% endfor %}
-    </div>
+        {% endfor %}
+      </div>
+    </section>
     {% endfor %}
   </div>
 
@@ -88,9 +76,7 @@
     <div class="notice-title">使用提醒 · NOTICE</div>
     <p>{{ footer }}</p>
     <p>{{ cookie_hint }}</p>
-    <p>{{ limit_hint }}</p>
-    <p>{{ database_hint }}</p>
-    <p>发送 <b>{{ command_prefix }}帮助 文字</b> 可获取可复制的纯文本指令指南（帮助图片缓存 30 天）。</p>
+    <p>{{ limit_hint }} {{ database_hint }}</p>
   </section>
 
   <footer class="help-footer">
