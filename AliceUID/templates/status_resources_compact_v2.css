@@ -44,11 +44,11 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
 .res-name{font-size:19px;font-weight:800;color:{{ lq.ink }};line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .res-meta-pills{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
 .meta-micro-pill{
-  height:18px;padding:2px 7px 0;border-radius:6px;
+  height:18px;padding:0 7px;border-radius:6px;
   background:{{ lq.micro_pill_bg }};border:1px solid {{ lq.micro_pill_border }};
   font-size:10px;font-weight:700;color:{{ lq.ink_soft }};
 }
-.meta-micro-pill img.micro-icon{width:12px;height:12px;flex:none;margin-top:-1px;display:block}
+.meta-micro-pill img.micro-icon{width:12px;height:12px;flex:none;margin-top:0;display:block}
 
 .res-summary{
   display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;
@@ -151,7 +151,7 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
 .credit-row{height:22px;display:flex;align-items:center;justify-content:center;flex:none}
 .brand-credit-pill{
   display:inline-flex;align-items:center;justify-content:center;line-height:1;
-  height:22px;padding:2px 14px 0;border-radius:999px;
+  height:22px;padding:0 14px;border-radius:999px;
   background:{{ lq.glass_grad }};border:1px solid {{ lq.glass_border }};
   box-shadow:{{ lq.glass_shadow }};
   font-size:10px;font-weight:700;color:{{ lq.ink_soft }};

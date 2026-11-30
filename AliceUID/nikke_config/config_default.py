@@ -184,6 +184,11 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
         144,
         288,
     ),
+    'AliceUID_ResourceSmartFocus': GsBoolConfig(
+        "资源卡片底图人脸居中",
+        f"默认开启；{command_prefix()}资源查询 裁切竖版背景时自动识别角色面部并居中展示（未识别到人脸时平滑回退原居中裁切）。关闭后恢复默认居中裁切。",
+        True,
+    ),
 
     # 消息转发
     'AliceUID_HelpForward': GsBoolConfig(

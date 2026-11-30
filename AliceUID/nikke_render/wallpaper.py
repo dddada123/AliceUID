@@ -46,7 +46,7 @@ def _sources(theme: str) -> tuple[Path, ...]:
     return paths
 
 
-def _tile(path: Path, width: int, limit: int, *, center: bool) -> tuple[Image.Image, int]:
+def _tile(path: Path, width: int, limit: int, *, center: bool, smart_focus: bool = False) -> tuple[Image.Image, int]:
     with Image.open(path) as source:
         photo = ImageOps.exif_transpose(source)
         natural = max(1, round(photo.height * width / photo.width))
@@ -54,7 +54,11 @@ def _tile(path: Path, width: int, limit: int, *, center: bool) -> tuple[Image.Im
         # Crop before resizing: even an extremely wide, one-row output never
         # allocates an enormous width-scaled portrait just to discard its rows.
         needed = min(photo.height, used * photo.width / width)
-        top = (photo.height - needed) / 2 if center else 0
+        if smart_focus and center and natural >= limit:
+            from .wallpaper_focus import detect_portrait_focus_y, smart_crop_top
+            top = smart_crop_top(photo.height, needed, detect_portrait_focus_y(path))
+        else:
+            top = (photo.height - needed) / 2 if center else 0
         tile = photo.resize((width, used), Image.Resampling.LANCZOS,
                             box=(0, top, photo.width, top + needed)).convert('RGBA')
     return tile, natural
@@ -82,7 +86,7 @@ def _join(previous: Image.Image, incoming: Image.Image) -> Image.Image:
 
 
 def wallpaper_scene(width: int, height: int, theme: str = 'dark',
-                    chooser: Chooser | None = None) -> Image.Image:
+                    chooser: Chooser | None = None, *, smart_focus: bool = False) -> Image.Image:
     """Return a fresh RGBA scene; dimensions and overlap are CSS pixels.
 
     chooser is a random.choice-compatible callable, useful for deterministic
@@ -104,7 +108,7 @@ def wallpaper_scene(width: int, height: int, theme: str = 'dark',
         return selected
 
     previous = pick(None)
-    tile, natural = _tile(previous, width, height, center=True)
+    tile, natural = _tile(previous, width, height, center=True, smart_focus=smart_focus)
     if natural >= height:
         return tile
     scene = Image.new('RGBA', (width, height))

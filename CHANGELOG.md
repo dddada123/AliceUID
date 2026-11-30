@@ -1,6 +1,15 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.09**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.10**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.10 · `nk资源查询` 底图人脸居中裁切与头部胶囊对齐（2026-11-30）
+
+- **资源卡片竖版背景人脸智能居中**：
+  - 新增 `nikke_render/wallpaper_focus.py`（内置 `227 KB` 开源 YuNet ONNX 检测器，通过 OpenCV 5.0 `FaceDetectorYN_create` 内存加载，本地 `cache/wallpaper_focus.json` 持久化缓存），在 `nk资源查询` 裁切竖版壁纸时自动识别主角色面部中心并对齐至卡片视觉中心（`target_y = 0.48` + 上下边界安全钳位；纯风景/未命中时平滑回退原居中裁切）。
+  - 新增后台开关 `AliceUID_ResourceSmartFocus`（默认开启），并严格隔离作用域——仅影响 `nk资源查询`，其余卡片保持原有裁切方式不变。
+- **修复指挥官区服与 UID 胶囊文字纵向偏移**：修正 `status_resources_compact_v2.css` 与 `status_resources_v2.css` 中 `.meta-micro-pill` 的顶部内边距与图标负外边距，使区服及 UID 文本与图标完全垂直居中对齐。
 
 ---
 

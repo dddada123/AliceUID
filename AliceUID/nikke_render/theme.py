@@ -307,7 +307,7 @@ def effective_dpr(dpi: int | None = None) -> float:
     return max(1.0, min(3.0, float(raw) / 96.0))
 
 
-def apply_theme(context: dict, theme: str | None = None, *, scene_width=1000, scene_height=1400, with_wallpaper=True, boxes=None, dpi: int | None = None) -> dict:
+def apply_theme(context: dict, theme: str | None = None, *, scene_width=1000, scene_height=1400, with_wallpaper=True, boxes=None, dpi: int | None = None, smart_focus: bool = False) -> dict:
     """Return a context copy with card_theme name, theme tokens and texture URI."""
     from .glass_settings import capture_glass, blur_radius
     from ..nikke_commands import command_prefix
@@ -342,7 +342,7 @@ def apply_theme(context: dict, theme: str | None = None, *, scene_width=1000, sc
         from .wallpaper import wallpaper_scene
         from PIL import ImageFilter
         try:
-            scene = wallpaper_scene(phys_w, phys_h, theme)
+            scene = wallpaper_scene(phys_w, phys_h, theme, smart_focus=smart_focus)
         except FileNotFoundError:
             scene = abstract_scene(phys_w, phys_h, theme)
             bg_source = 'abstract-fallback'

@@ -249,11 +249,24 @@ def invalidate_status_images(owner_key):
         store.purge(owner)
 
 
+def _resource_smart_focus_enabled() -> bool:
+    try:
+        from ..nikke_config.config import AliceUIDConfig
+        val = AliceUIDConfig.get_config('AliceUID_ResourceSmartFocus').data
+        return True if val is None else bool(val)
+    except (ImportError, AttributeError, KeyError, RuntimeError):
+        return True
+
+
 def status_style_key(*, layout=None):
     """Presentation changes invalidate the resource ready-image window too."""
     from ..nikke_render.cache import style_version
     from ..nikke_render.glass_settings import get_resource_card_layout
-    return dict(style_version(), resource_layout=get_resource_card_layout(layout))
+    return dict(
+        style_version(),
+        resource_layout=get_resource_card_layout(layout),
+        resource_smart_focus=_resource_smart_focus_enabled(),
+    )
 
 
 _BOXES_DETAIL = (
@@ -289,7 +302,7 @@ def status_html(context, theme=None):
         resource_layout = get_resource_card_layout(context.get('resource_layout'))
         scene_h = 626 if resource_layout == '详细' else 492
         boxes = _BOXES_DETAIL if resource_layout == '详细' else _BOXES_COMPACT
-        context = apply_theme(context, resolved_theme, scene_width=730, scene_height=scene_h, boxes=boxes, dpi=render_dpi)
+        context = apply_theme(context, resolved_theme, scene_width=730, scene_height=scene_h, boxes=boxes, dpi=render_dpi, smart_focus=_resource_smart_focus_enabled())
         color = context['card_theme']
         accent = '#1565B4' if color == 'light' else '#6BC4FF'
         palette = v2_theme_tokens('Water', color, transparency=context.get('card_transparency'))['palette']
