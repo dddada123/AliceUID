@@ -172,7 +172,19 @@ def load_special_art_payload(kind: str, resource_id: int, skin_index: int = 0) -
             with Image.open(io.BytesIO(raw)) as original:
                 if original.width * original.height <= 24_000_000:
                     bounds = original.convert('RGBA').getchannel('A').getbbox()
-        embed_size = RESOURCE_TYPES[kind].embed_size if kind in RESOURCE_TYPES else (1200, 1200)
+            if bounds is not None:
+                tw, th = bounds[2] - bounds[0], bounds[3] - bounds[1]
+                # Keep native trimmed pixels up to 2400px side and <=7.5M px (below upper_body_placement's 8M cap).
+                max_side = 2400
+                if tw * th > 7_500_000:
+                    scale = (7_500_000 / (tw * th)) ** 0.5
+                    embed_size = (max(1, int(tw * scale)), max(1, int(th * scale)))
+                else:
+                    embed_size = (min(max_side, tw), min(max_side, th))
+            else:
+                embed_size = RESOURCE_TYPES[kind].embed_size if kind in RESOURCE_TYPES else (2400, 2400)
+        else:
+            embed_size = RESOURCE_TYPES[kind].embed_size if kind in RESOURCE_TYPES else (600, 900)
         uri = image_data_uri(raw, embed_size, trim_alpha=(kind == 'full'))
     except Exception:
         mime = 'image/webp' if entry.path.suffix.lower() == '.webp' else 'image/png'

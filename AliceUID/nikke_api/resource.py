@@ -33,7 +33,7 @@ RESOURCE_TYPES = MappingProxyType({
     'portraits': ResourceType('/character/mi/mi_c{resource_id:03d}_{skin_index:02d}_s.png',
                               'characters/portraits', 'MI 半身像；实际尺寸由资源决定', (600, 900)),
     'full': ResourceType('/character/full/c{resource_id:03d}_{skin_index:02d}.png',
-                         'characters/full', '完整立绘；实际尺寸由资源决定', (1200, 1800)),
+                         'characters/full', '完整立绘；实际尺寸由资源决定', (2400, 2400)),
 })
 
 

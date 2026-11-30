@@ -1,6 +1,15 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.13**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.14**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.14 · 宽幅大立绘与 SP 立绘高清原生嵌入修复（2026-11-30）
+
+- **修复宽幅大立绘“先压至 1200 宽再放大”导致糊片的问题**：
+  - 将 `nikke_api/resource.py` 中 `RESOURCE_TYPES['full'].embed_size` 由 `(1200, 1800)` 提升至 `(2400, 2400)`，在不改变任何角色显示比例的前提下消除宽幅官图被提前降采样的画质损失。
+  - `special_art.load_special_art_payload('full', ...)` 对裁除透明留白后的 SP 大立绘在 `2400px` 单边与 `7.5M` 总像素内 **1:1 保留原生清晰度**（例如神莲 `c472_00.png` 由 `1200×1146` 恢复至原生 `1786×1705`，接近 144 DPI 渲染像素 `1:1` 对齐）。
+  - 递增角色卡片渲染缓存版本 `alice-v1414-bento-1`，升级后自动刷新清晰立绘。
 
 ---
 
