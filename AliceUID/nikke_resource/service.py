@@ -297,7 +297,7 @@ class ResourceService:
         result['full_fallback'] = images['full'].fallback
         result['full_missing'] = images['full'].missing
 
-        from .special_art import load_special_art_payload
+        from .special_art import detect_sp_anchor, load_special_art_payload
         sp_port = load_special_art_payload('portraits', rid, skin)
         if sp_port is not None:
             sp_port_uri, sp_port_hash, _, _ = sp_port
@@ -328,6 +328,10 @@ class ResourceService:
                 result['sp_framing'] = sp_framing
             if sp_bounds is not None:
                 result['full_alpha_bounds'] = sp_bounds
+            if framing:
+                anchor = await asyncio.to_thread(detect_sp_anchor, sp_full_uri)
+                if anchor.get('matched'):
+                    result['wide_anchor'] = anchor
         else:
             if (framing and not images['full'].missing and not images['full'].fallback
                     and not images['portraits'].missing and not images['portraits'].fallback):

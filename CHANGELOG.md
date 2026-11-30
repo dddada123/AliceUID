@@ -1,6 +1,18 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.12**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.13**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.13 · SP 大立绘裁边与智能锚定、公告列表默认转发、长图分段与视频预览嵌入（2026-11-30）
+
+- **SP 大立绘尺寸与居中对齐修复**：
+  - `special_art.load_special_art_payload()` 对齐官方 `resolved_source()`，读取原图 `alpha bbox` 后自动裁切透明留白并按 `embed_size` 编码（解决 `4096×2048` 含巨量透明边的 SP 立绘超 `8M` 像素阈值导致 `upper_body_placement()` 退化为左上角小图的问题）。
+  - 新增 `detect_sp_anchor()` 复用内置 YuNet 为 SP 大立绘自动识别头部锚点，并在 `nikke_resource/service.py` 与 `nikke_profile/presentation.py` 同步接入，确保横版角色卡与 `nk信息` 主推大立绘保持与官图一致的比例与居中构图。
+- **官方公告列表转发与长图排版增强**：
+  - `nk公告` 列表默认接入 `send_with_forward(..., config_key='AliceUID_NewsForward')` 合并转发（对齐 `nk攻略查询`）。
+  - 升级 `_TakumiHtmlSanitizer` 保留纯文本 `\n` 与空行段落（`<br />` / `.post-gap`），修正官方公告页脚文案为 `官方来源`。
+  - 支持从 `<video poster>`、YouTube `<iframe>`（自动拉取 `hqdefault.jpg`）及直链 `.mp4`（OpenCV 限时抽首帧非黑画面）提取视频预览图并叠加 `▶ 视频预览` 徽章嵌入长图。
 
 ---
 

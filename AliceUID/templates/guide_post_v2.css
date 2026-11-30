@@ -116,6 +116,15 @@
   line-height: 1.65;
   color: #262d3d;
   word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.guide-body p {
+  margin-bottom: 6px;
+}
+
+.post-gap {
+  height: 8px;
 }
 
 .guide-body h1,
@@ -176,6 +185,39 @@
   text-align: center;
   background-color: #f1f5f9;
   color: #64748b;
+}
+
+.post-video-wrap {
+  position: relative;
+  margin: 10px 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.post-video-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 8px 18px;
+  border-radius: 999px;
+  background-color: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.post-video-missing {
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  background-color: #eef2ff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
 }
 
 .guide-footer {

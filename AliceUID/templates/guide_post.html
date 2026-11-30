@@ -38,7 +38,7 @@
 
       <div class="guide-footer">
         <div class="guide-footer-left">
-          <div class="footer-author">攻略作者：<strong>{{ author_name }}</strong></div>
+          <div class="footer-author">{{ author_label or '攻略作者' }}：<strong>{{ author_name }}</strong></div>
           <div class="footer-hint">长按或扫描右侧二维码查看 Blablalink 原帖</div>
           {% include 'brand_credit.html' %}
         </div>

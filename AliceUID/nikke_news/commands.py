@@ -123,6 +123,34 @@ async def refresh_news_cmd(bot, ev):
     await bot.send(f'官方公告刷新完成：新增 {len(fresh)} 篇，当前共收录 {service.store.count_posts()} 篇。', at_sender=False)
 
 
+def _use_news_forward_list(ev) -> bool:
+    try:
+        from ..nikke_config.config import AliceUIDConfig
+        if not bool(AliceUIDConfig.get_config('AliceUID_NewsForward').data):
+            return False
+    except Exception:
+        return True
+    if getattr(ev, 'bot_id', '') == 'onebot' and not getattr(ev, 'group_id', None):
+        return False
+    return True
+
+
+def _format_news_list_chunks(posts, raw: str, *, dual_bubble: bool) -> list[str]:
+    prefix = command_prefix()
+    header = f'[AliceUID·NIKKE官方公告]（120秒内发送 {prefix}公告1~{len(posts)} 查看详情）'
+    if raw:
+        header = f'[AliceUID·NIKKE官方公告] 关键词「{raw}」（120秒内发送 {prefix}公告1~{len(posts)} 查看详情）'
+    lines = []
+    for i, p in enumerate(posts, 1):
+        cat_label = CATEGORY_LABELS.get(p.category, '其他')
+        dt = datetime.fromtimestamp(p.created_on, _BJ_TZ).strftime('%m-%d') if p.created_on else '--'
+        lines.append(f'{i}. [{cat_label}] {display_title(p)}（{dt}）')
+    if not dual_bubble or len(lines) <= 10:
+        return [header + '\n' + '\n'.join(lines)]
+    mid = (len(lines) + 1) // 2
+    return [header + '\n' + '\n'.join(lines[:mid]), '\n'.join(lines[mid:])]
+
+
 @sv_news.on_command('公告', block=True)
 async def query_news_cmd(bot, ev):
     raw = str(getattr(ev, 'text', '') or '').strip()
@@ -137,25 +165,30 @@ async def query_news_cmd(bot, ev):
         if await dispatch_selection(bot, ev, int(raw)):
             return
 
-    posts = service.query(raw, limit=10)
+    forward_mode = _use_news_forward_list(ev)
+    limit = 20 if forward_mode else 10
+    posts = service.query(raw, limit=limit)
     if not posts:
-        await bot.send(f'未找到匹配「{raw}」的官方公告；可发送 {command_prefix()}公告 查看最新 10 条。', at_sender=False)
+        await bot.send(f'未找到匹配「{raw}」的官方公告；可发送 {command_prefix()}公告 查看最新公告。', at_sender=False)
         return
 
     if len(posts) == 1 and raw:
         await _send_news_delivery(bot, ev, posts[0], service)
         return
 
-    prefix = command_prefix()
-    lines = [f'[AliceUID·NIKKE官方公告]（120秒内发送 {prefix}公告1~{len(posts)} 查看详情）']
-    for i, p in enumerate(posts, 1):
-        cat_label = CATEGORY_LABELS.get(p.category, '其他')
-        dt = datetime.fromtimestamp(p.created_on, _BJ_TZ).strftime('%m-%d') if p.created_on else '--'
-        lines.append(f'{i}. [{cat_label}] {display_title(p)}（{dt}）')
-
     async def _pick(b, e, idx: int):
         if 1 <= idx <= len(posts):
             await _send_news_delivery(b, e, posts[idx - 1], service)
 
     register_selection(ev, _pick, ttl=SELECTION_TTL_SECONDS)
-    await bot.send('\n'.join(lines), at_sender=False)
+    chunks = _format_news_list_chunks(posts, raw, dual_bubble=forward_mode)
+    from ..nikke_message import send_with_forward
+    await send_with_forward(
+        bot,
+        ev,
+        chunks,
+        config_key='AliceUID_NewsForward',
+        title='[AliceUID·NIKKE官方公告]',
+        at_sender=False,
+        preserve_order=True,
+    )

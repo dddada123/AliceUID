@@ -153,7 +153,7 @@ def invalidate_special_art(kind: str, resource_id: int, skin_index: int = 0) -> 
 
 
 def load_special_art_payload(kind: str, resource_id: int, skin_index: int = 0) -> tuple[str, str, dict, tuple[int, int, int, int] | None] | None:
-    """Read SP asset as (data_uri, content_hash, framing, alpha_bounds); returns None on missing/error."""
+    """Read SP asset as (data_uri, content_hash, framing, alpha_bounds), matching official embed_size & trim_alpha."""
     entry = get_special_art(kind, resource_id, skin_index)
     if entry is None:
         return None
@@ -163,18 +163,68 @@ def load_special_art_payload(kind: str, resource_id: int, skin_index: int = 0) -
         invalidate_special_art(kind, resource_id, skin_index)
         return None
 
-    mime = 'image/webp' if entry.path.suffix.lower() == '.webp' else 'image/png'
-    uri = f'data:{mime};base64,' + base64.b64encode(raw).decode('ascii')
     bounds = None
-    if kind == 'full':
-        try:
-            from PIL import Image
-            with Image.open(entry.path) as original:
+    try:
+        from PIL import Image
+        import io
+        from .cache import RESOURCE_TYPES, image_data_uri
+        if kind == 'full':
+            with Image.open(io.BytesIO(raw)) as original:
                 if original.width * original.height <= 24_000_000:
                     bounds = original.convert('RGBA').getchannel('A').getbbox()
-        except (OSError, ValueError, TypeError, AttributeError):
-            pass
+        embed_size = RESOURCE_TYPES[kind].embed_size if kind in RESOURCE_TYPES else (1200, 1200)
+        uri = image_data_uri(raw, embed_size, trim_alpha=(kind == 'full'))
+    except Exception:
+        mime = 'image/webp' if entry.path.suffix.lower() == '.webp' else 'image/png'
+        uri = f'data:{mime};base64,' + base64.b64encode(raw).decode('ascii')
     return uri, entry.sha256, entry.framing, bounds
+
+
+def detect_sp_anchor(data_uri: str) -> dict:
+    """Detect head center/top ratios on trimmed SP full art using built-in YuNet ONNX."""
+    if not data_uri or ';base64,' not in data_uri:
+        return {'matched': False}
+    try:
+        import cv2
+        import numpy as np
+        from ..nikke_render.wallpaper_focus import _onnx_bytes
+        onnx = _onnx_bytes()
+        if not onnx:
+            return {'matched': False}
+        raw = base64.b64decode(data_uri.split(';base64,', 1)[1], validate=True)
+        arr = np.frombuffer(raw, dtype=np.uint8)
+        img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+        if img is None or img.size == 0:
+            return {'matched': False}
+        h, w = img.shape[:2]
+        if w <= 0 or h <= 0:
+            return {'matched': False}
+        det = cv2.FaceDetectorYN_create('onnx', onnx, b'', (w, h), 0.15, 0.3, 5000)
+        _, faces = det.detect(img)
+        if faces is None or len(faces) == 0:
+            return {'matched': False}
+        best = None
+        best_score = -1.0
+        for f in faces:
+            fx, fy, fw, fh, conf = float(f[0]), float(f[1]), float(f[2]), float(f[3]), float(f[14])
+            cy = (fy + fh * 0.5) / h
+            if cy > 0.65:
+                continue
+            score = conf * ((fw * fh) / (w * h)) ** 0.35 * (1.3 if cy <= 0.45 else 0.8)
+            if score > best_score:
+                best_score = score
+                best = (fx, fy, fw, fh)
+        if best is None:
+            return {'matched': False}
+        fx, fy, fw, fh = best
+        return {
+            'matched': True,
+            'x': round((fx + fw * 0.5) / w, 4),
+            'y': round((fy + fh * 0.5) / h, 4),
+            'head_top': round(max(0.0, fy - fh * 0.35) / h, 4),
+        }
+    except Exception:
+        return {'matched': False}
 
 
 def special_art_cache_token(resource_id: int | None, skin_index: int | None = 0) -> tuple[bool, str, str, str]:

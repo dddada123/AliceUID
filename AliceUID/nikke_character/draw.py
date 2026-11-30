@@ -363,7 +363,7 @@ async def draw_character(context: dict, style: str | None = None, theme: str | N
             skin_val = resources._selected_skin(context)
         except Exception:
             pass
-    stable.update(render_version='alice-v1412-bento-1',
+    stable.update(render_version='alice-v1413-bento-1',
                   theme=theme,style=style,presentation_mode=character_presentation_mode(),
                   wide_art_scale=get_wide_art_scale_offset(),
                   aliases=aliases_for_code(code),
