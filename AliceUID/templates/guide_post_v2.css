@@ -109,9 +109,10 @@
 .guide-body {
   padding-left: 14px;
   padding-right: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  /* 用 block 而非 flex column：清洗层会把 \n\n 输出成块级 .post-gap，它落在 <p> 内部
+     会打散段落；flex + gap 让每个碎片各吃一次间距与行盒，实测把 987 字的帖撑到 5645px
+     （同类内容 block 布局只有 2164px）。块间间距改由各自 margin 提供。 */
+  display: block;
   font-size: 20px;
   line-height: 1.65;
   color: #262d3d;
@@ -145,6 +146,9 @@
   flex-direction: column;
   gap: 6px;
   padding-left: 8px;
+  /* .guide-body 改为 block 后不再有 flex gap，列表需要自带上下间距
+     （图片/视频块本身已有 margin:10px 0，这里不需要） */
+  margin: 6px 0;
 }
 
 .post-li {
@@ -188,25 +192,60 @@
 }
 
 .post-video-wrap {
-  position: relative;
   margin: 10px 0;
   width: 100%;
-  display: flex;
-  justify-content: center;
+}
+
+/* 竖版封面：只占 760px 宽居中（正文约 1012px 的 76%），高度由清洗层按原图比例
+   写成 inline style，contain 正好铺满、不留黑边。不用 float —— 引擎的 float 不会
+   缩短行盒，遇到不可断行的长 token（如「（UTC+8）」）文字会直接压到封面上。 */
+.post-video-wrap.portrait {
+  width: 760px;
+  margin: 10px auto;
+}
+
+/* 视频区固定高度 + contain：竖版/横版封面都在同一片区域内等比显示，
+   高度确定后不再依赖引擎对超高图片的占高计算（flex/inline-block 都会少算，
+   导致后续正文压在封面上）。 */
+.post-video-frame {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  border-radius: 12px;
+  background-color: #0b1220;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
 }
 
 .post-video-badge {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  padding: 8px 18px;
+  left: 12px;
+  top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
   border-radius: 999px;
   background-color: rgba(15, 23, 42, 0.78);
   color: #ffffff;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
+  line-height: 1;
   border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+/* 字体缺 U+25B6 字形，用边框三角形代替，避免播放图标丢失 */
+.pv-play {
+  width: 0;
+  height: 0;
+  border-left: 9px solid #ffffff;
+  border-top: 5.5px solid transparent;
+  border-bottom: 5.5px solid transparent;
+}
+
+.pv-play-dark {
+  border-left-color: #334155;
 }
 
 .post-video-missing {
@@ -214,7 +253,10 @@
   border-radius: 10px;
   font-size: 16px;
   font-weight: 700;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   background-color: #eef2ff;
   color: #334155;
   border: 1px solid #cbd5e1;

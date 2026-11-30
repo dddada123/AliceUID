@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
@@ -30,6 +31,39 @@ from .source import (
     fetch_official_posts,
 )
 from .store import NewsPost, NewsStore
+from .video import (
+    MISSING_VIDEO_TAG,
+    MODES,
+    VideoRef,
+    fetch_cover,
+    parse_video_meta,
+    video_block_html,
+)
+
+_MODE_LABELS = {'自动': 'auto', '代理优先': 'proxy_first', '仅代理': 'proxy_only', '仅直连': 'direct_only'}
+
+
+def media_config() -> tuple[str, str]:
+    """Return validated (proxy_url, mode) for news video cover fetching; never raises."""
+    try:
+        from ..nikke_config.config import AliceUIDConfig
+
+        def _get(key: str, default: str = '') -> str:
+            return str(AliceUIDConfig.get_config(key).data or default).strip()
+
+        raw_proxy = _get('AliceUID_MediaProxy') or _get('AliceUID_Proxy')
+        mode = _MODE_LABELS.get(_get('AliceUID_MediaProxyMode', '自动'), 'auto')
+    except Exception:
+        return '', 'auto'
+    proxy = ''
+    if raw_proxy:
+        try:
+            from ..nikke_proxy.provider import ProxyEndpoint
+            proxy = ProxyEndpoint(raw_proxy).httpx_proxy()
+        except Exception:
+            logger.warning('[AliceUID] 媒体代理配置格式无效，已降级为直连')
+            proxy = ''
+    return proxy, (mode if mode in MODES else 'auto')
 
 _BJ_TZ = timezone(timedelta(hours=8))
 _SYNC_LOCK = asyncio.Lock()
@@ -47,6 +81,33 @@ def to_sc(text: str) -> str:
         return _converter('tw2s').convert(text)
     except Exception:
         return text
+
+
+_TAG_TAIL_RE = re.compile(r'#\s*NIKKE\b', re.I)
+_TRAILING_JUNK_RE = re.compile(r'(?is)(?:\s|<br\s*/?>|</?p[^>]*>|</?div[^>]*>|[-—–|·])+$')
+
+
+def trim_social_tail(content_html: str) -> str:
+    """Drop the boilerplate footer that follows every official post.
+
+    官方帖从「#NIKKE #勝利女神妮姬 …」起是固定的话题标签 + 游戏简介，
+    与当期公告无关，却常常占掉长图一半以上篇幅。按标签特征识别后整段丢弃。
+    命中点过于靠前（正文不足 40 字）时不裁，避免把整条公告裁空。
+    尾部若含正文配图（如【桌布發布】的壁纸、【頭像發放】的头像），
+    图片本身是内容，只丢标签、把图片接到正文末尾。
+    """
+    text = str(content_html or '')
+    match = _TAG_TAIL_RE.search(text)
+    if not match:
+        return text
+    line_start = text.rfind('\n', 0, match.start())
+    cut = line_start if line_start > 0 else match.start()
+    head, tail = text[:cut], text[cut:]
+    if len(re.sub(r'<[^>]+>', '', head).strip()) < 40:
+        return text
+    head = _TRAILING_JUNK_RE.sub('', head)
+    images = re.findall(r'<img\b[^>]*>', tail, re.I)
+    return head + ''.join(images) if images else head
 
 
 def display_title(post: NewsPost) -> str:
@@ -107,6 +168,19 @@ class NewsService:
                 norm_fn=norm_key,
                 lead_img_fn=extract_official_lead_image,
             )
+            video_rows = []
+            for row in rows:
+                uid = str(row.get('post_uuid') or '')
+                if not uid:
+                    continue
+                ref = parse_video_meta(uid, row.get('ext_info'))
+                video_rows.append(
+                    {'post_uuid': ref.post_uuid, 'platform': ref.platform,
+                     'video_id': ref.video_id, 'cover_url': ref.cover_url,
+                     'page_url': ref.page_url}
+                    if ref else {'post_uuid': uid}
+                )
+            self.store.upsert_videos(video_rows)
             if is_cold_start:
                 max_ts = max((int(r.get('created_on') or 0) for r in rows), default=int(self.clock()))
                 self.store.set_meta('baseline_created_on', str(max_ts))
@@ -121,6 +195,30 @@ class NewsService:
                 self.store.set_meta('baseline_created_on', str(max(baseline, max(p.created_on for p in fresh))))
             return sorted(fresh, key=lambda p: p.created_on)
 
+    async def backfill_videos(self, *, limit: int = 3, http=None) -> int:
+        """Backfill video metadata for recent historical posts (10-min throttled)."""
+        last = int(self.store.get_meta('video_scan_at', '0') or 0)
+        if self.clock() - last < 600:
+            return 0
+        self.store.set_meta('video_scan_at', str(int(self.clock())))
+        since = int(self.clock()) - 180 * 24 * 3600
+        targets = self.store.list_video_scan_targets(limit=limit, since=since)
+        for uid in targets:
+            try:
+                detail = await fetch_official_detail(uid, http=http)
+            except Exception:
+                continue
+            ref = parse_video_meta(uid, detail.get('ext_info'))
+            payload = (
+                {'post_uuid': ref.post_uuid, 'platform': ref.platform,
+                 'video_id': ref.video_id, 'cover_url': ref.cover_url,
+                 'page_url': ref.page_url}
+                if ref else {'post_uuid': uid}
+            )
+            self.store.upsert_videos([payload])
+            await asyncio.sleep(0.15)
+        return len(targets)
+
     async def build_delivery(self, post: NewsPost, *, http=None) -> NewsDelivery:
         current = post
         if not current.content_html:
@@ -133,19 +231,61 @@ class NewsService:
                     norm_fn=norm_key,
                     lead_img_fn=extract_official_lead_image,
                 )
+                ref = parse_video_meta(current.post_uuid, detail.get('ext_info'))
+                self.store.upsert_videos([
+                    {'post_uuid': ref.post_uuid, 'platform': ref.platform,
+                     'video_id': ref.video_id, 'cover_url': ref.cover_url,
+                     'page_url': ref.page_url}
+                    if ref else {'post_uuid': current.post_uuid}
+                ])
                 current = self.store.get_post(current.post_uuid) or current
             except Exception as exc:
                 logger.warning(f'[AliceUID] 公告正文拉取失败 post={current.post_uuid} error_type={type(exc).__name__}')
+        elif not self.store.has_video_record(current.post_uuid):
+            try:
+                detail = await fetch_official_detail(current.post_uuid, http=http)
+                ref = parse_video_meta(current.post_uuid, detail.get('ext_info'))
+                self.store.upsert_videos([
+                    {'post_uuid': ref.post_uuid, 'platform': ref.platform,
+                     'video_id': ref.video_id, 'cover_url': ref.cover_url,
+                     'page_url': ref.page_url}
+                    if ref else {'post_uuid': current.post_uuid}
+                ])
+            except Exception:
+                pass
 
         title = display_title(current)
-        plain = display_plain(html_to_plain_text(current.content_html))
+        content_html = trim_social_tail(current.content_html)
+        plain = display_plain(html_to_plain_text(content_html))
+
+        image_seed: dict[str, str] = {}
+        video_row = self.store.get_video(current.post_uuid)
+        if video_row:
+            proxy, mode = media_config()
+            cover = None
+            try:
+                cover = await fetch_cover(
+                    VideoRef(**video_row),
+                    cache_root=self.store.video_cache_dir(),
+                    proxy=proxy or None,
+                    mode=mode,
+                )
+            except Exception as exc:
+                logger.warning(f'[AliceUID] 公告封面获取异常 post={current.post_uuid} error_type={type(exc).__name__}')
+            if cover is not None:
+                content_html = video_block_html(cover.url) + content_html
+                image_seed[cover.url] = cover.data_uri
+            else:
+                content_html = MISSING_VIDEO_TAG + content_html
+            if video_row.get('page_url'):
+                plain = f'视频：{video_row["page_url"]}\n{plain}'
 
         long_image = None
         try:
             payload = {
                 'post_uuid': current.post_uuid,
                 'title': title,
-                'content': current.content_html,
+                'content': content_html,
                 'created_on': current.created_on,
             }
             long_image, _ = await render_post_long_image_with_meta(
@@ -156,6 +296,7 @@ class NewsService:
                 quality=95,
                 theme=get_card_theme(default='light'),
                 language=get_card_language(),
+                image_seed=image_seed or None,
             )
         except Exception as exc:
             logger.warning(

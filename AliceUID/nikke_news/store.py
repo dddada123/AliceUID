@@ -93,6 +93,15 @@ class NewsStore:
                     key TEXT PRIMARY KEY,
                     value TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS news_video (
+                    post_uuid TEXT PRIMARY KEY,
+                    platform TEXT NOT NULL,
+                    video_id TEXT NOT NULL,
+                    cover_url TEXT NOT NULL,
+                    page_url TEXT NOT NULL,
+                    updated_at INTEGER NOT NULL
+                );
                 """
             )
 
@@ -184,6 +193,62 @@ class NewsStore:
         with self._connect() as conn:
             row = conn.execute('SELECT * FROM official_posts WHERE post_uuid = ?', (post_uuid,)).fetchone()
             return self._row_to_post(row) if row else None
+
+    def upsert_videos(self, refs: list[dict]) -> int:
+        """Store video metadata; rows with only post_uuid act as scanned-empty markers."""
+        rows = [
+            (
+                str(r.get('post_uuid') or ''),
+                str(r.get('platform') or ''),
+                str(r.get('video_id') or ''),
+                str(r.get('cover_url') or ''),
+                str(r.get('page_url') or ''),
+                int(self.clock()),
+            )
+            for r in refs
+            if r.get('post_uuid')
+        ]
+        if not rows:
+            return 0
+        with self._connect() as conn:
+            conn.executemany(
+                'INSERT INTO news_video(post_uuid, platform, video_id, cover_url, page_url, updated_at) '
+                'VALUES(?, ?, ?, ?, ?, ?) '
+                'ON CONFLICT(post_uuid) DO UPDATE SET '
+                'platform = excluded.platform, video_id = excluded.video_id, '
+                'cover_url = excluded.cover_url, page_url = excluded.page_url, '
+                'updated_at = excluded.updated_at',
+                rows,
+            )
+        return len(rows)
+
+    def has_video_record(self, post_uuid: str) -> bool:
+        with self._connect() as conn:
+            row = conn.execute('SELECT 1 FROM news_video WHERE post_uuid = ?', (str(post_uuid),)).fetchone()
+            return row is not None
+
+    def get_video(self, post_uuid: str) -> dict | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT post_uuid, platform, video_id, cover_url, page_url "
+                "FROM news_video WHERE post_uuid = ? AND platform <> ''",
+                (str(post_uuid),),
+            ).fetchone()
+        return dict(row) if row else None
+
+    def list_video_scan_targets(self, *, limit: int = 3, since: int = 0) -> list[str]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                'SELECT p.post_uuid FROM official_posts p '
+                'LEFT JOIN news_video v ON v.post_uuid = p.post_uuid '
+                'WHERE v.post_uuid IS NULL AND p.created_on >= ? '
+                'ORDER BY p.created_on DESC LIMIT ?',
+                (int(since), int(limit)),
+            ).fetchall()
+        return [str(r['post_uuid']) for r in rows]
+
+    def video_cache_dir(self) -> Path:
+        return self.root / 'media' / 'video'
 
     def list_recent(self, *, category: str | None = None, limit: int = 10) -> list[NewsPost]:
         with self._connect() as conn:

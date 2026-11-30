@@ -1,6 +1,14 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.14**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.15**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.15 · 公告 YouTube 视频封面提取与独立媒体代理出口（2026-12-01）
+
+- **官方公告视频元数据识别与旁表持久化**：在 `nikke_news/store.py` 新增 `news_video` 旁表（零迁移兼容旧库），于 `sync_latest()` 与 10 分钟节流回填 `backfill_videos()` / `build_delivery()` 按需补拉时解析 `ext_info` 中的 `youtube` / `youtubeshort` 视频，并写入空标记行避免无视频帖重复扫描。
+- **独立媒体代理与四档出口策略**：新增 `AliceUID_MediaProxy`（`secret=True`，留空回退 `AliceUID_Proxy`，经 `ProxyEndpoint` 校验并脱敏日志）与 `AliceUID_MediaProxyMode`（`自动` / `代理优先` / `仅代理` / `仅直连`），结合 10 分钟域名级出口记忆与防 SSRF 跳转校验，按「官方封面 → `maxresdefault` / `oar2` / `hqdefault`」链拉取并缓存至 `news/media/video/{video_id}.jpg`（14 天 TTL）。
+- **长图视频块、降级占位条与尾部精简**：通过 `image_seed` 将封面安全注入 `render_post_long_image_with_meta()`（不跳过正文其他图片下载），按真实长宽比自动区分 760px 居中竖屏与 520px 通栏横屏；全部候选失败时插入带深色三角图标的 `.post-video-missing` 占位条；同步合并官方帖尾部冗余话题标签裁剪（`trim_social_tail`）与块级排版优化。
 
 ---
 

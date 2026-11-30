@@ -72,17 +72,20 @@ async def _fetch_post_images(
     http: httpx.AsyncClient | None = None,
     image_cache_dir: Path | None = None,
     pacer=None,
+    seed: dict[str, str] | None = None,
 ) -> tuple[dict[str, str], list[str]]:
     """Download/reuse embedded post images via adaptive pacer, 1x retry, and 60s batch timeout."""
     if not urls:
-        return {}, []
+        return dict(seed or {}), []
     t0 = time.monotonic()
     pacer = pacer or get_image_pacer()
-    result: dict[str, str] = {}
+    result: dict[str, str] = dict(seed or {})
     pending: list[str] = []
     if image_cache_dir is not None:
         image_cache_dir.mkdir(parents=True, exist_ok=True)
         for u in urls:
+            if u in result:
+                continue
             p = _url_cache_file(image_cache_dir, u)
             if p.is_file():
                 try:
@@ -94,7 +97,7 @@ async def _fetch_post_images(
                     pass
             pending.append(u)
     else:
-        pending = list(urls)
+        pending = [u for u in urls if u not in result]
 
     total_bytes = 0
     retried_count = 0
@@ -351,6 +354,7 @@ async def render_post_long_image_with_meta(
     http: httpx.AsyncClient | None = None,
     image_map: dict[str, str] | None = None,
     image_cache_dir: Path | None = None,
+    image_seed: dict[str, str] | None = None,
 ) -> tuple[bytes, list[str]]:
     """Render a Blablalink post dict into JPEG long image + failed image URL list."""
     uid = str(post.get('post_uuid') or '').strip()
@@ -369,6 +373,7 @@ async def render_post_long_image_with_meta(
             referer=url,
             http=http,
             image_cache_dir=image_cache_dir,
+            seed=image_seed,
         )
         for key_url, stream_url in vid_streams[:2]:
             if key_url not in image_map:

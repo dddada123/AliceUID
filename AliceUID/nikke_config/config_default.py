@@ -80,6 +80,18 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
         "",
         secret=True,
     ),
+    'AliceUID_MediaProxy': GsStrConfig(
+        "媒体代理",
+        "拉取公告视频封面时使用，例如 http://127.0.0.1:7890。留空则回退到「浏览器代理」；两者都空表示不提供代理出口。socks5 需另装 httpx[socks]，未装时会在连接阶段失败并自动降级。",
+        "",
+        secret=True,
+    ),
+    'AliceUID_MediaProxyMode': GsStrConfig(
+        "媒体出口策略",
+        "自动：先直连（含系统 HTTP(S)_PROXY 环境变量），失败再走代理；代理优先：先代理，失败再直连；仅代理：只走代理，失败即降级占位条；仅直连：完全不使用代理。",
+        "自动",
+        options=['自动', '代理优先', '仅代理', '仅直连'],
+    ),
 
     # 账号与访问权限
     'AliceUID_MasterQQ': GsListStrConfig(

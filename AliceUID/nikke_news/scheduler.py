@@ -65,6 +65,11 @@ async def news_poll_tick(service_factory=get_news_service) -> int:
             pass
         return 0
 
+    try:
+        await service.backfill_videos(limit=3)
+    except Exception:
+        pass
+
     if not fresh_posts:
         return 0
 

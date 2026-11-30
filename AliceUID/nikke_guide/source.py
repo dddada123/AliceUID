@@ -84,6 +84,8 @@ def _youtube_thumb_url(url: str) -> str | None:
         vid = parsed.path.lstrip('/').split('/')[0]
     elif '/embed/' in parsed.path:
         vid = parsed.path.split('/embed/', 1)[1].split('/')[0]
+    elif '/shorts/' in parsed.path:
+        vid = parsed.path.split('/shorts/', 1)[1].split('/')[0]
     elif 'v=' in parsed.query:
         for part in parsed.query.split('&'):
             if part.startswith('v='):
@@ -616,6 +618,42 @@ def split_text_chunks(text: str, *, footer: str = '', limit: int = 2800) -> list
     return chunks
 
 
+def _data_uri_size(uri: str) -> tuple[int, int] | None:
+    """Return (width, height) of an embedded data-URI image, or None when unreadable."""
+    try:
+        import base64 as _b64
+        import io as _io
+        from PIL import Image as _Image
+        head, _, payload = str(uri).partition(',')
+        if 'base64' not in head or not payload:
+            return None
+        with _Image.open(_io.BytesIO(_b64.b64decode(payload))) as im:
+            return im.size
+    except Exception:
+        return None
+
+
+PORTRAIT_COVER_WIDTH = 760  # 竖版封面宽（正文约 1012px 的 76%），高度按原图比例算
+
+
+def _video_block(resolved: str) -> str:
+    """按封面真实长宽比选择视频区块尺寸。
+
+    竖版：只占 PORTRAIT_COVER_WIDTH 宽并居中，高度按原图比例给出，contain 正好铺满、无黑边。
+    横版：保持整宽 + 固定 520px 高（样式在 guide_post_v2.css 的 .post-video-frame）。
+    """
+    size = _data_uri_size(resolved)
+    portrait = bool(size and size[1] > size[0] * 1.1)
+    style = f'background-image:url(&quot;{escape(resolved, quote=True)}&quot;)'
+    if portrait:
+        height = max(240, round(PORTRAIT_COVER_WIDTH * size[1] / size[0]))
+        style += f';height:{height}px'
+    return (f'<div class="post-video-wrap{" portrait" if portrait else ""}">'
+            f'<div class="post-video-frame" style="{style}">'
+            '<div class="post-video-badge"><span class="pv-play"></span>视频预览</div>'
+            '</div></div>')
+
+
 class _TakumiHtmlSanitizer(HTMLParser):
     """Rewrite Blablalink Quill HTML into clean takumi-safe markup with local image data URIs."""
 
@@ -661,11 +699,10 @@ class _TakumiHtmlSanitizer(HTMLParser):
             resolved = self.image_map.get(poster) or self.image_map.get(src)
             if resolved:
                 self.parts.append(
-                    f'<div class="post-video-wrap"><img class="post-img" src="{escape(resolved, quote=True)}" />'
-                    '<div class="post-video-badge">▶ 视频预览</div></div>'
+                    _video_block(resolved)
                 )
             else:
-                self.parts.append('<div class="post-video-missing">▶ 内含视频内容，请扫码查看原帖</div>')
+                self.parts.append('<div class="post-video-missing"><span class="pv-play pv-play-dark"></span>内含视频内容，请扫码查看原帖</div>')
             self._skip_ql_ui = 1
             return
         if tag == 'iframe':
@@ -674,11 +711,10 @@ class _TakumiHtmlSanitizer(HTMLParser):
             resolved = self.image_map.get(thumb) or self.image_map.get(src)
             if resolved:
                 self.parts.append(
-                    f'<div class="post-video-wrap"><img class="post-img" src="{escape(resolved, quote=True)}" />'
-                    '<div class="post-video-badge">▶ 视频预览</div></div>'
+                    _video_block(resolved)
                 )
             else:
-                self.parts.append('<div class="post-video-missing">▶ 内含视频内容，请扫码查看原帖</div>')
+                self.parts.append('<div class="post-video-missing"><span class="pv-play pv-play-dark"></span>内含视频内容，请扫码查看原帖</div>')
             self._skip_ql_ui = 1
             return
         if tag == 'img':
