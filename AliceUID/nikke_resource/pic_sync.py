@@ -511,6 +511,11 @@ async def sync_missing_assets(
                 _read_font.cache_clear()
             except Exception:
                 pass
+            try:
+                from .special_art import refresh_special_art_index
+                refresh_special_art_index()
+            except Exception:
+                pass
         return report
 
 

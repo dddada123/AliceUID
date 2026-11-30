@@ -295,26 +295,59 @@ class ResourceService:
         result['full_url'] = images['full'].source
         result['full_skin_index'] = images['full'].skin_index
         result['full_fallback'] = images['full'].fallback
-        if (framing and not images['full'].missing and not images['full'].fallback
-                and not images['portraits'].missing and not images['portraits'].fallback):
-            from .framing import cached_anchor
-            result['wide_anchor'] = await asyncio.to_thread(cached_anchor, self.images.root,
-                images['full'].source, images['portraits'].source,
-                images['full'].content_hash, images['portraits'].content_hash)
-
         result['full_missing'] = images['full'].missing
-        # Keep original canvas coordinates for the top-1000px full-art framing.
-        # resolved_source embeds a trimmed alpha box; source cache stays untouched.
-        if not images['full'].missing:
-            try:
-                from PIL import Image
-                full_path = self.images.root/'characters/full'/f"c{rid:03d}_{images['full'].skin_index:02d}.png"
-                with Image.open(full_path) as original:
-                    if original.width*original.height <= 8_000_000:
-                        result['full_original_size'] = list(original.size)
-                        result['full_alpha_bounds'] = original.convert('RGBA').getchannel('A').getbbox()
-            except (OSError, ValueError, TypeError):
-                pass
+
+        from .special_art import load_special_art_payload
+        sp_port = load_special_art_payload('portraits', rid, skin)
+        if sp_port is not None:
+            sp_port_uri, sp_port_hash, _, _ = sp_port
+            result['portrait_url'] = sp_port_uri
+            result['portrait_skin_index'] = skin
+            result['portrait_fallback'] = False
+            result['portrait_missing'] = False
+            if chosen == 'portraits':
+                result['art_content_hash'] = sp_port_hash
+                result['art_fallback'] = False
+                result['art_missing'] = False
+
+        sp_full = load_special_art_payload('full', rid, skin)
+        if sp_full is not None:
+            sp_full_uri, sp_full_hash, sp_framing, sp_bounds = sp_full
+            chosen = 'full'
+            result['art_kind'] = 'full'
+            result['art_skin_index'] = skin
+            result['art_fallback'] = False
+            result['art_missing'] = False
+            result['art_content_hash'] = sp_full_hash
+            result['full_url'] = sp_full_uri
+            result['full_skin_index'] = skin
+            result['full_fallback'] = False
+            result['full_missing'] = False
+            result['sp_art_active'] = True
+            if sp_framing:
+                result['sp_framing'] = sp_framing
+            if sp_bounds is not None:
+                result['full_alpha_bounds'] = sp_bounds
+        else:
+            if (framing and not images['full'].missing and not images['full'].fallback
+                    and not images['portraits'].missing and not images['portraits'].fallback):
+                from .framing import cached_anchor
+                result['wide_anchor'] = await asyncio.to_thread(cached_anchor, self.images.root,
+                    images['full'].source, images['portraits'].source,
+                    images['full'].content_hash, images['portraits'].content_hash)
+
+            # Keep original canvas coordinates for the top-1000px full-art framing.
+            # resolved_source embeds a trimmed alpha box; source cache stays untouched.
+            if not images['full'].missing:
+                try:
+                    from PIL import Image
+                    full_path = self.images.root/'characters/full'/f"c{rid:03d}_{images['full'].skin_index:02d}.png"
+                    with Image.open(full_path) as original:
+                        if original.width*original.height <= 8_000_000:
+                            result['full_original_size'] = list(original.size)
+                            result['full_alpha_bounds'] = original.convert('RGBA').getchannel('A').getbbox()
+                except (OSError, ValueError, TypeError):
+                    pass
 
         label = {'full': '立绘', 'portraits': '半身像', 'icons': '头像'}[chosen]
         hint = self._image_notice(art, label)
@@ -322,7 +355,7 @@ class ResourceService:
             hint = '所选皮肤立绘暂不可用 · 展示' + hint
         if art.missing:
             hint = '基础图片暂不可用 · 数据库待补全 · 实际皮肤未知'
-        result['art_url'] = art.source
+        result['art_url'] = result['full_url'] if chosen == 'full' else (result['portrait_url'] if chosen == 'portraits' else art.source)
         result['art_hint'] = (result.get('skin_notice') or '接口未报告有效皮肤，展示基础外观') + ' · ' + hint
         async def prepare_rows(rows, image_kind):
             prepared = [dict(row) for row in rows]

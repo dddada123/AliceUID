@@ -178,6 +178,17 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
     'AliceUID_UploadFonts': GsFilesUploadConfig(
         "上传自定义卡片字体", "上传 .ttf/.otf/.ttc 字体文件至 resource/formts 目录，上传后刷新本页选择。", resource_upload_dir("formts"), suffix="ttf",
     ),
+    'AliceUID_UseSpecialArt': GsBoolConfig(
+        "启用 SP 特殊角色立绘差分",
+        "默认开启；优先使用外置图库或自定义上传的 SP 差分立绘（仅精确匹配角色与原皮/指定皮肤编号，绝不覆盖玩家已穿戴皮肤）。关闭后全部恢复官方原版立绘。",
+        True,
+    ),
+    'AliceUID_UploadSpecialFull': GsFilesUploadConfig(
+        "上传 SP 角色大立绘", "上传定制透明全身立绘至 resource/aliceuid_pic/sp/characters/full（命名如 c472_00.png）。", resource_upload_dir("aliceuid_pic", "sp", "characters", "full"), suffix="png",
+    ),
+    'AliceUID_UploadSpecialPortrait': GsFilesUploadConfig(
+        "上传 SP 角色小立绘", "上传定制半身像至 resource/aliceuid_pic/sp/characters/portraits（命名如 c472_00.png）。", resource_upload_dir("aliceuid_pic", "sp", "characters", "portraits"), suffix="png",
+    ),
     'AliceUID_RenderDpi': GsIntConfig(
         "渲染分辨率 DPI",
         "96=1x，144=1.5x，192=2x。模板按 1000px 宽设计",
@@ -347,6 +358,28 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
         f"{command_prefix()}自检（Bot主专属）的默认输出方式：卡片模式=直接发送Bento自检卡片（不@人）；转发模式=合并转发纯文本+卡片；纯文本模式=仅发送纯文本报告（同1.4.07）。",
         "卡片模式",
         options=["卡片模式", "转发模式", "纯文本模式"],
+    ),
+    'AliceUID_NewsPushEnabled': GsBoolConfig(
+        "开启官方公告自动推送",
+        "默认开启；每20分钟轮询 Blablalink NIKKE 官方主页并向已订阅群推送最新公告（冷启动仅建库不刷屏）。",
+        True,
+    ),
+    'AliceUID_NewsPollMinutes': GsIntConfig(
+        "官方公告轮询间隔（分钟）",
+        "默认20分钟，允许10～120分钟；修改后重启生效。",
+        20,
+        120,
+    ),
+    'AliceUID_NewsForward': GsBoolConfig(
+        "官方公告优先合并转发",
+        "默认开启；优先合并转发标题链接+公告长图+纯文本（不@人），转发失败自动回退标题+长图普通发送。",
+        True,
+    ),
+    'AliceUID_NewsDefaultScope': GsStrConfig(
+        "官方公告默认订阅范围",
+        f"群内执行 {command_prefix()}订阅公告 未指定分类时默认订阅全部公告或仅核心公告。",
+        "全部公告",
+        options=["全部公告", "核心公告"],
     ),
 
     # 兼容保留项（一般无需修改）

@@ -74,6 +74,9 @@ if os.environ.get("ALICEUID_STANDALONE") != "1":
     setup_guide(policy)
     from .nikke_guide.scheduler import setup as setup_guide_scheduler
     setup_guide_scheduler()
+    from .nikke_news import commands as _news_commands  # noqa: E402,F401
+    from .nikke_news.scheduler import setup as setup_news_scheduler
+    setup_news_scheduler()
     setup_database_commands(_database_config)
     setup_database_scheduler(_database_config)
     setup_community(policy=policy)

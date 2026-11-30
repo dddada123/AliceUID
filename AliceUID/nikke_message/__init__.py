@@ -124,6 +124,7 @@ async def send_with_forward(bot, ev, message, *, config_key, title=None, at_send
     kind = {'AliceUID_HelpForward': 'help', 'AliceUID_RosterForward': 'roster',
             'AliceUID_UnionForward': 'union', 'AliceUID_RaidGuideForward': 'raid_guide',
             'AliceUID_GuideForward': 'guide', 'AliceUID_CalendarForward': 'calendar',
+            'AliceUID_NewsForward': 'news',
             'AliceUID_LoginForward': 'login', 'AliceUID_CDKForward': 'cdk',
             'AliceUID_CDKResultForward': 'cdk_result', 'AliceUID_AccountListForward': 'accounts',
             'self_check': 'self_check'}.get(config_key or '', 'other')

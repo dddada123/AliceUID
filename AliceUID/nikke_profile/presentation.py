@@ -31,6 +31,16 @@ async def prepare_profile_art(context, resources):
     skin = resources._selected_skin(lead) if callable(getattr(resources, '_selected_skin', None)) else 0
     if not rid:
         return result
+    from ..nikke_resource.special_art import load_special_art_payload
+    sp_full = load_special_art_payload('full', rid, skin)
+    if sp_full is not None:
+        sp_uri, _, _, sp_bounds = sp_full
+        result['hero_art_kind'] = 'full'
+        result['hero_art_url'] = sp_uri
+        result['hero_art_notice'] = ''
+        if sp_bounds is not None:
+            result['hero_full_bounds'] = sp_bounds
+        return result
     full = await resources.images.resolved_source('full',rid,skin)
     exact = not full.missing and not full.fallback
     result['hero_art_kind'] = 'full' if exact else 'portraits'

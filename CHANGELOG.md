@@ -1,6 +1,19 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.10**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.11**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.11 · NIKKE 官方公告查询/20 分钟自动推送与 SP 立绘差分系统（2026-11-30）
+
+- **NIKKE 官方公告查询与 20 分钟自动推送（`nikke_news`）**：
+  - 接入 Blablalink NIKKE 官方主页（`x-language: zh-TW` + 自动简繁转换），复用 `pytakumi` 公告长图渲染与关键词 8 大分类归纳（维护更新 / 异常修复 / 新妮姬招募 / 时装皮肤 / 活动预告 / 开发笔记 / 衍生内容 / 其他动态）。
+  - 新增 `nk公告 [分类/关键词]`（含 120 秒 `nk公告1~10` 点选）、`nk订阅公告` / `nk取消订阅公告` / `nk公告订阅状态`（群主、群管理员、Bot 主均可管理，默认订阅全部公告）与 Bot 主 `nk刷新公告`。
+  - 挂载 GsCore 共享调度器每 20 分钟增量轮询，冷启动建库不刷屏、`(group_id, post_uuid)` 严格去重，优先合并转发（不 `@` 人），失败自动回退「标题 + 长图」普通发送。
+- **外置图库 SP 立绘差分系统（`nikke_resource/special_art.py`）**：
+  - 在 `aliceuid_pic/sp/characters/{full,portraits}/` 独立分发 SP 大小立绘（与官方原图物理隔离，绝不删除/覆盖官方图片，且严格精确匹配 `(resource_id, skin_index)` 绝不顶替玩家已穿戴皮肤）。
+  - 启动期一次性扫描建立 `O(1)` 内存索引（渲染非 SP 角色零磁盘探测），图库同步/后台上传自动刷新并支持手动删图安全回退；新增开关 `AliceUID_UseSpecialArt`（默认开启）及大小立绘双上传入口 `AliceUID_UploadSpecialFull` / `AliceUID_UploadSpecialPortrait`。
+  - 配套在 `AliceUID_PIC` 仓库提供一体化管理工具 `manage_pic_repo.py`（全仓 9 类壁纸/字体/SP 立绘管理、全妮姬编号映射同步 `nikke_roster_map.json` 及批量图床外链 CSV 导入导出）。
 
 ---
 
