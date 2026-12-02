@@ -25,12 +25,17 @@ def _can_manage_subscription(ev) -> bool:
 
 
 async def _send_news_delivery(bot, ev, post, service) -> None:
+    from gsuid_core.segment import MessageSegment
     from ..nikke_message import send_with_forward
     delivery = await service.build_delivery(post)
+    payload = [
+        m if isinstance(m, str) else MessageSegment.image(m)
+        for m in delivery.forward_messages()
+    ]
     await send_with_forward(
         bot,
         ev,
-        delivery.forward_messages(),
+        payload,
         config_key='AliceUID_NewsForward',
         title=f'[AliceUID·官方公告] {delivery.title}',
         at_sender=False,

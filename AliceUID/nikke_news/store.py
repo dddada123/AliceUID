@@ -250,6 +250,24 @@ class NewsStore:
     def video_cache_dir(self) -> Path:
         return self.root / 'media' / 'video'
 
+    def original_cache_dir(self) -> Path:
+        return self.root / 'media' / 'original'
+
+    def reclassify_other_posts(self) -> int:
+        """Re-evaluate historical 'other' posts locally when classifier rules expand."""
+        changed = 0
+        with self._connect() as conn:
+            rows = conn.execute("SELECT post_uuid, title FROM official_posts WHERE category = 'other'").fetchall()
+            for row in rows:
+                new_cat = classify_news(str(row['title'] or ''))
+                if new_cat != 'other':
+                    conn.execute(
+                        'UPDATE official_posts SET category = ? WHERE post_uuid = ?',
+                        (new_cat, str(row['post_uuid'])),
+                    )
+                    changed += 1
+        return changed
+
     def list_recent(self, *, category: str | None = None, limit: int = 10) -> list[NewsPost]:
         with self._connect() as conn:
             if category:

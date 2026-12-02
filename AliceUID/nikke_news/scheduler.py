@@ -43,8 +43,10 @@ async def _push_to_group(sub, delivery: NewsDelivery, *, prefer_forward: bool) -
         except Exception:
             pass
 
-    # Fallback: title + url + long_image
+    # Fallback: title + url + standalone_images + long_image
     fallback = [MessageSegment.text(delivery.header_text())]
+    for img in delivery.standalone_images:
+        fallback.append(MessageSegment.image(img))
     if delivery.long_image is not None:
         fallback.append(MessageSegment.image(delivery.long_image))
     res = await transport.target_send(fallback, 'group', sub.group_id, sub.bot_id, sub.bot_self_id, at_sender=False)

@@ -18,12 +18,13 @@ from ..nikke_guide.draw import render_post_long_image_with_meta
 from ..nikke_guide.matcher import norm_key
 from ..nikke_guide.source import (
     POST_URL,
+    extract_image_urls,
     html_to_plain_text,
     split_text_chunks,
 )
 from ..nikke_render.language import get_card_language
 from ..nikke_render.theme import get_card_theme
-from .classifier import CATEGORY_LABELS, resolve_category_token
+from .classifier import CATEGORY_LABELS, resolve_category_token, should_extract_standalone_images
 from .source import (
     OFFICIAL_DISPLAY_NAME,
     extract_official_lead_image,
@@ -36,6 +37,7 @@ from .video import (
     MODES,
     VideoRef,
     fetch_cover,
+    fetch_original_images,
     parse_video_meta,
     video_block_html,
 )
@@ -125,6 +127,7 @@ class NewsDelivery:
     title: str
     long_image: bytes | None
     plain_text: str
+    standalone_images: tuple[bytes, ...] = ()
 
     def header_text(self) -> str:
         cat_label = CATEGORY_LABELS.get(self.post.category, '其他动态')
@@ -134,12 +137,15 @@ class NewsDelivery:
             f'发布时间：{pub}（北京时间）',
             f'原帖链接：{self.post.post_url}',
         ]
+        if self.standalone_images:
+            lines.append(f'已附带 {len(self.standalone_images)} 张高清原图（下方可单独保存）')
         if self.long_image is None:
             lines.append('※ 公告长图生成超时，已降级发送链接与纯文字正文')
         return '\n'.join(lines)
 
     def forward_messages(self) -> list[str | bytes]:
         msgs: list[str | bytes] = [self.header_text()]
+        msgs.extend(self.standalone_images)
         if self.long_image is not None:
             msgs.append(self.long_image)
         msgs.extend(split_text_chunks(self.plain_text, footer=f'—— 官方来源：{self.post.post_url}', limit=2800))
@@ -151,6 +157,12 @@ class NewsService:
         self.store = NewsStore(root, clock=clock)
         self.clock = clock
         self.last_poll_at = 0
+        if not self.store.get_meta('reclassify_v1416'):
+            try:
+                self.store.reclassify_other_posts()
+                self.store.set_meta('reclassify_v1416', '1')
+            except Exception:
+                pass
 
     async def sync_latest(self, *, max_pages: int = 2, http=None) -> list[NewsPost]:
         """Incremental sync; returns newly discovered posts above cold-start baseline."""
@@ -259,9 +271,25 @@ class NewsService:
         plain = display_plain(html_to_plain_text(content_html))
 
         image_seed: dict[str, str] = {}
+        standalone_images: list[bytes] = []
+        proxy, mode = media_config()
+        if should_extract_standalone_images(current.title):
+            img_urls = extract_image_urls(content_html)
+            if img_urls:
+                try:
+                    standalone_images, img_seed = await fetch_original_images(
+                        img_urls,
+                        cache_root=self.store.original_cache_dir(),
+                        proxy=proxy or None,
+                        mode=mode,
+                        limit=9,
+                    )
+                    image_seed.update(img_seed)
+                except Exception as exc:
+                    logger.warning(f'[AliceUID] 公告高清原图提取异常 post={current.post_uuid} error_type={type(exc).__name__}')
+
         video_row = self.store.get_video(current.post_uuid)
         if video_row:
-            proxy, mode = media_config()
             cover = None
             try:
                 cover = await fetch_cover(
@@ -305,7 +333,13 @@ class NewsService:
             )
             long_image = None
 
-        return NewsDelivery(post=current, title=title, long_image=long_image, plain_text=plain)
+        return NewsDelivery(
+            post=current,
+            title=title,
+            long_image=long_image,
+            plain_text=plain,
+            standalone_images=tuple(standalone_images),
+        )
 
     def query(self, raw_query: str = '', *, limit: int = 10) -> list[NewsPost]:
         q = str(raw_query or '').strip()

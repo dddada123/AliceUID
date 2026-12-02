@@ -5,6 +5,7 @@ Serves official announcements (nikke_news) only; guide and character card pipeli
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import html
 import json
 import re
@@ -15,7 +16,12 @@ from urllib.parse import urljoin, urlsplit
 
 import httpx
 
-from ..nikke_guide.source import bytes_to_data_uri, encode_static_image
+from ..nikke_guide.source import (
+    MAX_IMAGE_BYTES,
+    bytes_to_data_uri,
+    encode_static_image,
+    validate_image_bytes,
+)
 from ..nikke_resource.cache import atomic_write
 
 PLATFORMS = {'youtube', 'youtubeshort'}
@@ -270,3 +276,64 @@ def _log_cover(result: str, reason: str, raw_bytes: int = 0) -> None:
               bytes=raw_bytes, reason=reason, policy='media')
     except Exception:
         pass
+
+
+async def fetch_original_images(
+    urls: list[str],
+    *,
+    cache_root: Path,
+    proxy: str | None = None,
+    mode: str = 'auto',
+    limit: int = 9,
+    timeout: float = 20.0,
+) -> tuple[list[bytes], dict[str, str]]:
+    """Fetch original HD images once for standalone bubbles + downsampled image_seed reuse."""
+    originals: list[bytes] = []
+    seed: dict[str, str] = {}
+    targets = [u for u in urls if _is_allowed_cover_url(u)][:max(0, int(limit))]
+    if not targets:
+        return originals, seed
+
+    deadline = time.monotonic() + timeout
+    for url in targets:
+        key_hash = hashlib.sha256(url.encode('utf-8')).hexdigest()
+        cpath = Path(cache_root) / f'{key_hash}.img'
+        raw: bytes | None = None
+        try:
+            if cpath.is_file() and (time.time() - cpath.stat().st_mtime <= CACHE_TTL_SECONDS):
+                raw = cpath.read_bytes() or None
+        except OSError:
+            raw = None
+
+        if raw is None:
+            for egress in _reorder(url, egress_order(url, mode, proxy)):
+                remain = deadline - time.monotonic()
+                if remain <= 1.0:
+                    break
+                try:
+                    dl = await _download_one(url, proxy=egress, timeout=min(remain, 12.0))
+                    raw = validate_image_bytes(dl, max_bytes=MAX_IMAGE_BYTES)
+                    _remember(_host(url), egress)
+                    try:
+                        cache_root.mkdir(parents=True, exist_ok=True)
+                        atomic_write(cpath, raw)
+                    except OSError:
+                        pass
+                    break
+                except Exception:
+                    raw = None
+                    continue
+
+        if raw is None:
+            continue
+        try:
+            validate_image_bytes(raw, max_bytes=MAX_IMAGE_BYTES)
+            originals.append(raw)
+            static_bytes, mime = await asyncio.to_thread(
+                encode_static_image, raw, max_width=COVER_MAX_WIDTH, quality=82
+            )
+            seed[url] = bytes_to_data_uri(static_bytes, mime)
+        except Exception:
+            continue
+
+    return originals, seed
