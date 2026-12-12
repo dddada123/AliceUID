@@ -1,6 +1,6 @@
 # 邮箱验证码登录维护说明
 
-1.4.17状态：发布级 `EMAIL_LOGIN_AVAILABLE=True`（实验性开放；补齐 `EmailResponses` 断网 `requestfailed` 监听与移除提交验证码时二次滑块的 15s 误超时，登录页标注实验性提示并推荐优先使用导入 Cookie）。保留 `email_login_available()` 熔断闸门与全部安全限制，若官方改版可随时置回 `False`。
+1.4.18状态：发布级 `EMAIL_LOGIN_AVAILABLE=True`（实验性开放；修复 `_find_captcha()` 被 `-1000000px` 隐藏预加载框截胡，补齐腾讯防水墙国际版全域名白名单与 `click` 点选/点击验证人工中转，保留登录页实验性标注与导入 Cookie 推荐）。保留 `email_login_available()` 熔断闸门与全部安全限制，若官方改版可随时置回 `False`。
 
 适用模块：AliceUID 网页绑定。实现日期与公开页面核对日期：2026-10-17。
 

@@ -1,6 +1,14 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.17**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.18**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.18 · 修复腾讯验证隐藏预加载框截胡与新增 2D 点选/点击验证中转（2026-12-12）
+
+- **解决邮箱/账密验证被预加载隐藏框截胡的问题**：重写 `nikke_login/browser.py` `_find_captcha()`，遍历全部验证 frame 并校验视口内坐标与 DOM 可见性，优先命中当前活跃弹窗（`tcaptcha_iframe_drag` / `tcaptcha_iframe_dy` / `tcaptcha_iframe_eo`），不再被 `top: -1000000px` 隐藏预加载框截胡；同步补齐 `qcloud.com`、`tencentcloudcs.com`、`cloudcachetci.com`、`007.qq.com`、`gjacky.com` 到路由放行白名单。
+- **支持点选/九宫格/`eo` 点击类官方验证（纯人工中转）**：`_detect_captcha_kind()` 与 `_captcha_image_ready()` 自动识别点选与点击组件；`session.py` / `routes.py` / `templates/login.html` 新增 `captcha_kind="click"` 2D 点选画布（编号标点、撤销/清空/提交），保持 `400px` 卡片等宽及邮箱实验性提示、导入 Cookie 推荐提示不变。
+- **邮箱链路与脱敏诊断增强**：`open_email_form()` 填完邮箱后触发 `blur()` 对齐官方校验；`EmailResponses` 增记 `2170` 状态，`_wait_official()` 输出脱敏 `CAPTCHA_FRAME` 诊断日志（仅包含 `frame_id` / `kind` / `size`）。
 
 ---
 

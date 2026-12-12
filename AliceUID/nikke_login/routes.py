@@ -124,7 +124,8 @@ class ModePayload(BaseModel):
 
 class CaptchaPayload(BaseModel):
     token: str
-    dx: float
+    dx: Optional[float] = None
+    points: Optional[list[dict[str, float]]] = None
     challenge_id: str
     generation: Optional[int] = None
 
@@ -401,17 +402,19 @@ async def _run_login(token: str, account: str, password: str, *, mode="password"
                 session.error = "页面已关闭或连接中断，本次登录已停止；请重新操作"
                 return
 
-    async def on_captcha(challenge: CaptchaChallenge) -> Optional[float]:
+    async def on_captcha(challenge: CaptchaChallenge):
         if not current():
             raise asyncio.CancelledError()
         previous = session.status
         session.captcha_id = secrets.token_urlsafe(12)
         session.captcha_png = challenge.png
+        session.captcha_kind = getattr(challenge, "kind", "slider") or "slider"
         session.captcha_piece = challenge.piece
         session.captcha_hole = challenge.hole
         session.captcha_slider = challenge.slider
         session.captcha_size = {"width": challenge.width, "height": challenge.height}
         session.captcha_dx = None
+        session.captcha_points = None
         session.captcha_event.clear()
         session.status = "captcha"
         try:
@@ -419,12 +422,14 @@ async def _run_login(token: str, account: str, password: str, *, mode="password"
         except asyncio.TimeoutError:
             session.captcha_png = None
             session.captcha_id = ''
+            session.captcha_kind = "slider"
+            session.captcha_points = None
             session.status = previous
             return None
         if not current():
             raise asyncio.CancelledError()
         session.status = previous
-        return session.captcha_dx
+        return session.captcha_points if session.captcha_kind == "click" else session.captcha_dx
 
     async def on_code():
         if not current():
@@ -524,6 +529,8 @@ async def _run_login(token: str, account: str, password: str, *, mode="password"
             session.captcha_png = None
             session.captcha_piece = session.captcha_hole = session.captcha_size = session.captcha_slider = None
             session.captcha_dx = None
+            session.captcha_kind = "slider"
+            session.captcha_points = None
             session.captcha_id = ""
             session.task = None
 
@@ -557,6 +564,7 @@ async def nikke_api_status(payload: TokenPayload):
         data['expiry_hint'] += '\n' + await login_recovery_notice(session.user_id,session.bot_id)
     if session.status == "captcha" and session.captcha_png:
         data["captcha"] = base64.b64encode(session.captcha_png).decode("ascii")
+        data["captcha_kind"] = session.captcha_kind
         data["captcha_piece"] = session.captcha_piece
         data["captcha_hole"] = session.captcha_hole
         data["captcha_slider"] = session.captcha_slider
@@ -574,9 +582,27 @@ async def nikke_api_captcha(payload: CaptchaPayload):
         return JSONResponse({"ok": False, "msg": "当前不需要验证码"})
     if (payload.generation is not None and payload.generation != session.generation) or payload.challenge_id != session.captcha_id or not session.captcha_png:
         return JSONResponse({"ok": False, "msg": "验证码已更新，请使用当前图片"})
-    if not math.isfinite(payload.dx) or not 0 <= payload.dx <= 300:
-        return JSONResponse({"ok": False, "msg": "验证码位移无效"})
-    session.captcha_dx = payload.dx
+    if session.captcha_kind == "click":
+        pts = payload.points
+        if not isinstance(pts, list) or not (1 <= len(pts) <= 12):
+            return JSONResponse({"ok": False, "msg": "请在验证图上点击对应目标后再提交"})
+        max_w = float((session.captcha_size or {}).get("width") or 1000)
+        max_h = float((session.captcha_size or {}).get("height") or 1000)
+        cleaned = []
+        for pt in pts:
+            if not isinstance(pt, dict) or "x" not in pt or "y" not in pt:
+                return JSONResponse({"ok": False, "msg": "点选坐标格式无效"})
+            x, y = float(pt["x"]), float(pt["y"])
+            if not (math.isfinite(x) and math.isfinite(y) and 0 <= x <= max_w and 0 <= y <= max_h):
+                return JSONResponse({"ok": False, "msg": "点选坐标超出图片范围"})
+            cleaned.append({"x": x, "y": y})
+        session.captcha_points = cleaned
+        session.captcha_dx = None
+    else:
+        if payload.dx is None or not math.isfinite(payload.dx) or not 0 <= payload.dx <= 300:
+            return JSONResponse({"ok": False, "msg": "验证码位移无效"})
+        session.captcha_dx = payload.dx
+        session.captcha_points = None
     session.status = "logging_in"
     session.captcha_png = None
     session.captcha_piece = None
@@ -597,6 +623,8 @@ async def nikke_api_captcha_refresh(payload: CaptchaRefreshPayload):
             payload.challenge_id != session.captcha_id or not session.captcha_png):
         return JSONResponse({'ok':False,'msg':'验证码已更新，请等待当前图片'})
     session.captcha_dx = None
+    session.captcha_points = None
+    session.captcha_kind = "slider"
     session.captcha_png = None
     session.captcha_piece = session.captcha_hole = session.captcha_size = session.captcha_slider = None
     session.captcha_id = ''

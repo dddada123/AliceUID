@@ -86,6 +86,10 @@
   .cap-tip{font-size:11px;color:rgba(255,255,255,.55);text-align:center;margin-top:8px;line-height:1.6}
   .cap-stage.aligned #piece-ghost{border-color:#7fe0b8;box-shadow:0 0 0 2px rgba(127,224,184,.35)}
   .cap-stage.aligned #hole-guide{border-color:#7fe0b8}
+  .cap-stage.click-mode{cursor:crosshair}
+  .cap-pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:999px;background:var(--pink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none;z-index:5}
+  .click-actions{display:flex;gap:8px;margin-top:10px}
+  .click-actions .btn{margin-top:0;height:38px;font-size:13px}
   .slider-wrap{margin-top:14px}
   input[type=range]{width:100%;accent-color:var(--pink)}
   .range-meta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:5px}
@@ -275,11 +279,18 @@
       <div id="piece-ghost"></div>
       <div id="hole-guide"></div>
       <div id="align-line"></div>
+      <div id="click-pins"></div>
     </div>
     <div class="cap-tip" id="cap-tip">按住图里的拼图块左右拖动；下方的滑条可以微调。</div>
+    <div class="click-actions" id="click-actions" hidden>
+      <button class="btn ghost" id="click-undo" type="button">撤销上一点</button>
+      <button class="btn ghost" id="click-clear" type="button">清空重选</button>
+    </div>
     <div class="slider-wrap">
-      <input id="dx" type="range" min="0" max="300" value="0" step="1">
-      <div class="range-meta"><span>向左</span><span id="dx-label">0 px</span><span>向右</span></div>
+      <div id="slider-controls">
+        <input id="dx" type="range" min="0" max="300" value="0" step="1">
+        <div class="range-meta"><span>向左</span><span id="dx-label">0 px</span><span>向右</span></div>
+      </div>
       <button class="btn ghost" id="captcha-submit" type="button">提交验证</button>
       <button class="btn ghost" id="captcha-refresh" type="button">刷新验证码</button>
     </div>
@@ -500,7 +511,23 @@ $("form").addEventListener("submit", async (e) => {
   finally { clearSecrets(); body.password = body.code = body.cookie = ""; starting = false; setModeButtonsDisabled(false); if (epoch === viewEpoch) poll(); }
 });
 
-let capData = null, capScale = 1, capDragging = false, capStartX = 0, capStartLeft = 0;
+let capData = null, capScale = 1, capDragging = false, capStartX = 0, capStartLeft = 0, capPoints = [];
+
+function renderClickPins() {
+  const host = $("click-pins");
+  host.innerHTML = "";
+  capPoints.forEach((pt, idx) => {
+    const pin = document.createElement("div");
+    pin.className = "cap-pin";
+    pin.style.left = (pt.x * capScale) + "px";
+    pin.style.top = (pt.y * capScale) + "px";
+    pin.textContent = String(idx + 1);
+    host.appendChild(pin);
+  });
+  if (capData && capData.captcha_kind === "click") {
+    $("captcha-submit").disabled = capPoints.length === 0;
+  }
+}
 
 function setGhostByDx(dx) {
   const max = Number($("dx").max || 300);
@@ -525,6 +552,12 @@ function setGhostByDx(dx) {
 function setupCaptcha(data) {
   capData = data;
   capDragging = false;
+  capPoints = [];
+  $("click-pins").innerHTML = "";
+  const isClick = data.captcha_kind === "click";
+  $("cap-stage").classList.toggle("click-mode", isClick);
+  $("slider-controls").hidden = isClick;
+  $("click-actions").hidden = !isClick;
   ["piece-cover", "piece-ghost", "hole-guide", "align-line"].forEach(id => $(id).style.display = "none");
   $("dx").max = 300;
   $("dx").value = 0;
@@ -536,14 +569,20 @@ function setupCaptcha(data) {
   const img = $("captcha-img");
   img.onload = () => {
     if (capData !== data) return;
-    $("captcha-submit").disabled = false;
-    $("dx").disabled = false;
+    $("dx").disabled = isClick;
     const w = (data.captcha_size && data.captcha_size.width) || img.naturalWidth || 360;
     const h = (data.captcha_size && data.captcha_size.height) || img.naturalHeight || 360;
     const stage = $("cap-stage");
     const sw = stage.clientWidth || 340;
     capScale = sw / w;
     stage.style.height = Math.round(h * capScale) + "px";
+    if (isClick) {
+      $("captcha-title").textContent = "按图上提示依次点击目标";
+      $("cap-tip").textContent = "请在图片上直接点击对应目标（如需点击确认按钮请一并点选），然后提交验证。";
+      renderClickPins();
+      return;
+    }
+    $("captcha-submit").disabled = false;
     const p = data.captcha_piece, hole = data.captcha_hole;
     if (data.captcha_slider) {
       const slider = data.captcha_slider;
@@ -585,9 +624,14 @@ function setupCaptcha(data) {
   img.src = "data:image/png;base64," + data.captcha;
 }
 
+let lastStageW = 0;
 new ResizeObserver(() => {
   const img = $("captcha-img");
-  if (capData && img.complete && img.naturalWidth && img.onload) img.onload();
+  const sw = $("cap-stage").clientWidth || 0;
+  if (capData && sw && sw !== lastStageW && img.complete && img.naturalWidth && img.onload) {
+    lastStageW = sw;
+    img.onload();
+  }
 }).observe($("cap-stage"));
 
 $("captcha-refresh").addEventListener("click", async () => {
@@ -635,6 +679,27 @@ function endCapDrag() { capDragging = false; }
 $("piece-ghost").addEventListener("pointerup", endCapDrag);
 $("piece-ghost").addEventListener("pointercancel", endCapDrag);
 
+$("cap-stage").addEventListener("click", (e) => {
+  if (!capData || capData.captcha_kind !== "click" || capPoints.length >= 12) return;
+  const rect = $("cap-stage").getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const w = (capData.captcha_size && capData.captcha_size.width) || $("captcha-img").naturalWidth || 360;
+  const h = (capData.captcha_size && capData.captcha_size.height) || $("captcha-img").naturalHeight || 360;
+  const x = Math.max(0, Math.min(w, (e.clientX - rect.left) / capScale));
+  const y = Math.max(0, Math.min(h, (e.clientY - rect.top) / capScale));
+  capPoints.push({x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10});
+  renderClickPins();
+});
+$("click-undo").addEventListener("click", () => {
+  if (!capPoints.length) return;
+  capPoints.pop();
+  renderClickPins();
+});
+$("click-clear").addEventListener("click", () => {
+  capPoints = [];
+  renderClickPins();
+});
+
 $("captcha-submit").addEventListener("click", async () => {
   if (!capData || $("captcha-submit").disabled) return;
   const epoch = viewEpoch;
@@ -642,7 +707,10 @@ $("captcha-submit").addEventListener("click", async () => {
   $("captcha-refresh").disabled = true;
   let r;
   try {
-    r = await post("/nikke/api/captcha", {token: TOKEN, dx: Number($("dx").value), challenge_id: capData && capData.challenge_id, generation});
+    const body = capData.captcha_kind === "click"
+      ? {token: TOKEN, points: capPoints, challenge_id: capData.challenge_id, generation}
+      : {token: TOKEN, dx: Number($("dx").value), challenge_id: capData && capData.challenge_id, generation};
+    r = await post("/nikke/api/captcha", body);
   } catch (e) {
     if (epoch !== viewEpoch) return;
     $("captcha-submit").disabled = false;
@@ -708,7 +776,12 @@ async function poll() {
   if (r.status === "captcha" && r.captcha) {
     $("captcha").classList.add("show");
     if (!capData || capData.challenge_id !== r.challenge_id) setupCaptcha(r);
-    setStatus("需要验证码：拖动图里的拼图块对齐原图缺口，再提交验证。", "info");
+    setStatus(
+      r.captcha_kind === "click"
+        ? "需要验证码：请按图上提示依次点击目标位置，再提交验证。"
+        : "需要验证码：拖动图里的拼图块对齐原图缺口，再提交验证。",
+      "info",
+    );
     timer = setTimeout(poll, 2500);
     return;
   }

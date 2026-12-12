@@ -70,7 +70,7 @@ class LoginResult:
 
 @dataclass
 class CaptchaChallenge:
-    """给网页人工拖拽用的验证码快照与图形位置。"""
+    """给网页人工拖拽或点选用的验证码快照与图形位置。"""
 
     png: bytes
     width: int = 360
@@ -78,9 +78,10 @@ class CaptchaChallenge:
     piece: Optional[dict] = None
     hole: Optional[dict] = None
     slider: Optional[dict] = None
+    kind: str = "slider"  # slider | click
 
 
-CaptchaHandler = Callable[[CaptchaChallenge], Awaitable[Optional[float]]]
+CaptchaHandler = Callable[[CaptchaChallenge], Awaitable[Optional[object]]]
 
 
 def _i32(n: int) -> int:
@@ -258,29 +259,99 @@ async def _human_drag(page, sx: float, sy: float, dx: float):
     await page.mouse.up()
 
 
+_CAPTCHA_FRAME_HINTS = ("captcha", "qcloud", "gtimg", "tencentcloudcs", "cloudcachetci")
+
+
+async def _element_visible_in_dom(el) -> bool:
+    try:
+        return bool(await el.evaluate("""el => {
+            let cur = el;
+            for (let i = 0; i < 6 && cur; i++) {
+                const st = getComputedStyle(cur);
+                if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity || '1') <= 0.05) {
+                    return false;
+                }
+                const rect = cur.getBoundingClientRect();
+                if (rect.top <= -9000 || rect.left <= -9000) {
+                    return false;
+                }
+                cur = cur.parentElement;
+            }
+            return true;
+        }"""))
+    except Exception:
+        return True
+
+
 async def _find_captcha(ctx):
+    visible_best = None
+    hidden_fallback = None
     for page in ctx.pages:
         for fr in page.frames:
-            if "captcha" not in (fr.url or "").lower():
+            low_url = (fr.url or "").lower()
+            if not any(h in low_url for h in _CAPTCHA_FRAME_HINTS):
                 continue
             try:
                 el = await fr.frame_element()
                 box = await el.bounding_box()
             except Exception:
                 continue
-            if box and box["width"] > 250 and box["height"] > 150:
-                return page, el, box
+            if not box or box["width"] < 200 or box["height"] < 60:
+                continue
+            in_view = box["x"] >= -50 and box["y"] >= 0 and await _element_visible_in_dom(el)
+            area = box["width"] * box["height"]
+            if in_view:
+                if visible_best is None or area > visible_best[0]:
+                    visible_best = (area, page, el, box)
+            elif hidden_fallback is None:
+                hidden_fallback = (page, el, box)
+    if visible_best is not None:
+        _, page, el, box = visible_best
+        return page, el, box
+    if hidden_fallback is not None:
+        return hidden_fallback
     return None, None, None
 
 
-def _captcha_image_ready(png: bytes) -> bool:
+async def _detect_captcha_kind(el) -> tuple[str, str]:
+    """Return (kind, frame_id) where kind is 'slider' or 'click'."""
+    frame_id = ""
+    try:
+        frame_id = (await el.get_attribute("id")) or ""
+    except Exception:
+        pass
+    if frame_id == "tcaptcha_iframe_eo":
+        return "click", frame_id
+    try:
+        frame = await el.content_frame()
+        if frame is not None:
+            is_click = await frame.evaluate("""() => {
+                if (document.querySelector('.tc-img-select, .tc-img-select-nine, .tc-icon-float')) {
+                    return true;
+                }
+                const hasSlider = !!document.querySelector('.tc-slider-normal, .tc-drag-thumb, #tcaptcha_drag_thumb, [class*="slideBlock"], [class*="drag"]');
+                const hasUncheck = !!document.querySelector('[class*="img-select"], [class*="uncheck"], [class*="click-"]');
+                return !hasSlider && hasUncheck;
+            }""")
+            if is_click:
+                return "click", frame_id
+    except Exception:
+        pass
+    return "slider", frame_id
+
+
+def _captcha_image_ready(png: bytes, *, kind: str = "slider") -> bool:
     """Reject blank/loading views without requiring successful puzzle detection."""
     from PIL import Image, ImageStat
     try:
         with Image.open(io.BytesIO(png)) as source:
             image = source.convert('RGB')
             w, h = image.size
-            if w < 200 or h < 150:
+            if w < 200 or h < 60:
+                return False
+            if kind == "click":
+                return max(ImageStat.Stat(image).stddev) > 4
+            if h < 150:
                 return False
             # A spinner or footer on an otherwise white panel is insufficient.
             image = image.crop((int(w*.08), int(h*.18), int(w*.92), int(h*.70)))
@@ -292,7 +363,7 @@ def _captcha_image_ready(png: bytes) -> bool:
         return False
 
 
-async def _ready_captcha_shot(el):
+async def _ready_captcha_shot(el, *, kind: str = "slider"):
     """Check image decode and visual content; return CSS-pixel screenshot only."""
     try:
         frame = await el.content_frame()
@@ -302,7 +373,7 @@ async def _ready_captcha_shot(el):
         }'''):
             return None
         shot = await el.screenshot(scale='css')
-        return shot if _captcha_image_ready(shot) else None
+        return shot if _captcha_image_ready(shot, kind=kind) else None
     except Exception:
         return None
 
@@ -383,17 +454,58 @@ async def _wait_official(ctx, page, deadline, on_captcha, ready):
                 continue
 
         shot = None
+        cap_kind = "slider"
+        frame_id = ""
         while time.monotonic() < deadline:
             if await ready():
                 return
             cap_page, el, box = await _find_captcha(ctx)
             if box and box['y'] >= 0:
-                shot = await _ready_captcha_shot(el)
+                cap_kind, frame_id = await _detect_captcha_kind(el)
+                shot = await _ready_captcha_shot(el, kind=cap_kind)
                 if shot:
                     break
             await page.wait_for_timeout(250)
         if shot is None:
             raise LoginTimeout('验证码资源加载超时，请重新登录')
+        try:
+            from ..nikke_browser.runtime import diagnostic
+            diagnostic(
+                "账号登录",
+                "官方验证",
+                f"CAPTCHA_FRAME frame_id={frame_id or 'unknown'} kind={cap_kind} size={int(box['width'])}x{int(box['height'])}",
+            )
+        except Exception:
+            pass
+
+        if cap_kind == "click":
+            from PIL import Image
+            try:
+                with Image.open(io.BytesIO(shot)) as im:
+                    w, h = im.size
+            except Exception:
+                w, h = int(box["width"]), int(box["height"])
+            challenge = CaptchaChallenge(png=shot, width=w, height=h, kind="click")
+            points = await on_captcha(challenge) if on_captcha is not None else None
+            if not isinstance(points, list) or not points:
+                try:
+                    await cap_page.mouse.click(box["x"] + 18, box["y"] + box["height"] - 25)
+                except Exception:
+                    pass
+                await page.wait_for_timeout(1500)
+                continue
+            for pt in points[:12]:
+                px = max(2.0, min(float(box["width"]) - 2.0, float(pt["x"])))
+                py = max(2.0, min(float(box["height"]) - 2.0, float(pt["y"])))
+                await cap_page.mouse.click(box["x"] + px, box["y"] + py)
+                await asyncio.sleep(0.18)
+            await page.wait_for_timeout(2500)
+            if await ready():
+                solved = True
+                break
+            await page.wait_for_timeout(1200)
+            continue
+
         challenge, auto = _analyze(shot)
         dx = None
         slider_x = 34.0
@@ -449,7 +561,19 @@ _BLOCKED_LOGIN_DOMAINS = (
     "doubleclick.net",
     "facebook.net",
 )
-_ESSENTIAL_LOGIN_HINTS = ("captcha", "gtimg", "tcaptcha", "intlgame", "levelinfinite", "lipass")
+_ESSENTIAL_LOGIN_HINTS = (
+    "captcha",
+    "gtimg",
+    "tcaptcha",
+    "intlgame",
+    "levelinfinite",
+    "lipass",
+    "qcloud",
+    "tencentcloudcs",
+    "cloudcachetci",
+    "007.qq.com",
+    "gjacky",
+)
 
 
 def _should_abort_login_request(url: str, resource_type: str) -> bool:

@@ -34,6 +34,8 @@ class LoginSession:
     captcha_slider: Optional[dict] = None
     captcha_size: Optional[dict] = None
     captcha_dx: Optional[float] = None
+    captcha_kind: str = "slider"
+    captcha_points: Optional[list] = None
     captcha_event: asyncio.Event = field(default_factory=asyncio.Event)
     result: Optional[LoginResult] = None
     generation: int = 0
@@ -61,6 +63,8 @@ class LoginSession:
         self.captcha_png = None
         self.captcha_piece = self.captcha_hole = self.captcha_size = self.captcha_slider = None
         self.captcha_dx = None
+        self.captcha_kind = "slider"
+        self.captcha_points = None
         self.captcha_id = ""
 
 

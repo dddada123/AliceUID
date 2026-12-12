@@ -63,6 +63,10 @@ async def open_email_form(page, account):
     await page.get_by_text('電郵登入', exact=True).click()
     await page.wait_for_selector(EMAIL_ACCOUNT, timeout=15000)
     await page.fill(EMAIL_ACCOUNT, account)
+    try:
+        await page.locator(EMAIL_ACCOUNT).evaluate("el => el.blur()")
+    except Exception:
+        pass
 
 
 class EmailResponses:
@@ -71,6 +75,7 @@ class EmailResponses:
     def __init__(self, page):
         self.page = page
         self.sent = False
+        self.saw_captcha = False
         self.error = ""
         page.on('response', self.observe)
         try:
@@ -97,7 +102,14 @@ class EmailResponses:
             elif path == '/account/sendcode':
                 if ret == 0:
                     self.sent = True
-                elif ret != 2170:  # Official SDK owns the same-action captcha continuation.
+                elif ret == 2170:  # Official SDK owns the same-action captcha continuation.
+                    self.saw_captcha = True
+                    try:
+                        from ..nikke_browser.runtime import diagnostic
+                        diagnostic("账号登录", "发送验证码", "CAPTCHA_REQUIRED")
+                    except Exception:
+                        pass
+                else:
                     self.error = "邮件发送失败，请检查邮箱或稍后手动重试"
             elif ret != 0:
                 self.error = "邮箱验证码无效或已过期，请手动重新发送" if ret in (2114, 2021, 2022) else "邮箱验证码登录失败，请检查输入后手动重试"

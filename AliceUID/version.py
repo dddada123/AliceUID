@@ -1,4 +1,4 @@
 """Single runtime version used by diagnostics and help output."""
-VERSION = "1.4.17"
+VERSION = "1.4.18"
 BUILD = "20261202.01"
 ISSUES = "https://github.com/dddada123/AliceUID/issues"
