@@ -12,17 +12,22 @@ def saved_role_matches(role: dict, region: Region) -> bool:
     return str(role.get("area_id")) == str(region.area_id) and str(role.get("game_id")) == region.game_id
 
 
-async def selected_role(credentials, area_id: int) -> tuple[Region, dict]:
+async def selected_role(credentials, area_id: int, *, proxy: str = "") -> tuple[Region, dict]:
     region = REGIONS.get(area_id)
     if region is None:
         raise ValueError("请选择受支持的区服后重新获取登录链接")
     if credentials.game_id != region.game_id:
         raise ValueError("凭证所属游戏与所选区服不一致，请重新登录所选区服")
+    detect_kwargs = {"candidates": (region,)}
+    client_kwargs = {}
+    if proxy:
+        detect_kwargs["proxy"] = proxy
+        client_kwargs["proxy"] = proxy
     try:
-        await NikkeClient.detect_region(credentials, candidates=(region,))
+        await NikkeClient.detect_region(credentials, **detect_kwargs)
     except Exception:
         raise ValueError(f"未能验证{region.label}角色，请检查区服或稍后重试；不会自动改绑其他区服") from None
-    async with NikkeClient(credentials, region) as client:
+    async with NikkeClient(credentials, region, **client_kwargs) as client:
         basic = await client.get_basic_info()
         if str(basic.get("area_id", area_id)) != str(area_id):
             raise ValueError("角色资料区服与所选区服不一致，已停止绑定")

@@ -1,6 +1,23 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.16**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.17**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.17 · 登录链路提速稳定化、邮箱登录恢复（实验性）、登录页宽度统一与个人突袭网址补齐（2026-12-12）
+
+- **网页登录全链路提速与防卡死修复**：
+  - 在 `nikke_login/browser.py` 新增首页非必要重资源路由拦截（拦截 YouTube/统计与非验证码媒体/帖子大图，严格放行官方认证与腾讯滑块资源，异常自动回退直连），大幅缩短 `blablalink.com` 首页加载耗时；
+  - 移除 `5s` 死等与硬编码坐标盲点，改为有界重试与顶栏头像 DOM 定位点击，并修复提交密码后清空 `#loginPwdForm_password` 未设短超时与异常保护导致卡死 30s 超时的问题；
+  - 新增 `_PasswordResponses` 脱敏监听账密接口返回码与断网异常，错密/限流/连接失败秒级提示；补齐分阶段诊断日志；
+  - `nikke_browser/runtime.py` 增加 `BrowserManager` 进程内就绪缓存消除每次登录双开 Chromium，并接入 `ProxyEndpoint.playwright_proxy()` 支持带账密代理，同时让 `_validate()` 与 `selected_role()` 沿用 `AliceUID_Proxy`。
+- **恢复邮箱验证码登录（实验性）**：
+  - 将 `nikke_login/email_flow.py` `EMAIL_LOGIN_AVAILABLE` 恢复为 `True`，并补齐 `EmailResponses` `requestfailed` 监听与移除 `submit_email_code()` 提交时二次滑块的 15s 误超时阻塞；
+  - 登录页明确标注邮箱验证码为**实验性**（部分网络环境可能出现无法加载验证码问题），并突出提示**最推荐登录方式为导入 Cookie**（与本地浏览器共享登录状态，可一定程度上维持更持久）。
+- **登录页卡片宽度统一与排版优化**：
+  - 移除 `templates/login.html` `.card.cookie-mode` 560px 宽度覆盖，统一三种登录模式卡片宽度为 `min(400px, 100%)`（0px 横向跳变），收紧 `.cookie-editor` 高度至 `176px` 减小切换纵向落差。
+- **个人突袭回复补回 DILDORO 网址**：
+  - 在 `nikke_solo/commands.py` 全部出图回复（缓存命中、实时重算、写缓存失败、旧图降级）及异常提示、`nikke_message/persona.py` 爱丽丝风格等待提示中统一附带 `https://dildoro.com/`。
 
 ---
 

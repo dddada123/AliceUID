@@ -1,6 +1,6 @@
-﻿# AliceUID 开发文档（1.4.16）
+﻿# AliceUID 开发文档（1.4.17）
 
-本文档为 **AliceUID 1.4.16** 的完整技术架构、协议契约与工程维护参考，按模块整合了 `1.0.x`～`1.4.16` 全部仍在生效的设计约束、参数口径与安全边界。已被后续版本替代的早期试错记录及逐版变更细节均已完整归档至 [`assets/doc_backup/`](assets/doc_backup/)。
+本文档为 **AliceUID 1.4.17** 的完整技术架构、协议契约与工程维护参考，按模块整合了 `1.0.x`～`1.4.17` 全部仍在生效的设计约束、参数口径与安全边界。已被后续版本替代的早期试错记录及逐版变更细节均已完整归档至 [`assets/doc_backup/`](assets/doc_backup/)。
 
 > 社区 HTTP 端点与字段口径基于当前已核验的适配实现，不代表上游提供永久稳定承诺。
 
@@ -113,7 +113,7 @@
 
 ### 3.3 登录 Web、Cookie 导入与权限边界
 - **登录路由（`nikke_login/routes.py`）**：`GET /nikke/assets/{filename}`（防路径穿越）、`GET /nikke/i/{token}`、`POST /nikke/api/{login,mode,email/send,email/verify,status,captcha,captcha/refresh,cookie}`。响应附 `no-store`/`no-referrer`，422 返回通用提示不回显输入。
-- **会话与安全**：`SessionStore` 纯内存保存（TTL `600s`、登录流程上限 `360s`、结果保留 `300s`），全程校验 `generation` 与 `challenge_id`；`EMAIL_LOGIN_AVAILABLE = False` 发布级禁用邮箱验证码（路由返回 503）；`LoginRequireHTTPS=True` 时严格校验 ASGI `https` scheme，不盲信 `X-Forwarded-Proto`。
+- **会话与安全**：`SessionStore` 纯内存保存（TTL `600s`、登录流程上限 `360s`、结果保留 `300s`），全程校验 `generation` 与 `challenge_id`；`EMAIL_LOGIN_AVAILABLE = True`（实验性开放，保留 503 熔断闸门与 60 秒用户/邮箱双桶冷却）；`LoginRequireHTTPS=True` 时严格校验 ASGI `https` scheme，不盲信 `X-Forwarded-Proto`。
 - **Cookie 导入**：`nikke_api/cookie_import.py` 解析请求头与 Netscape 7 列（≤256KiB），仅保留 `api.blablalink.com` 有效 `game_*` 白名单字段；前端默认 `-webkit-text-security: disc` 打码（不支持时回退星号层）；入库前验证 `CheckLogin` 与 `selected_role`、35 秒页面心跳及原绑定版本。
 - **绑定生命周期与后台管理**：`save_login()` 在绑定锁内执行 CAS 更新（同账号同区服重登不删行重建、撤销旧缓存/会话、有条件移交社区授权），写后回读确认，随即触发 `schedule_login_prefetch` 自动采集并在等待登录通知就绪（≤60s）后自动回发名片；Core 后台禁用通用数据库写接口，仅开放带 Core 管理员鉴权的 `POST /api/aliceuid/bindings/{record_id}/unbind`。
 - **访问控制**：群/用户四名单（白名单非空先限范围再判黑名单，同 ID 冲突拒绝保存）；`AliceUID_MasterQQ` 仅标记，管理操作须 Core 认证 `ev.user_pm == 0`；全部出图/文件/写操作发送前复核绑定 revision、epoch 与权限。

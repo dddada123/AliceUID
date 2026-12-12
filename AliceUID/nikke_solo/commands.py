@@ -13,7 +13,7 @@ from ..nikke_user.auth_state import unavailable_message, RELOGIN, is_login_error
 from ..nikke_api.client import NikkeApiError, NikkeLoginRequired
 from ..nikke_status.service import binding_key
 from ..nikke_logs.store import record_failure, request_scope, event
-from .service import NOTICE, SoloUnavailable, owned_account, capture
+from .service import SITE, SoloUnavailable, owned_account, capture
 from .draw import draw_solo, get_solo_theme_mode
 from ..nikke_render.theme import get_card_theme
 from ..nikke_api.client import REGIONS, HMT_REGION
@@ -33,6 +33,7 @@ sv_solo = SV('妮姬个人突袭推荐（实验性）',pm=6,priority=3)
 _requests = RequestGate()
 _active = _requests.active
 CACHE_CHECK_SECONDS = 2
+DILDORO_FOOTER = f'数据与模拟来自 DILDORO：{SITE}（详细自定义计算请直接访问该网站）'
 
 async def allowed(ev):
     policy = get_policy()
@@ -145,7 +146,7 @@ async def _solo_command(bot,ev,state=None):
                             logger.warning(f'[AliceUID] solo cache write error_type={type(exc).__name__}')
                 stamp = datetime.fromtimestamp(image.captured_at,ZoneInfo('Asia/Shanghai')).strftime('%Y-%m-%d %H:%M')
                 reply = [MessageSegment.image(png), cache_warning + f'已使用本地缓存（{stamp} 北京时间生成，最长保存5天，读取不顺延）。\n'
-                         f'如练度发生了变化，请发送{refresh_command}重新导入并计算。']
+                         f'如练度发生了变化，请发送{refresh_command}重新导入并计算。\n{DILDORO_FOOTER}']
             else:
                 await enter_queue()
                 previous_key = key
@@ -189,9 +190,9 @@ async def _solo_command(bot,ev,state=None):
                                 cache.save(key,image,style,png)
                             except (OSError,ValueError) as exc:
                                 logger.warning(f'[AliceUID] solo cache write error_type={type(exc).__name__}')
-                                return [MessageSegment.image(png),'计算成功，但本地缓存保存失败，请管理员检查存储。']
+                                return [MessageSegment.image(png), f'计算成功，但本地缓存保存失败，请管理员检查存储。\n{DILDORO_FOOTER}']
                         return [MessageSegment.image(png),
-                                f'已重新同步本人公开养成并计算；后续查询先检查赛季更新。练度变化可发送{refresh_command}重新计算数据。']
+                                f'已重新同步本人公开养成并计算；后续查询先检查赛季更新。练度变化可发送{refresh_command}重新计算数据。\n{DILDORO_FOOTER}']
                     reply = await asyncio.wait_for(prepare(),timeout=720)
     except NikkeLoginRequired:
         if bind is not None:mark_invalid(bind,401)
@@ -200,7 +201,7 @@ async def _solo_command(bot,ev,state=None):
         return
     except SoloTransient as exc:
         detail = f'最后阶段：{exc.stage}。' if exc.stage else ''
-        reply = f'个人突袭推荐暂未完成：最多3轮静默尝试仍无响应，本次请求已停止。{detail}请稍后再试。'
+        reply = f'个人突袭推荐暂未完成：最多3轮静默尝试仍无响应，本次请求已停止。{detail}请稍后再试或直接访问 {SITE}。'
     except (SoloUnavailable, PrivacyError) as exc:
         reply = str(exc)
     except NikkeApiError as exc:
@@ -209,11 +210,11 @@ async def _solo_command(bot,ev,state=None):
         reply = RELOGIN if is_login_error(exc) else '本人账号资料查询失败，请稍后重试。'
     except asyncio.TimeoutError as exc:
         record_failure('个人突袭', '总等待', exc)
-        reply = '个人突袭推荐等待超时，请稍后重试或直接访问dildoro.com。'
+        reply = f'个人突袭推荐等待超时，请稍后重试或直接访问 {SITE}。'
     except Exception as exc:
         record_failure('个人突袭', '命令执行', exc)
         logger.warning(f'[AliceUID] solo experimental error_type={type(exc).__name__}')
-        reply = '实验性个人突袭推荐暂不可用，可能是网站更新或服务繁忙，请稍后重试或直接访问dildoro.com。'
+        reply = f'实验性个人突袭推荐暂不可用，可能是网站更新或服务繁忙，请稍后重试或直接访问 {SITE}。'
     finally:
         if client is not None:
             try:
@@ -227,7 +228,7 @@ async def _solo_command(bot,ev,state=None):
                 fallback = replace(fallback, site={**fallback.site, 'current_raid': latest.get('current_raid'), 'active': latest.get('active'), '_listing': latest.get('_listing', {})})
             png = await draw_solo(fallback,bind,REGIONS.get(int(bind.area_id)) or HMT_REGION,theme=theme)
             stamp = datetime.fromtimestamp(fallback.captured_at,ZoneInfo('Asia/Shanghai')).strftime('%Y-%m-%d %H:%M')
-            reply = [MessageSegment.image(png),f'本次养成同步或重新计算未完成：{reply}\n以下为此前生成的结果（{stamp} 北京时间），赛季与阵容可能已有变化。可用{refresh_command}重试。']
+            reply = [MessageSegment.image(png),f'本次养成同步或重新计算未完成：{reply}\n以下为此前生成的结果（{stamp} 北京时间），赛季与阵容可能已有变化。可用{refresh_command}重试。\n{DILDORO_FOOTER}']
         except Exception as exc:
             record_failure('个人突袭','旧结果重绘',exc)
     if reply is not None and state.lease is not None:

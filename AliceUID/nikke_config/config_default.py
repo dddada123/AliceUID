@@ -38,7 +38,7 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
     ),
     'AliceUID_LoginMode': GsStrConfig(
         "登录方式",
-        "browser=网页账号密码或Cookie导入；cookie=网页仅开放Cookie导入。私聊导入命令保留，邮箱验证码暂不开放。",
+        "browser=网页账号密码、邮箱验证码（实验性）或Cookie导入；cookie=网页仅开放Cookie导入。私聊导入命令保留，最为推荐Cookie导入。",
         "browser",
         options=["browser", "cookie"],
     ),
@@ -76,7 +76,7 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
     ),
     'AliceUID_Proxy': GsStrConfig(
         "浏览器代理",
-        "只覆盖网页登录浏览器，例如 http://127.0.0.1:7890；留空直连。代理池仅预留接口，尚未分配每用户IP",
+        "覆盖网页登录浏览器及登录后的凭证/区服校验请求，支持 http(s)://[user:pass@]host:port 或无认证 socks5://host:port；留空直连。",
         "",
         secret=True,
     ),

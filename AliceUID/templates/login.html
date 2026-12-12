@@ -104,10 +104,9 @@
     .card{background:rgba(10,12,20,.92);padding:24px 22px 20px}
   }
   .modes .btn[aria-selected="true"]:not(:disabled){background:var(--pink)}
-  .card.cookie-mode{width:min(560px,100%)}
   .modes{flex-wrap:wrap}.modes button{flex:1;min-width:100px}
-  .cookie-editor{position:relative;height:220px;margin:8px 0}
-  .cookie-editor textarea,.cookie-mask{width:100%;height:100%;margin:0;padding:12px;box-sizing:border-box;border-radius:10px;font:14px/22px monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;overflow:auto}
+  .cookie-editor{position:relative;height:176px;margin:8px 0}
+  .cookie-editor textarea,.cookie-mask{width:100%;height:100%;margin:0;padding:12px;box-sizing:border-box;border-radius:10px;font:13px/20px monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;overflow:auto}
   .cookie-editor textarea{position:relative;z-index:1;resize:none;background:#fff;border:1px solid #b4bac4;color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:#25324a}
   .cookie-editor textarea::placeholder{color:#657083;-webkit-text-fill-color:#657083}
   .cookie-editor textarea::selection{color:transparent;background:#b9d9f3}
@@ -121,7 +120,7 @@
   .cookie-editor.revealed textarea::selection{color:#25324a}
   .cookie-visibility{position:absolute;z-index:3;right:9px;top:9px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid #c2cad4;border-radius:7px;background:#f4f6f9;color:#344863;cursor:pointer}
   .cookie-visibility svg{width:20px;height:20px}
-  #cookie-file{max-width:100%;font-size:12px}
+  #cookie-file{width:100%;max-width:100%;font-size:12px}
 
   /* 亮色主题（Liquid Light 登录页风格） */
   body.theme-light{
@@ -238,6 +237,7 @@
       <button class="btn ghost" id="mode-email" type="button" role="tab" aria-selected="false" aria-describedby="email-unavailable" {{EMAIL_TAB_DISABLED}}>邮箱验证码</button>
     </div>
     <p class="hint" id="email-unavailable" {{EMAIL_NOTICE_HIDDEN}}>{{EMAIL_LOGIN_NOTICE}}</p>
+    <p class="hint" id="cookie-recommend-hint" style="margin-top:10px"><b>最推荐登录方式：导入Cookie</b>，可与您本地浏览器共享登录状态，一定程度上能让登录状态维持得更持久。</p>
     <label for="account" id="account-label">Blablalink 邮箱</label>
     <input id="account" type="email" autocomplete="username" placeholder="you@example.com" required>
     <div id="password-fields">
@@ -248,7 +248,7 @@
       <button class="btn ghost" id="send-code" type="button">发送邮箱验证码</button>
       <label for="email-code">邮箱验证码</label>
       <input id="email-code" type="text" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{5}" maxlength="5" placeholder="5位邮箱验证码" disabled>
-      <p class="hint">点击发送后才会请求邮件，可能需先完成滑块。官方会自动注册未注册邮箱，请确认使用已有游戏账号邮箱。验证码最多等待4分钟，过期后需手动重新发送。</p>
+      <p class="hint"><b>【实验性】</b>邮箱验证码登录可能会出现无法加载验证码的问题；如遇异常建议使用<b>导入Cookie</b>或<b>账号密码</b>。<br>点击发送后才会请求邮件，可能需先完成滑块。官方会自动注册未注册邮箱，请确认使用已有游戏账号邮箱。验证码最多等待4分钟，过期后需手动重新发送。</p>
     </div>
     <div id="cookie-fields" hidden>
       <label for="cookie-input">粘贴Cookie</label>
@@ -325,7 +325,6 @@ function showMode(mode) {
   if (mode === "email" && !EMAIL_LOGIN_AVAILABLE) mode = "password";
   if (LOGIN_MODE === "cookie") mode = "cookie";
   authMode = mode;
-  document.querySelector('.card').classList.toggle('cookie-mode', mode === 'cookie');
   $("account-label").hidden = $("account").hidden = mode === 'cookie';
   $("account").disabled = mode === 'cookie';
   $("account").required = mode !== 'cookie';

@@ -65,17 +65,22 @@ class NikkeClient:
         user_agent: str = DEFAULT_UA,
         http: Optional[httpx.AsyncClient] = None,
         on_auth_failure=None,
+        proxy: str = "",
     ):
         self.credentials = credentials
         self.region = region
         self.language = language
         self.user_agent = user_agent
         self._own_http = http is None
-        self._http = http or httpx.AsyncClient(
+        client_kwargs = dict(
             timeout=httpx.Timeout(25.0, connect=8.0),
             follow_redirects=False,
-            limits=httpx.Limits(max_connections=4,max_keepalive_connections=2),
+            limits=httpx.Limits(max_connections=4, max_keepalive_connections=2),
         )
+        if proxy and http is None:
+            from ..nikke_proxy.provider import ProxyEndpoint
+            client_kwargs["proxy"] = ProxyEndpoint(proxy).httpx_proxy()
+        self._http = http or httpx.AsyncClient(**client_kwargs)
         self._lock = asyncio.Lock()
         self.on_auth_failure = on_auth_failure
 
@@ -303,11 +308,12 @@ class NikkeClient:
         *,
         candidates: Iterable[Region] = tuple(REGIONS.values()),
         language: str = "zh-TW",
+        proxy: str = "",
     ) -> tuple[Region, list[dict]]:
         """依次试区服，返回第一个有角色的。实测日服=81。"""
         last: Exception | None = None
         for region in candidates:
-            client = cls(credentials, region, language=language)
+            client = cls(credentials, region, language=language, proxy=proxy)
             try:
                 chars = await client.get_characters()
                 if chars:

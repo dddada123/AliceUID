@@ -322,7 +322,7 @@ def solo_wait_text(ahead: int = 0, *, style: str | None = None) -> str:
             return titled('个人突袭', f'兔子先生，现在还有 {ahead} 位小伙伴在前面排队测算呢，爱丽丝已经帮您占好位置啦，稍等一下就轮到您哦～')
         return titled('个人突袭', f'当前正在处理其他用户的单人突袭推荐，已为你排队，前方还有{ahead}个任务。')
     if is_alice_style(style):
-        return titled('个人突袭', '遵命！爱丽丝正在帮兔子先生从 DILDORO 测算个人突袭推荐阵容，大概需要几十秒，稍微等我一下哦～')
+        return titled('个人突袭', '遵命！爱丽丝正在帮兔子先生从 DILDORO（https://dildoro.com/）测算个人突袭推荐阵容，大概需要几十秒，稍微等我一下哦～')
     return titled('个人突袭', '正在从 https://dildoro.com/ 查询并生成个人突袭推荐，请稍候；更为详细的计算请直接访问该网站。')
 
 

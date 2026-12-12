@@ -33,8 +33,10 @@ class LaunchOptions(TypedDict, total=False):
     proxy: dict[str, str]
 
 
-def diagnostic(operation: str, stage: str, reason: str = "") -> None:
+def diagnostic(operation: str, stage: str, reason: str = "", *, elapsed_ms: int | None = None) -> None:
     message = f"[AliceUID] {operation} stage={stage} reason={reason or 'START'}"
+    if elapsed_ms is not None:
+        message += f" elapsed_ms={max(0, int(elapsed_ms))}"
     if os.environ.get("ALICEUID_STANDALONE") == "1":
         (log.warning if reason else log.info)(message)
     else:
@@ -55,7 +57,8 @@ def page_reason(message: str) -> str:
 
 @asynccontextmanager
 async def playwright(*, error_type: type[Exception] = BrowserUnavailable,
-                     operation: str = "网页") -> AsyncIterator[Playwright]:
+                     operation: str = "网页",
+                     stage_getter: Callable[[], str] | None = None) -> AsyncIterator[Playwright]:
     try:
         from playwright.async_api import async_playwright
     except ModuleNotFoundError as exc:
@@ -73,12 +76,14 @@ async def playwright(*, error_type: type[Exception] = BrowserUnavailable,
         except BrowserUnavailable as exc:
             raise error_type(str(exc)) from None
         except BrowserTimeout:
-            diagnostic(operation, "页面处理", "TIMEOUT")
-            raise error_type(f"{operation}页面访问或处理超时，请检查容器网络或网站状态。") from None
+            stage = (stage_getter() if stage_getter is not None else "") or "页面处理"
+            diagnostic(operation, stage, "TIMEOUT")
+            raise error_type(f"{operation}在「{stage}」阶段超时，请检查容器网络或网站状态。") from None
         except Error as exc:
+            stage = (stage_getter() if stage_getter is not None else "") or "页面处理"
             reason = page_reason(str(exc))
-            diagnostic(operation, "页面处理", reason)
-            raise error_type(f"{operation}页面访问或处理失败（{reason}），请检查容器网络或网站状态。") from None
+            diagnostic(operation, stage, reason)
+            raise error_type(f"{operation}在「{stage}」阶段失败（{reason}），请检查容器网络或网站状态。") from None
 
 
 def missing_binary(message: str) -> bool:
@@ -166,6 +171,15 @@ class BrowserManager:
         self.retry_at = 0.0
         self.stopping = False
         self.warmup: asyncio.Task | None = None
+        self.ready_keys: set[tuple[str, str, str, str, bool]] = set()
+
+    @staticmethod
+    def _ready_key(channel: str, headless: bool) -> tuple[str, str, str, str, bool]:
+        try:
+            pw_ver = version("playwright")
+        except Exception:
+            pw_ver = ""
+        return (sys.executable, pw_ver, os.environ.get("PLAYWRIGHT_BROWSERS_PATH", ""), channel, headless)
 
     def allowed(self) -> bool:
         return self.enabled() and os.environ.get("GSUID_PLAYWRIGHT_AUTOINSTALL", "").lower().strip() not in _OFF
@@ -210,6 +224,17 @@ class BrowserManager:
                      proxy: str = "") -> Browser:
         from playwright.async_api import Error
 
+        if proxy:
+            from ..nikke_proxy.provider import ProxyEndpoint
+            try:
+                proxy_opts = ProxyEndpoint(proxy).playwright_proxy()
+            except ValueError:
+                raise BrowserUnavailable(
+                    "浏览器代理配置格式无效，请检查 AliceUID_Proxy（支持 http(s)://[user:pass@]host:port 或无认证 socks5://host:port）。"
+                ) from None
+        else:
+            proxy_opts = None
+
         choices = (None, "msedge") if channel == "auto" else ((None,) if channel == "chromium" else ("msedge",))
         last_message = "浏览器启动失败，请管理员检查浏览器安装。"
         for candidate in choices:
@@ -217,11 +242,14 @@ class BrowserManager:
             kwargs: LaunchOptions = {"headless": headless}
             if candidate is not None:
                 kwargs["channel"] = candidate
-            if proxy:
-                kwargs["proxy"] = {"server": proxy}
+            if proxy_opts is not None:
+                kwargs["proxy"] = proxy_opts
             try:
-                return await driver.chromium.launch(**kwargs)
+                browser = await driver.chromium.launch(**kwargs)
+                self.ready_keys.add(self._ready_key(channel, headless))
+                return browser
             except Error as exc:
+                self.ready_keys.discard(self._ready_key(channel, headless))
                 diagnostic("Playwright", "浏览器启动", "MISSING_BINARY" if missing_binary(str(exc)) else "LAUNCH_ERROR")
                 if candidate == "msedge" and "Chromium distribution 'msedge' is not found" in str(exc):
                     if channel == "msedge":
@@ -230,7 +258,9 @@ class BrowserManager:
                 if candidate is None and missing_binary(str(exc)):
                     try:
                         await self.repair(observed)
-                        return await driver.chromium.launch(**kwargs)
+                        browser = await driver.chromium.launch(**kwargs)
+                        self.ready_keys.add(self._ready_key(channel, headless))
+                        return browser
                     except BrowserUnavailable as repair_error:
                         last_message = str(repair_error)
                     except Error as retry_error:
@@ -245,6 +275,10 @@ class BrowserManager:
         raise BrowserUnavailable(last_message) from None
 
     async def prepare(self, *, channel: str = "auto", headless: bool = True) -> None:
+        key = self._ready_key(channel, headless)
+        if key in self.ready_keys and (self.task is None or self.task.done()):
+            return
+
         async def probe() -> None:
             async with playwright() as driver:
                 browser = await self.launch(driver, channel=channel, headless=headless)
