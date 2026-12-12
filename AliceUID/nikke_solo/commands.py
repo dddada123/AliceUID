@@ -33,7 +33,7 @@ sv_solo = SV('妮姬个人突袭推荐（实验性）',pm=6,priority=3)
 _requests = RequestGate()
 _active = _requests.active
 CACHE_CHECK_SECONDS = 2
-DILDORO_FOOTER = f'数据与模拟来自 DILDORO：{SITE}（详细自定义计算请直接访问该网站）'
+DILDORO_FOOTER = f'详细计算：{SITE}'
 
 async def allowed(ev):
     policy = get_policy()
@@ -60,7 +60,7 @@ async def _solo_command(bot,ev,state=None):
         selection = parse_selection(ev.text)
     except ValueError:
         from ..nikke_message.persona import send_reply
-        await send_reply(bot, ev, f'用法：{command_prefix()}个人突袭推荐[火/水/风/电/铁][刷新] [亮色/暗色/随机]；支持燃烧/水冷/风压/电击/铁甲及单人突袭推荐。不填属性自动跟随网站赛季，练度变化请刷新。', at_sender=True)
+        await send_reply(bot, ev, f'用法：{command_prefix()}个人突袭推荐[火/水/风/电/铁][刷新] [亮色/暗色/随机]（不填属性默认跟随当期赛季）', at_sender=True)
         return
     refresh = selection.refresh
     refresh_command = f'{command_prefix()}个人突袭推荐{selection.suffix}刷新'
@@ -127,7 +127,7 @@ async def _solo_command(bot,ev,state=None):
                     raise
                 except Exception as exc:
                     record_failure('个人突袭', '网站更新检查', exc)
-                    cache_warning = '本次网站更新检查失败，以下为此前生成的缓存结果；赛季与阵容可能已有变化。\n'
+                    cache_warning = '网站更新检查失败，以下为旧缓存：\n'
             region = REGIONS.get(int(bind.area_id)) or (HMT_REGION if int(bind.area_id)==91 else None)
             if image is not None and region is not None:
                 from .identity import prepare_identity
@@ -144,9 +144,8 @@ async def _solo_command(bot,ev,state=None):
                             cache.save(key,image,style,png)
                         except (OSError,ValueError) as exc:
                             logger.warning(f'[AliceUID] solo cache write error_type={type(exc).__name__}')
-                stamp = datetime.fromtimestamp(image.captured_at,ZoneInfo('Asia/Shanghai')).strftime('%Y-%m-%d %H:%M')
-                reply = [MessageSegment.image(png), cache_warning + f'已使用本地缓存（{stamp} 北京时间生成，最长保存5天，读取不顺延）。\n'
-                         f'如练度发生了变化，请发送{refresh_command}重新导入并计算。\n{DILDORO_FOOTER}']
+                stamp = datetime.fromtimestamp(image.captured_at,ZoneInfo('Asia/Shanghai')).strftime('%m-%d %H:%M')
+                reply = [MessageSegment.image(png), cache_warning + f'本地缓存（{stamp}），练度变化请发 {refresh_command}\n{DILDORO_FOOTER}']
             else:
                 await enter_queue()
                 previous_key = key
@@ -190,9 +189,9 @@ async def _solo_command(bot,ev,state=None):
                                 cache.save(key,image,style,png)
                             except (OSError,ValueError) as exc:
                                 logger.warning(f'[AliceUID] solo cache write error_type={type(exc).__name__}')
-                                return [MessageSegment.image(png), f'计算成功，但本地缓存保存失败，请管理员检查存储。\n{DILDORO_FOOTER}']
+                                return [MessageSegment.image(png), f'计算成功，但本地缓存保存失败。\n{DILDORO_FOOTER}']
                         return [MessageSegment.image(png),
-                                f'已重新同步本人公开养成并计算；后续查询先检查赛季更新。练度变化可发送{refresh_command}重新计算数据。\n{DILDORO_FOOTER}']
+                                f'已同步最新养成并计算，练度变化请发 {refresh_command}\n{DILDORO_FOOTER}']
                     reply = await asyncio.wait_for(prepare(),timeout=720)
     except NikkeLoginRequired:
         if bind is not None:mark_invalid(bind,401)
@@ -200,8 +199,8 @@ async def _solo_command(bot,ev,state=None):
     except RetryAborted:
         return
     except SoloTransient as exc:
-        detail = f'最后阶段：{exc.stage}。' if exc.stage else ''
-        reply = f'个人突袭推荐暂未完成：最多3轮静默尝试仍无响应，本次请求已停止。{detail}请稍后再试或直接访问 {SITE}。'
+        detail = f'（阶段：{exc.stage}）' if exc.stage else ''
+        reply = f'DILDORO 连续无响应{detail}，请稍后重试或访问 {SITE}'
     except (SoloUnavailable, PrivacyError) as exc:
         reply = str(exc)
     except NikkeApiError as exc:
@@ -210,11 +209,11 @@ async def _solo_command(bot,ev,state=None):
         reply = RELOGIN if is_login_error(exc) else '本人账号资料查询失败，请稍后重试。'
     except asyncio.TimeoutError as exc:
         record_failure('个人突袭', '总等待', exc)
-        reply = f'个人突袭推荐等待超时，请稍后重试或直接访问 {SITE}。'
+        reply = f'个人突袭推荐超时，请稍后重试或访问 {SITE}'
     except Exception as exc:
         record_failure('个人突袭', '命令执行', exc)
         logger.warning(f'[AliceUID] solo experimental error_type={type(exc).__name__}')
-        reply = f'实验性个人突袭推荐暂不可用，可能是网站更新或服务繁忙，请稍后重试或直接访问 {SITE}。'
+        reply = f'个人突袭推荐暂不可用，请稍后重试或访问 {SITE}'
     finally:
         if client is not None:
             try:
@@ -227,17 +226,17 @@ async def _solo_command(bot,ev,state=None):
             if latest is not None:
                 fallback = replace(fallback, site={**fallback.site, 'current_raid': latest.get('current_raid'), 'active': latest.get('active'), '_listing': latest.get('_listing', {})})
             png = await draw_solo(fallback,bind,REGIONS.get(int(bind.area_id)) or HMT_REGION,theme=theme)
-            stamp = datetime.fromtimestamp(fallback.captured_at,ZoneInfo('Asia/Shanghai')).strftime('%Y-%m-%d %H:%M')
-            reply = [MessageSegment.image(png),f'本次养成同步或重新计算未完成：{reply}\n以下为此前生成的结果（{stamp} 北京时间），赛季与阵容可能已有变化。可用{refresh_command}重试。\n{DILDORO_FOOTER}']
+            stamp = datetime.fromtimestamp(fallback.captured_at,ZoneInfo('Asia/Shanghai')).strftime('%m-%d %H:%M')
+            reply = [MessageSegment.image(png),f'本次刷新未完成，暂返回旧结果（{stamp}）：{reply}\n可用 {refresh_command} 重试\n{DILDORO_FOOTER}']
         except Exception as exc:
             record_failure('个人突袭','旧结果重绘',exc)
     if reply is not None and state.lease is not None:
-        note = ('\n截图完成后立即返回，官网妮姬公开将在后台恢复为原设置（'+LABELS[state.lease.original]+
-                '）；无需等待关闭。可用'+command_prefix()+'妮姬公开状态检查。')
+        note = ('\n官网妮姬资料将在后台恢复为「' + LABELS[state.lease.original] +
+                '」（可发 ' + command_prefix() + '妮姬公开状态 确认）')
         if isinstance(reply,list):
             reply.append(note)
         else:
-            reply += '\n官网临时公开将在后台恢复原设置，可用'+command_prefix()+'妮姬公开状态检查。'
+            reply += '\n官网妮姬资料将在后台恢复原设置，可发 ' + command_prefix() + '妮姬公开状态 确认'
     if reply is not None and await allowed(ev):
         from ..nikke_message.persona import send_reply
         if bind is None:

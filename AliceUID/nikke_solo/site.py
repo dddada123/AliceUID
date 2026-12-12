@@ -74,7 +74,7 @@ def season_notice(meta):
     delta = current - raid
     detail = f'本次尚未取得第{current}期排行推荐，当前参考第{raid}期（落后{delta}期）。'
     if meta.get('mode') != 'default':
-        detail = f'你手动指定了属性，当前使用第{raid}期同属性历史排行，与网站第{current}期不一致；本次未使用本期排行。若需本期推荐，请使用不带属性的查询。'
+        detail = f'当前为手动指定属性，参考第{raid}期历史排行（当期为第{current}期）；不带属性可查当期。'
     return detail + ADVICE
 
 
@@ -124,13 +124,13 @@ def status_notes(meta):
     notes = []
     current, raid, active = meta.get('current_raid'), meta.get('raid'), meta.get('active')
     if type(current) is int and type(raid) is int and current > raid:
-        notes.append('本次采用历史同属性赛季阵容；BOSS机制可能不同，不代表本期实战表现。')
+        notes.append('本次采用历史同属性赛季阵容，BOSS 机制可能与当期不同。')
     if active is True:
-        notes.append('赛季进行中，已收录阵容可能尚不充分；排行、推荐与伤害预估后续仍可能变动。')
+        notes.append('赛季进行中，排行与预估伤害后续仍可能变动。')
     elif active is None:
         notes.append('网站当前赛季状态未确认，排行数据仍可能继续补充。')
     else:
-        notes.append('网站当前未标记排行采集活动进行中；参考赛季不代表正在进行的游戏活动。')
+        notes.append('当前非排行采集期，仅作历史参考。')
     return tuple(notes)
 
 async def fetch_json(path):

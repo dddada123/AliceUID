@@ -319,21 +319,17 @@ def wait_profile_refresh(*, style: str | None = None) -> str:
 def solo_wait_text(ahead: int = 0, *, style: str | None = None) -> str:
     if ahead > 0:
         if is_alice_style(style):
-            return titled('个人突袭', f'兔子先生，现在还有 {ahead} 位小伙伴在前面排队测算呢，爱丽丝已经帮您占好位置啦，稍等一下就轮到您哦～')
-        return titled('个人突袭', f'当前正在处理其他用户的单人突袭推荐，已为你排队，前方还有{ahead}个任务。')
+            return titled('个人突袭', f'前面还有 {ahead} 位在测算，已帮兔子先生排上队啦，请稍等～')
+        return titled('个人突袭', f'已排队，前方还有 {ahead} 个任务，请稍候。')
     if is_alice_style(style):
-        return titled('个人突袭', '遵命！爱丽丝正在帮兔子先生从 DILDORO（https://dildoro.com/）测算个人突袭推荐阵容，大概需要几十秒，稍微等我一下哦～')
-    return titled('个人突袭', '正在从 https://dildoro.com/ 查询并生成个人突袭推荐，请稍候；更为详细的计算请直接访问该网站。')
+        return titled('个人突袭', '正在从 DILDORO（https://dildoro.com/）帮兔子先生测算配队，大概几十秒就好哦～')
+    return titled('个人突袭', '正在从 https://dildoro.com/ 测算推荐阵容，请稍候。')
 
 
 def solo_privacy_text(label: str, *, style: str | None = None) -> str:
     if is_alice_style(style):
-        return titled(
-            '个人突袭',
-            f'嗯……兔子先生的官网妮姬资料现在是「{label}」状态。为了完成这次推荐，'
-            '爱丽丝会先临时帮您设为所有人可见，查询可能稍慢一点，完成后会恢复原状的（期间其他访问者也能看到资料哦）。',
-        )
-    return titled('个人突袭', f'你的官网妮姬资料当前为{label}。为本次推荐将临时设为所有人可见，查询可能较慢；期间其他访问者也可读取资料。')
+        return titled('个人突袭', f'官网妮姬资料当前为「{label}」，本次将临时设为公开以便测算，完成后会自动恢复哦～')
+    return titled('个人突袭', f'官网妮姬资料当前为「{label}」，本次将临时设为公开，完成后自动恢复。')
 
 
 # --- 5. 角色别名管理 (nikke_character.alias_commands) ---

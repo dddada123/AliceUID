@@ -92,7 +92,7 @@ def solo_html(image, bind, region, theme=None):
     if recommendation:
         simulation_settings = '已套用推荐设置 · ' + str(recommendation.get('label') or recommendation.get('code') or '')
     elif image.site.get('recommendation_status'):
-        simulation_settings = '网站默认配置（未读取到匹配配置或导入入口）'
+        simulation_settings = '网站默认配置'
     else:
         simulation_settings = '网站现有模拟配置'
     from ..nikke_render.fonts import apply_font_html

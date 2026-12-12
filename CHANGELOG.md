@@ -1,6 +1,13 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.18**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.19**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.19 · 精简个人突袭推荐聊天回复与卡片内部提示文案（2026-12-12）
+
+- **聊天提示精简**：精简 `nikke_solo/commands.py` 与 `nikke_message/persona.py` 中缓存命中、实时同步、旧结果兜底、排队/测算等待、临时公开隐私提醒、后台恢复附注、用法及超时异常文案，去除内部实现术语并统一保留 `https://dildoro.com/` 与核心刷新指令。
+- **卡片内说明精简**：精简 `nikke_solo/site.py`、`nikke_solo/draw.py` 与 `templates/solo.html` 中的手动选属警告、卡底状态说明、模拟配置标签及合并底部免责提示，保持结果信息清晰紧凑。
 
 ---
 
