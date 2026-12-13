@@ -33,16 +33,14 @@ async def execute(bot, ev, value=None):
                 share = await self_share(client, bind)
                 service = get_service()
                 if value is None:
+                    from ..nikke_message.persona import privacy_status_text
                     settings = await service.read(client, share)
                     pending = service.pending(account_key(bind))
-                    text = '官网妮姬资料：' + LABELS[settings['show_nikke_info']] + '。'
-                    if pending:
-                        text += ('\n临时公开任务仍在执行。' if pending['job'] in service.running else
-                                 '\n隐私恢复尚未确认，请到官网检查；可发送'+command_prefix()+'妮姬隐藏。')
+                    msg = privacy_status_text(settings, LABELS, pending, service.running, command_prefix())
                 else:
                     await service.manual(client, bind, share, value)
-                    text = '已将Blablalink「显示我的妮姬」设为' + LABELS[value] + '；持续生效。'
-                await send_reply(bot, ev, titled('官网隐私', text), at_sender=True)
+                    msg = titled('官网隐私', '已将Blablalink「显示我的妮姬」设为' + LABELS[value] + '；持续生效。')
+                await send_reply(bot, ev, msg, at_sender=True)
         except Exception as exc:
             record_failure('官网妮姬隐私', '命令', exc)
             await send_reply(bot, ev, '官网隐私读取或修改未确认，请稍后用'+command_prefix()+'妮姬公开状态检查，或到官网设置页核对。', at_sender=True)

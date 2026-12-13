@@ -5,15 +5,23 @@ import hashlib
 import json
 import secrets
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from ..nikke_resource.cache import atomic_write
 from ..nikke_logs.store import event, record_failure, request_scope, current_request
 
 READ = '/api/ugc/direct/standalonesite/User/GetUserPrivacySetting'
 WRITE = '/api/ugc/proxy/standalonesite/User/SetUserShiftyspadPrivacy'
+WRITE_USER = '/api/ugc/proxy/standalonesite/User/UserPrivacySet'
+GAME_CARD_TYPE = 5
 FIELDS = ('show_daily_info', 'show_outpost_info', 'show_lost_relics',
           'show_resource_info', 'show_union_info', 'show_nikke_info')
+REQUIRED_SHIFTYPAD = ('show_nikke_info', 'show_outpost_info')
+ITEM_LABELS = {
+    'show_my_game_card': '个人主页游戏卡片',
+    'show_nikke_info': '妮姬资料',
+    'show_outpost_info': '前哨资讯',
+}
 LABELS = {0: '隐藏', 1: '所有人可见', 2: '仅盟友可见', 3: '仅好友可见'}
 
 
@@ -48,6 +56,7 @@ class PrivacyLease:
     account: str
     job: str
     original: int
+    originals: dict[str, int] = field(default_factory=dict)
 
 
 class PrivacyService:
@@ -75,6 +84,11 @@ class PrivacyService:
                     or not isinstance(item.get('job'), str)
                     or item.get('state') not in {'reserved', 'opening', 'open', 'pending'}):
                 raise ValueError()
+            originals = item.get('originals')
+            if originals is not None:
+                if (not isinstance(originals, dict) or not originals
+                        or any(k not in ITEM_LABELS or type(v) is not int or v not in LABELS for k, v in originals.items())):
+                    raise ValueError()
             return item
         except (OSError, ValueError, TypeError):
             raise PrivacyError('隐私恢复记录不可读，请管理员检查，未继续修改官网设置。') from None
@@ -90,23 +104,45 @@ class PrivacyService:
         data = response.get('data')
         if not isinstance(data, dict) or any(type(data.get(k)) is not int or data[k] not in LABELS for k in FIELDS):
             raise PrivacyError('官网隐私响应不完整，未猜测或覆盖设置。')
-        return {key: data[key] for key in FIELDS}
+        result = {key: data[key] for key in FIELDS}
+        card_val = data.get('show_my_game_card')
+        if type(card_val) is int and card_val in (0, 1):
+            result['show_my_game_card'] = card_val
+        return result
 
-    async def write(self, client, share, value, *, expected=None, before_write=None):
+    async def write_fields(self, client, share, updates: dict[str, int], *, expected=None, before_write=None):
         latest = await self.read(client, share)
-        if expected is not None and latest['show_nikke_info'] != expected:
-            raise PrivacyError('官网妮姬设置已变化，请重新查询。')
-        if latest['show_nikke_info'] == value:
+        if expected is not None:
+            for k, exp in expected.items():
+                if latest.get(k) != exp:
+                    raise PrivacyError('官网妮姬设置已变化，请重新查询。')
+        shifty_updates = {k: v for k, v in updates.items() if k in FIELDS and latest.get(k) != v}
+        card_target = (
+            updates['show_my_game_card']
+            if 'show_my_game_card' in updates and 'show_my_game_card' in latest
+            and latest['show_my_game_card'] != updates['show_my_game_card']
+            else None
+        )
+        if not shifty_updates and card_target is None:
             return
-        payload = dict(latest, show_nikke_info=value)
         if before_write:
             before_write()
-        await client._request('POST', WRITE, payload)
+        if shifty_updates:
+            payload = {k: latest[k] for k in FIELDS}
+            payload.update(shifty_updates)
+            await client._request('POST', WRITE, payload)
+        if card_target is not None:
+            await client._request('POST', WRITE_USER, {'type': GAME_CARD_TYPE, 'is_off': 0 if card_target == 1 else 1})
         confirmed = await self.read(client, share)
-        if confirmed['show_nikke_info'] != value:
-            raise PrivacyError('官网隐私修改未确认，请使用妮姬公开状态检查。')
+        for k, target in updates.items():
+            if k in confirmed and confirmed[k] != target:
+                raise PrivacyError('官网隐私修改未确认，请使用妮姬公开状态检查。')
         # Do not overwrite a concurrent change to another field with an old group.
-        event('官网隐私', '保存', 'OK', count=value)
+        event('官网隐私', '保存', 'OK', count=len(updates))
+
+    async def write(self, client, share, value, *, expected=None, before_write=None):
+        exp_map = {'show_nikke_info': expected} if expected is not None else None
+        await self.write_fields(client, share, {'show_nikke_info': value}, expected=exp_map, before_write=before_write)
 
     async def begin(self, client, bind, share, notify, *, register=None):
         check_owner(client, bind)
@@ -120,23 +156,35 @@ class PrivacyService:
                 if self.pending(key):
                     raise PrivacyError('上次隐私恢复尚未完成，请先检查妮姬公开状态。')
             settings = await self.read(client, share)
-            original = settings['show_nikke_info']
-            if original == 1:
+            originals = {}
+            if 'show_my_game_card' in settings and settings['show_my_game_card'] != 1:
+                originals['show_my_game_card'] = settings['show_my_game_card']
+            for field_name in REQUIRED_SHIFTYPAD:
+                if settings[field_name] != 1:
+                    originals[field_name] = settings[field_name]
+            if not originals:
                 return None
-            item = dict(account=key, job='p'+secrets.token_hex(8), original=original,
+            original_main = originals.get('show_nikke_info', settings['show_nikke_info'])
+            item = dict(account=key, job='p'+secrets.token_hex(8), original=original_main, originals=originals,
                         user=str(bind.user_id), bot=str(bind.bot_id), state='reserved',
                         created_at=self.clock(), retry_at=0, request_id=current_request())
             self.save(item)
-            lease = PrivacyLease(key, item['job'], original)
+            lease = PrivacyLease(key, item['job'], original_main, originals)
             self.running.add(lease.job)
             if register:
                 register(lease)
             try:
-                await notify(original)
+                await notify(originals)
                 def opening():
                     item['state'] = 'opening'
                     self.save(item)  # Write-ahead: a lost response may still have changed visibility.
-                await self.write(client, share, 1, expected=original, before_write=opening)
+                await self.write_fields(
+                    client,
+                    share,
+                    {k: 1 for k in originals},
+                    expected=originals,
+                    before_write=opening,
+                )
                 item['state'] = 'open'
                 self.save(item)
                 return lease
@@ -175,12 +223,14 @@ class PrivacyService:
             return True
         try:
             latest = await self.read(client, share)
-            if latest['show_nikke_info'] == 1:
-                await self.write(client, share, item['original'], expected=1)
+            originals = item.get('originals') or {'show_nikke_info': item['original']}
+            restore_updates = {k: v for k, v in originals.items() if latest.get(k) == 1}
+            if restore_updates:
+                await self.write_fields(client, share, restore_updates, expected={k: 1 for k in restore_updates})
             # Different visible scope was chosen elsewhere; preserve it.
             self.clear(key)
             self.cancelled.discard(item['job'])
-            event('官网隐私', '后台恢复', 'OK', count=item['original'])
+            event('官网隐私', '后台恢复', 'OK', count=len(restore_updates))
             return True
         except Exception as exc:
             item['state'] = 'pending'

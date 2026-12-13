@@ -1,6 +1,18 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.19**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.20**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.20 · 三项官网隐私联动恢复、个人突袭缓存复检提速与全链路双文风（2026-12-13）
+
+- **DILDORO 同步所需官网隐私三项联动临时公开与后台自动恢复**：
+  - 在 `nikke_privacy/service.py` 纳入 **个人主页游戏卡片**（`show_my_game_card`，通过 `/api/ugc/proxy/standalonesite/User/UserPrivacySet` `type=5, is_off=0/1`）、**妮姬资料**（`show_nikke_info`）与 **前哨资讯**（`show_outpost_info`）三项按需差集临时公开，Write-Ahead 持久化记录 `originals`（向下兼容旧版单字段恢复文件），查询结束后仅对仍为公开态的项自动恢复原设置（不覆盖用户手动修改）。
+  - `nk妮姬公开状态` 升级展示全部三项当前状态与恢复进度。
+- **解决本地缓存误报“网站更新检查失败”**：
+  - `nikke_solo/site.py` 单次 `inspect()` 复用同一 `httpx.AsyncClient` 连接池，并为缓存命中路径新增 `inspect_cached()` 10 分钟短缓存复用（`CACHE_INSPECT_TTL = 600`），`CACHE_CHECK_SECONDS` 放宽至 `5` 秒；未完成联网核对时仅记后台诊断，前台改以中性提示“暂未联网核对赛季”，不再误报检查失败。
+- **个人突袭与官网隐私全链路双文风**：
+  - 在 `nikke_message/persona.py` 补齐 `solo_cache_reply`、`solo_fresh_reply`、`solo_fallback_reply`、`solo_privacy_restore_note`、`solo_error_reply` 与 `privacy_status_text` 双文风函数（`爱丽丝风格` 与 `默认说明文`），兼顾角色沉浸感与简洁性。
 
 ---
 

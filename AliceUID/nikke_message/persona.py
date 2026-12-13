@@ -319,17 +319,84 @@ def wait_profile_refresh(*, style: str | None = None) -> str:
 def solo_wait_text(ahead: int = 0, *, style: str | None = None) -> str:
     if ahead > 0:
         if is_alice_style(style):
-            return titled('个人突袭', f'前面还有 {ahead} 位在测算，已帮兔子先生排上队啦，请稍等～')
+            return titled('个人突袭', f'兔子先生，前面还有 {ahead} 位小伙伴在排队测算呢，爱丽丝已经帮您占好位置啦，稍等一下就轮到您哦～')
         return titled('个人突袭', f'已排队，前方还有 {ahead} 个任务，请稍候。')
     if is_alice_style(style):
-        return titled('个人突袭', '正在从 DILDORO（https://dildoro.com/）帮兔子先生测算配队，大概几十秒就好哦～')
-    return titled('个人突袭', '正在从 https://dildoro.com/ 测算推荐阵容，请稍候。')
+        return titled('个人突袭', '遵命！爱丽丝正在帮兔子先生从 DILDORO（https://dildoro.com/）测算个人突袭推荐阵容，大概需要几十秒，稍微等我一下哦～')
+    return titled('个人突袭', '正在从 DILDORO（https://dildoro.com/）测算个人突袭推荐阵容，请稍候。')
 
 
-def solo_privacy_text(label: str, *, style: str | None = None) -> str:
+def solo_privacy_text(items_desc: str, *, style: str | None = None) -> str:
     if is_alice_style(style):
-        return titled('个人突袭', f'官网妮姬资料当前为「{label}」，本次将临时设为公开以便测算，完成后会自动恢复哦～')
-    return titled('个人突袭', f'官网妮姬资料当前为「{label}」，本次将临时设为公开，完成后自动恢复。')
+        return titled('个人突袭', f'嗯……兔子先生的官网隐私还有未公开项（{items_desc}）。为了完成这次测算，爱丽丝会先临时帮您设为公开，查完就会悄悄恢复原状哦～')
+    return titled('个人突袭', f'官网以下隐私项当前未公开：{items_desc}。为完成本次查询将临时设为公开，结束后将在后台自动恢复原设置。')
+
+
+def solo_cache_reply(stamp: str, refresh_cmd: str, site_url: str, *, unchecked: bool = False, style: str | None = None) -> str:
+    if is_alice_style(style):
+        if unchecked:
+            return f'兔子先生，先送上 {stamp} 的本地缓存（暂未联网核对赛季）哦～需要最新数据发 {refresh_cmd} 就行啦！\n详细计算：{site_url}'
+        return f'兔子先生，这份是 {stamp} 的本地缓存哦～练度有变化的话发 {refresh_cmd} 叫爱丽丝重算吧！\n详细计算：{site_url}'
+    if unchecked:
+        return f'本地缓存（{stamp}，暂未联网核对赛季），如需最新数据请发送 {refresh_cmd}\n详细计算：{site_url}'
+    return f'本地缓存（{stamp}），练度变化请发送 {refresh_cmd}\n详细计算：{site_url}'
+
+
+def solo_fresh_reply(refresh_cmd: str, site_url: str, *, style: str | None = None) -> str:
+    if is_alice_style(style):
+        return f'嘿嘿，兔子先生的最新养成爱丽丝已经同步算好啦！练度有变化发 {refresh_cmd} 就行哦～\n详细计算：{site_url}'
+    return f'已同步最新养成并计算，练度变化请发送 {refresh_cmd}\n详细计算：{site_url}'
+
+
+def solo_fallback_reply(stamp: str, reason: str, refresh_cmd: str, site_url: str, *, style: str | None = None) -> str:
+    if is_alice_style(style):
+        return f'唔……本次刷新没能完成（{reason}），爱丽丝先把 {stamp} 的旧结果拿来给兔子先生参考哦，稍后可发 {refresh_cmd} 再试～\n详细计算：{site_url}'
+    return f'本次刷新未完成（{reason}），暂返回旧缓存（{stamp}），可发送 {refresh_cmd} 重试\n详细计算：{site_url}'
+
+
+def solo_privacy_restore_note(prefix: str, *, style: str | None = None) -> str:
+    if is_alice_style(style):
+        return f'刚才临时公开的官网隐私项，爱丽丝会在后台帮兔子先生恢复原状哒～（随时发 {prefix}妮姬公开状态 确认哦）'
+    return f'官网临时公开的隐私项将在后台自动恢复原设置，可发送 {prefix}妮姬公开状态 确认。'
+
+
+def solo_error_reply(kind: str, site_url: str, *, stage: str = '', style: str | None = None) -> str:
+    if kind == 'transient':
+        detail = f'（阶段：{stage}）' if stage else ''
+        if is_alice_style(style):
+            return f'唔……DILDORO 一直没回应{detail}，兔子先生稍后再试，或者直接去 {site_url} 看看吧～'
+        return f'DILDORO 连续无响应{detail}，请稍后重试或访问 {site_url}'
+    if kind == 'timeout':
+        if is_alice_style(style):
+            return f'唔……这次测算等得太久超时啦，兔子先生稍后再试，或者直接去 {site_url} 看看吧～'
+        return f'个人突袭推荐超时，请稍后重试或访问 {site_url}'
+    if is_alice_style(style):
+        return f'唔……个人突袭推荐这次没能顺利完成，兔子先生稍后再试，或者直接访问 {site_url} 吧～'
+    return f'个人突袭推荐暂不可用，请稍后重试或访问 {site_url}'
+
+
+def privacy_status_text(settings: dict, labels: dict[int, str], pending: dict | None,
+                        running_jobs: set, prefix: str, *, style: str | None = None) -> str:
+    card_val = settings.get('show_my_game_card')
+    card_text = ('开启' if card_val == 1 else '关闭') if card_val in (0, 1) else '未知'
+    nikke_text = labels.get(settings.get('show_nikke_info'), '未知')
+    outpost_text = labels.get(settings.get('show_outpost_info'), '未知')
+    lines = [
+        f'个人主页游戏卡片：{card_text}',
+        f'妮姬资料：{nikke_text}',
+        f'前哨资讯：{outpost_text}',
+    ]
+    if is_alice_style(style):
+        body = '兔子先生当前的官网公开状态如下哦：\n· ' + '\n· '.join(lines)
+        if pending:
+            body += ('\n临时公开任务还在执行中，请稍等一下哦～' if pending['job'] in running_jobs
+                     else f'\n有待恢复的隐私项，爱丽丝会继续在后台处理，也可去官网或发 {prefix}妮姬隐藏 检查哦。')
+        return titled('官网隐私', body)
+    body = '\n'.join(lines)
+    if pending:
+        body += ('\n临时公开任务仍在执行。' if pending['job'] in running_jobs
+                 else f'\n隐私恢复尚未确认，请到官网检查；可发送 {prefix}妮姬隐藏。')
+    return titled('官网隐私', body)
 
 
 # --- 5. 角色别名管理 (nikke_character.alias_commands) ---

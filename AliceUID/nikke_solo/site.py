@@ -17,6 +17,7 @@ def fingerprint(value):
 
 POLICY = 'solo-season-v120'
 ADVICE = '建议在本期活动第3天下午之后，再查询或刷新一次。'
+CACHE_INSPECT_TTL = 600
 
 
 def seasons(listing):
@@ -133,22 +134,26 @@ def status_notes(meta):
         notes.append('当前非排行采集期，仅作历史参考。')
     return tuple(notes)
 
-async def fetch_json(path):
-    async with httpx.AsyncClient(timeout=20, follow_redirects=False, trust_env=False) as client:
-        async with client.stream('GET', BASE + path, headers={'Cache-Control':'no-cache','Pragma':'no-cache'}) as response:
-            from .resilience import network_progress
+async def fetch_json_with(client, path):
+    async with client.stream('GET', BASE + path, headers={'Cache-Control':'no-cache','Pragma':'no-cache'}) as response:
+        from .resilience import network_progress
+        network_progress()
+        response.raise_for_status()
+        body = bytearray()
+        async for chunk in response.aiter_bytes():
             network_progress()
-            response.raise_for_status()
-            body = bytearray()
-            async for chunk in response.aiter_bytes():
-                network_progress()
-                body.extend(chunk)
-                if len(body) > 8 * 1024 * 1024:
-                    raise ValueError('网站排行响应过大')
+            body.extend(chunk)
+            if len(body) > 8 * 1024 * 1024:
+                raise ValueError('网站排行响应过大')
     value = json.loads(body)
     if not isinstance(value, dict) or value.get('error'):
         raise ValueError('网站排行暂不可用')
     return value
+
+
+async def fetch_json(path):
+    async with httpx.AsyncClient(timeout=20, follow_redirects=False, trust_env=False) as client:
+        return await fetch_json_with(client, path)
 
 class SiteMonitor:
     def __init__(self, path, *, clock=time.time, fetch=fetch_json, probe=None, recommend=None):
@@ -186,53 +191,67 @@ class SiteMonitor:
             entries[meta['code'] + ':' + server] = dict(checked_at=self.clock(), meta=meta)
             self.save(state)
 
-    async def inspect(self, mode, server):
-        from .selection import ELEMENTS
+    async def inspect_cached(self, mode, server):
+        return await self.inspect(mode, server, use_short_cache=True)
+
+    async def inspect(self, mode, server, *, use_short_cache: bool = False):
+        from contextlib import nullcontext
         async with self.lock:
             if mode != 'default' and self.clock() < self.retry_at:
                 raise ValueError('网站更新检查暂不可用，请稍后重试')
+            client_cm = (
+                httpx.AsyncClient(timeout=20, follow_redirects=False, trust_env=False)
+                if self.fetch is fetch_json
+                else nullcontext(None)
+            )
             try:
-                state = self.load()
-                listing = state.get('listing') or {}
-                # Unknown state is checked at the active interval, not treated as closed.
-                ttl = 21600 if listing.get('active') is False else 3600
-                if mode == 'default' or not self.fresh(state.get('checked_at'), ttl):
-                    listing = await self.fetch('/api/sr-rank/list')
-                    # A browser's native default is unrelated to the current ranking season.
-                    seasons(listing)
-                    state.update(schema=2, listing=listing, checked_at=self.clock())
-                code, season = resolve(listing, mode, server)
-                try:
-                    default_code = automatic_code(listing)
-                except ValueError:
-                    if mode == 'default':
-                        raise
-                    default_code = None
-                state['default_code'] = default_code
-                entries = state.setdefault('entries', {})
-                entry = entries.get(code + ':' + server, {})
-                old = entry.get('meta', {})
-                ttl = 21600 if listing.get('active') is False else 3600
-                if (old.get('policy') == POLICY and old.get('raid') == season['raid'] and old.get('fetched_at') == str(season.get('fetched_at') or '')
-                        and self.fresh(entry.get('checked_at'), ttl)):
-                    source = old['source_fingerprint']
-                else:
-                    payload = await self.fetch('/api/sr-rank/sets?raid=' + str(season['raid']))
-                    source = source_fingerprint(payload, season, server)
-                    entries[code + ':' + server] = dict(checked_at=self.clock(),
-                        meta=metadata(listing, default_code, code, mode, season, source))
-                result = metadata(listing, default_code, code, mode, season, source)
-                if self.recommend is None:
-                    from .recommended import fetch_recommendation, RecommendationUnavailable
+                async with client_cm as shared_client:
+                    fetcher = (lambda p: fetch_json_with(shared_client, p)) if shared_client is not None else self.fetch
+                    state = self.load()
+                    listing = state.get('listing') or {}
+                    # Unknown state is checked at the active interval, not treated as closed.
+                    ttl = CACHE_INSPECT_TTL if use_short_cache else (21600 if listing.get('active') is False else 3600)
+                    if (mode == 'default' and not use_short_cache) or not self.fresh(state.get('checked_at'), ttl):
+                        listing = await fetcher('/api/sr-rank/list')
+                        # A browser's native default is unrelated to the current ranking season.
+                        seasons(listing)
+                        state.update(schema=2, listing=listing, checked_at=self.clock())
+                    code, season = resolve(listing, mode, server)
                     try:
-                        result['recommended'] = await fetch_recommendation(code, self.fetch)
-                    except RecommendationUnavailable:
-                        result['recommended'] = None
-                else:
-                    result['recommended'] = await self.recommend(code)
-                self.save(state)
-                self.retry_at = 0
-                return result
+                        default_code = automatic_code(listing)
+                    except ValueError:
+                        if mode == 'default':
+                            raise
+                        default_code = None
+                    state['default_code'] = default_code
+                    entries = state.setdefault('entries', {})
+                    entry = entries.get(code + ':' + server, {})
+                    old = entry.get('meta', {})
+                    entry_ttl = CACHE_INSPECT_TTL if use_short_cache else (21600 if listing.get('active') is False else 3600)
+                    if (old.get('policy') == POLICY and old.get('raid') == season['raid']
+                            and old.get('fetched_at') == str(season.get('fetched_at') or '')
+                            and self.fresh(entry.get('checked_at'), entry_ttl)):
+                        if use_short_cache and 'recommended' in old:
+                            return old
+                        source = old['source_fingerprint']
+                        sets_checked_at = entry.get('checked_at')
+                    else:
+                        payload = await fetcher('/api/sr-rank/sets?raid=' + str(season['raid']))
+                        source = source_fingerprint(payload, season, server)
+                        sets_checked_at = self.clock()
+                    result = metadata(listing, default_code, code, mode, season, source)
+                    if self.recommend is None:
+                        from .recommended import fetch_recommendation, RecommendationUnavailable
+                        try:
+                            result['recommended'] = await fetch_recommendation(code, fetcher)
+                        except RecommendationUnavailable:
+                            result['recommended'] = None
+                    else:
+                        result['recommended'] = await self.recommend(code)
+                    entries[code + ':' + server] = dict(checked_at=sets_checked_at, meta=result)
+                    self.save(state)
+                    self.retry_at = 0
+                    return result
             except Exception as exc:
                 from .resilience import transient
                 # Network retries belong to the current request's three-round budget.
