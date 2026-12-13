@@ -144,8 +144,11 @@
   .helper-alt-links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:9px;font-size:11.5px}
   .helper-alt-links a{color:#ff94b8;text-decoration:none}
   .helper-alt-links a:hover{text-decoration:underline}
-  .helper-steps{margin:14px 0 0;padding:10px 12px 10px 26px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:12px;line-height:1.65;color:rgba(255,255,255,.84)}
+  .helper-steps{margin:14px 0 0;padding:10px 12px 10px 26px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:12px;line-height:1.68;color:rgba(255,255,255,.88)}
+  .helper-steps li+li{margin-top:5px}
   .helper-steps code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.12)}
+  .ext-url-copy{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#ff9cbe;border-radius:5px;padding:0 5px;font-size:10.5px;line-height:1.5;cursor:pointer;margin-left:2px;vertical-align:baseline}
+  .ext-url-copy:hover{background:rgba(232,70,124,.22);color:#fff}
   .helper-pair-box{margin-top:12px;padding:9px 12px;border-radius:10px;background:rgba(232,70,124,.10);border:1px solid rgba(232,70,124,.26);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
   .helper-pair-box strong{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13.5px;letter-spacing:.06em}
   .helper-mobile-note{margin-top:10px;padding:8px 10px;border-radius:9px;background:rgba(244,190,102,.14);border:1px solid rgba(244,190,102,.32);color:#ffd58e;font-size:11.5px;line-height:1.55}
@@ -221,6 +224,8 @@
   body.theme-light .helper-alt-links a{color:#d2386c}
   body.theme-light .helper-steps{background:rgba(25,50,82,.04);border-color:rgba(25,50,82,.12);color:#24364E}
   body.theme-light .helper-steps code{background:rgba(25,50,82,.08);color:#162336}
+  body.theme-light .ext-url-copy{background:rgba(232,70,124,.08);border-color:rgba(232,70,124,.28);color:#c92f64}
+  body.theme-light .ext-url-copy:hover{background:rgba(232,70,124,.16)}
   body.theme-light .helper-mobile-note{background:rgba(217,130,16,.10);border-color:rgba(217,130,16,.28);color:#8f5008}
   body.theme-light .hint{color:#4D627C}
   body.theme-light .hint b{color:#162336}
@@ -372,9 +377,10 @@
     <a id="helper-raw-link" href="{{HELPER_RAW_URL}}" target="_blank" rel="noopener noreferrer">GitHub 原链</a>
   </div>
   <ol class="helper-steps">
-    <li>解压下载的 <code>aliceuid-cookie-helper.zip</code> 到固定文件夹（安装后请勿删除）。</li>
-    <li>浏览器打开 <code>edge://extensions</code> 或 <code>chrome://extensions</code>，开启右上角 <b>开发人员模式</b>。</li>
-    <li>点击 <b>加载已解压的扩展程序</b> 选中解压后的文件夹；登录 Blablalink 后点右上角图标即可自动识别本页一键绑定。</li>
+    <li>下载上方压缩包并解压 <code>aliceuid-cookie-helper.zip</code> 到一个<b>固定文件夹</b>（安装后请勿删除该文件夹）。</li>
+    <li>新建标签页，在地址栏输入并打开扩展管理页：<br>Edge：<code>edge://extensions</code> <button class="ext-url-copy" type="button" data-copy-text="edge://extensions">复制</button>　Chrome：<code>chrome://extensions</code> <button class="ext-url-copy" type="button" data-copy-text="chrome://extensions">复制</button></li>
+    <li>打开右上角（或左侧）的 <b>开发人员模式 / 开发者模式</b> 开关，点击 <b>加载已解压的扩展程序</b>（Edge 为「加载解压缩的扩展」），选择刚才解压出的文件夹。</li>
+    <li>点右上角扩展图标（建议固定）确认已安装，前往 <b>Blablalink</b> 登录账号后，再点图标即可自动识别本页，点击<b>「确认提取 Cookie 并绑定」</b>一步完成。</li>
   </ol>
   <div class="helper-pair-box" id="helper-pair-box" hidden>
     <span>本页短匹配码：<strong id="helper-pair-code">{{PAIR_CODE}}</strong></span>
@@ -597,6 +603,18 @@ $("stay").addEventListener("click", () => $("success-dialog").close());
   }
   $("copy-pair-code").addEventListener("click", () => copyCode($("copy-pair-code")));
   $("helper-copy-code").addEventListener("click", () => copyCode($("helper-copy-code")));
+  document.querySelectorAll("[data-copy-text]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const val = btn.getAttribute("data-copy-text") || "";
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        const old = btn.textContent;
+        btn.textContent = "已复制";
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      } catch (_) {}
+    });
+  });
 })();
 
 function setStatus(text, kind) {

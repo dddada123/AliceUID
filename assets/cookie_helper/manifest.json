@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AliceUID Cookie 助手",
   "short_name": "AliceUID Helper",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "一键读取当前浏览器 Blablalink 登录态（仅限 8 个白名单字段）并发送至您的 AliceUID Bot 完成 NIKKE 账号绑定。",
   "icons": {
     "16": "icons/icon16.png",
@@ -30,9 +30,5 @@
   ],
   "host_permissions": [
     "https://*.blablalink.com/*"
-  ],
-  "optional_host_permissions": [
-    "https://*/*",
-    "http://*/*"
   ]
 }

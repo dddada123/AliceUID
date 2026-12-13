@@ -17,7 +17,7 @@ from typing import Optional
 from urllib.parse import quote, urlparse
 
 from fastapi import Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from gsuid_core.logger import logger
@@ -38,14 +38,53 @@ from ..nikke_permissions.runtime import get_policy
 from .email_flow import cooldown, valid_email, email_login_available, EMAIL_LOGIN_NOTICE
 
 
+_EXT_CORS_PATHS = frozenset({
+    "/nikke/api/ext/session",
+    "/nikke/api/ext/cookie",
+    "/nikke/api/status",
+})
+_EXT_ORIGIN_RE = re.compile(r"^chrome-extension://[a-p]{32}$")
+
+
+def _ext_cors_origin(request: Request) -> str:
+    if request.url.path not in _EXT_CORS_PATHS:
+        return ""
+    origin = (request.headers.get("origin") or "").strip()
+    return origin if _EXT_ORIGIN_RE.fullmatch(origin) else ""
+
+
+def _apply_ext_cors(response: Response, ext_origin: str) -> Response:
+    if ext_origin:
+        response.headers["Access-Control-Allow-Origin"] = ext_origin
+        response.headers["Vary"] = "Origin"
+    return response
+
+
 @app.middleware("http")
 async def login_transport_policy(request: Request, call_next):
     login_path = request.url.path.startswith(("/nikke/i/", "/nikke/api/"))
+    ext_origin = _ext_cors_origin(request)
     if login_path and require_https() and request.scope.get("scheme") != "https":
         # Core/Uvicorn must restore the scheme from explicitly trusted proxies.
         # Never trust a raw forwarding header here or redirect a credential POST.
-        return JSONResponse({"ok": False, "msg": "此登录入口要求HTTPS，请检查外部地址及Core受信代理配置。"},
+        resp = JSONResponse({"ok": False, "msg": "此登录入口要求HTTPS，请检查外部地址及Core受信代理配置。"},
                             status_code=403, headers={"Cache-Control":"no-store","Referrer-Policy":"no-referrer"})
+        return _apply_ext_cors(resp, ext_origin)
+    if request.method == "OPTIONS" and request.url.path in _EXT_CORS_PATHS:
+        if not ext_origin:
+            return Response(status_code=403, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+        return Response(
+            status_code=204,
+            headers={
+                "Access-Control-Allow-Origin": ext_origin,
+                "Access-Control-Allow-Methods": "POST, OPTIONS",
+                "Access-Control-Allow-Headers": "Content-Type",
+                "Access-Control-Max-Age": "600",
+                "Vary": "Origin",
+                "Cache-Control": "no-store",
+                "Referrer-Policy": "no-referrer",
+            },
+        )
     response = await call_next(request)
     if login_path:
         if response.status_code == 422:
@@ -54,6 +93,7 @@ async def login_transport_policy(request: Request, call_next):
             response = JSONResponse({"ok":False,"msg":"登录输入格式不正确，请重新检查。"},status_code=422)
         response.headers['Cache-Control'] = 'no-store'
         response.headers['Referrer-Policy'] = 'no-referrer'
+        _apply_ext_cors(response, ext_origin)
     return response
 
 

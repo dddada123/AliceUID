@@ -1,6 +1,18 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.21**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.22**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.22 · 浏览器助手首开即核对、取消权限弹窗闪退与严格扩展 CORS（2026-12-13）
+
+- **彻底解决扩展首次授权失焦关闭问题**：
+  - `nikke_login/routes.py` `login_transport_policy` 仅对 `/nikke/api/ext/session`、`/nikke/api/ext/cookie`、`/nikke/api/status` 响应 `OPTIONS` 预检并回显 `Access-Control-Allow-Origin`，严格校验 `Origin` 必须匹配 `^chrome-extension://[a-p]{32}$`（绝不对普通网页放行，不返回 `*`、不开启 `Allow-Credentials`）。
+  - `assets/cookie_helper/` 升级至 `v1.0.1`：移除 `manifest.json` 中的 `optional_host_permissions` 通配域权限，删除 `chrome.permissions.request()` 调用，**首次打开弹窗即自动核对会话并直接展示「请核对绑定目标 + 确认提取 Cookie 并绑定」界面**，一步点击即可完成绑定。
+- **校验续接与防闪烁优化**：
+  - 扩展重新打开时若检测到后台仍处于 `logging_in` 状态，自动接续轮询并回显最终结果；校验提示补明「关闭弹窗不影响后台核验」。
+- **`fix1` 登录页安装指引完善**：
+  - 优化 `templates/login.html`「安装浏览器助手」弹窗 4 步说明，新增 `edge://extensions` 与 `chrome://extensions` 一键复制按钮并区分 Edge/Chrome 按钮文案，清晰引导安装后登录 Blablalink 一键绑定。
 
 ---
 

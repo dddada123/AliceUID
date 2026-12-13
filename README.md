@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://github.com/Genshin-bots/gsuid_core"><img src="https://img.shields.io/badge/Framework-GsCore-8A2BE2?style=flat-square" alt="Framework: GsCore"></a>
   <a href="https://github.com/dddada123/AliceUID/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License: MIT"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.4.21-ff69b4?style=flat-square" alt="Version: 1.4.21"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.4.22-ff69b4?style=flat-square" alt="Version: 1.4.22"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-%E2%89%A53.10-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python: ≥3.10"></a>
   <a href="https://github.com/dddada123/AliceUID/stargazers"><img src="https://img.shields.io/github/stars/dddada123/AliceUID?style=flat-square" alt="GitHub Stars"></a>
 </p>
@@ -37,7 +37,7 @@
 
 ---
 
-> **当前版本：1.4.21**
+> **当前版本：1.4.22**
 >
 > - **内置 MV3 浏览器 Cookie 助手与短匹配码登录**：随仓提供兼容 Chrome / Edge 商店规范的 `AliceUID Cookie 助手`（`assets/aliceuid-cookie-helper.zip`，支持本机穿透直下、CDN 加速镜像与可选商店链接），支持自动识别已开登录页、粘贴专属链接或记住 Bot 后输入 8 位短匹配码一键提取 8 项白名单字段绑定；群聊 Cookie 引导同步保留 `Get cookies.txt Clean` 通用兜底。
 > - **登录页无跳变重构与邮箱登录开关**：登录页「导入Cookie」增加 `推荐` 角标、直达 Blablalink 官网按钮与紧凑 `96px` 输入区消除切换跳变；新增 GsCore 后台开关 `AliceUID_EnableEmailLogin`（默认关闭）。

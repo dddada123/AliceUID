@@ -28,6 +28,8 @@ const state = {
   parsed: null,       // { origin, token, code, fromAutoTab }
   sessionMeta: null,  // returned by /nikke/api/ext/session
   busy: false,
+  inspecting: false,
+  inspectSeq: 0,
   pollTimer: null,
 };
 
@@ -216,11 +218,6 @@ async function forgetSelectedOrigin() {
   } catch (_) {
     // Ignore
   }
-  try {
-    await chrome.permissions.remove({ origins: [`${target}/*`] });
-  } catch (_) {
-    // Ignore
-  }
   renderSavedOrigins();
   onInputChanged();
 }
@@ -305,6 +302,11 @@ function updateButtonState() {
     btn.disabled = true;
     return;
   }
+  if (state.inspecting) {
+    btn.textContent = "正在核对目标会话…";
+    btn.disabled = true;
+    return;
+  }
   if (!state.parsed) {
     btn.textContent = "请先粘贴登录链接或短匹配码";
     btn.disabled = true;
@@ -316,8 +318,13 @@ function updateButtonState() {
     return;
   }
   if (!state.sessionMeta) {
-    btn.textContent = "授权并核对目标会话";
+    btn.textContent = "核对目标会话";
     btn.disabled = false;
+    return;
+  }
+  if (state.sessionMeta.status === "logging_in") {
+    btn.textContent = "正在核验 Cookie…";
+    btn.disabled = true;
     return;
   }
   if (state.sessionMeta.status === "success") {
@@ -332,23 +339,6 @@ function updateButtonState() {
   }
   btn.textContent = "确认提取 Cookie 并绑定";
   btn.disabled = false;
-}
-
-async function hasOriginPermission(origin) {
-  try {
-    return await chrome.permissions.contains({ origins: [`${origin}/*`] });
-  } catch (_) {
-    return false;
-  }
-}
-
-async function requestOriginPermission(origin) {
-  if (await hasOriginPermission(origin)) return true;
-  try {
-    return await chrome.permissions.request({ origins: [`${origin}/*`] });
-  } catch (_) {
-    return false;
-  }
 }
 
 async function postJson(url, body) {
@@ -370,10 +360,15 @@ async function postJson(url, body) {
 
 async function inspectSession(parsed, { silent = false } = {}) {
   if (!parsed || !parsed.origin) return false;
+  const seq = ++state.inspectSeq;
+  state.inspecting = true;
+  updateButtonState();
   const payload = parsed.token ? { token: parsed.token } : { code: parsed.code };
   if (!silent) setStatus("正在核对目标 Bot 登录会话…", "info");
   try {
     const res = await postJson(`${parsed.origin}/nikke/api/ext/session`, payload);
+    if (seq !== state.inspectSeq) return false;
+    state.inspecting = false;
     if (!res.data || !res.data.ok) {
       hideConfirmCard();
       const msg = (res.data && res.data.msg) || (res.status === 410 ? "登录会话已失效，请回聊天重新发送 nk登录" : res.status === 429 ? "查询过于频繁，请稍后再试" : `连接目标 Bot 失败（HTTP ${res.status}）`);
@@ -381,11 +376,17 @@ async function inspectSession(parsed, { silent = false } = {}) {
       updateButtonState();
       return false;
     }
-    state.parsed = { ...parsed, token: res.data.token || parsed.token };
+    const resolvedToken = res.data.token || parsed.token;
+    state.parsed = { ...parsed, token: resolvedToken };
     showConfirmCard(parsed.origin, res.data);
     await rememberOrigin(parsed.origin);
     if (res.data.status === "success") {
       setStatus("该登录会话已完成绑定，无需重复提交。", "ok");
+    } else if (res.data.status === "logging_in") {
+      state.busy = true;
+      updateButtonState();
+      pollBindingResult(parsed.origin, resolvedToken);
+      return true;
     } else if (res.data.status !== "created" && res.data.status !== "failed") {
       setStatus("该登录会话正在处理中，请稍候查看结果。", "info");
     } else {
@@ -394,8 +395,10 @@ async function inspectSession(parsed, { silent = false } = {}) {
     updateButtonState();
     return true;
   } catch (_) {
+    if (seq !== state.inspectSeq) return false;
+    state.inspecting = false;
     hideConfirmCard();
-    if (!silent) setStatus("无法连接到目标 Bot，请检查网络或确认该链接是否可访问。", "err");
+    if (!silent) setStatus("无法连接到目标 Bot，请检查网络、HTTPS 证书或确认是否允许访问该接口。", "err");
     updateButtonState();
     return false;
   }
@@ -435,7 +438,7 @@ async function pollBindingResult(origin, token) {
         updateButtonState();
         return;
       }
-      setStatus("Bot 正在向官方核验 Cookie 与角色信息，请稍候…", "info");
+      setStatus("Bot 正在向官方核验 Cookie 与角色信息，请稍候…\n（关闭弹窗不影响后台核验）", "info");
       state.pollTimer = setTimeout(step, 1500);
     } catch (_) {
       state.pollTimer = setTimeout(step, 2000);
@@ -484,22 +487,10 @@ async function submitCookieBinding() {
 }
 
 async function handleMainButton() {
-  if (state.busy || !state.parsed || !state.parsed.origin) return;
-  const origin = state.parsed.origin;
-
-  // Must invoke permissions.request directly inside user click handler.
-  const granted = await requestOriginPermission(origin);
-  if (!granted) {
-    setStatus(`未授予访问 ${origin} 的权限，无法与目标 Bot 通信。`, "err");
-    return;
-  }
+  if (state.busy || state.inspecting || !state.parsed || !state.parsed.origin) return;
 
   if (!state.sessionMeta) {
-    state.busy = true;
-    updateButtonState();
     await inspectSession(state.parsed, { silent: false });
-    state.busy = false;
-    updateButtonState();
     return;
   }
 
@@ -507,6 +498,12 @@ async function handleMainButton() {
 }
 
 async function onInputChanged({ autoInspect = true } = {}) {
+  state.inspectSeq++;
+  state.inspecting = false;
+  if (state.pollTimer) {
+    clearTimeout(state.pollTimer);
+    state.pollTimer = null;
+  }
   hideConfirmCard();
   setStatus("", "info");
   const raw = $("target-input").value;
@@ -532,8 +529,8 @@ async function onInputChanged({ autoInspect = true } = {}) {
   $("parse-hint").textContent = `已解析目标：${parsed.origin}`;
   updateButtonState();
 
-  if (autoInspect && (await hasOriginPermission(parsed.origin))) {
-    await inspectSession(parsed, { silent: true });
+  if (autoInspect) {
+    await inspectSession(parsed, { silent: false });
   }
 }
 
