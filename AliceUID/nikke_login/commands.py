@@ -176,19 +176,21 @@ async def _send_login_link(bot, text, url, *, pair_code="", ev=None):
     if qr_png:
         content.append(MessageSegment.image(qr_png))
     content.append(MessageSegment.text(
-        '推荐：使用 Cookie 登录（与本地浏览器共享登录态，更持久）\n'
-        '如使用账号密码登录，无需安装扩展。\n\n'
-        '【方式一：AliceUID 浏览器助手（推荐 · 自动提取免手动复制）】\n'
-        '1. 打开上方登录链接，切到“导入Cookie”，点击下载/安装内置浏览器助手（支持电脑版 Chrome / Edge）。\n'
+        '登录方式指引（最推荐方式一：与本地浏览器共享登录态，更持久）\n\n'
+        '【方式一：安装 AliceUID 浏览器助手（推荐 · 自动提取免手动复制）】\n'
+        '1. 打开上方登录链接，切到“导入Cookie”，点击“安装AliceUID浏览器助手”下载并按弹窗步骤安装（支持电脑版 Chrome / Edge）。\n'
         '2. 打开 https://www.blablalink.com/ 登录自己的账号后，点击浏览器右上角助手图标。\n'
-        '3. 助手会自动识别已打开的登录页，也可直接粘贴上方专属链接（记住本 Bot 后可直接贴上方短匹配码）一键完成绑定。\n\n'
-        '【方式二：通用兜底 · Get cookies.txt Clean（已装过可直接用）】\n'
+        '3. 助手会自动识别已打开的登录页（也可直接粘贴上方专属链接；记住本 Bot 后可仅贴上方短匹配码），核对目标后点确认即可一步完成绑定。\n\n'
+        '【方式二：网页账号密码登录（免装扩展 · 手机端适用）】\n'
+        '1. 直接打开上方登录链接，默认即为“账号密码”模式，无需安装任何浏览器扩展。\n'
+        '2. 输入 Blablalink 邮箱与密码并按页面提示完成拼图/点选验证即可绑定。\n\n'
+        '【方式三：通用兜底 · Get cookies.txt Clean（已装过可直接用）】\n'
         '1. 安装 Get cookies.txt Clean：\n'
         'https://chromewebstore.google.com/detail/get-cookiestxt-clean/ahmnmhfbokciafffnknlekllgcnafnie\n'
         '2. 安装后打开 https://www.blablalink.com/ 并登录自己的账号。\n'
         '3. 点击浏览器中的扩展，复制当前站点Cookie，或导出cookies.txt。\n'
         '4. 回到上方Bot登录链接，选择“导入Cookie”，粘贴或选择导出的文件。\n\n'
-        'Cookie请只在登录网页或浏览器助手中录入，不要发到群里。'))
+        '安全提示：账号密码与 Cookie 请只在登录网页或浏览器助手中录入，不要发到群里。'))
     return await send_with_forward(bot, ev, content,
                                    config_key='AliceUID_LoginForward')
 

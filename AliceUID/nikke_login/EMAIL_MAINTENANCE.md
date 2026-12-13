@@ -1,6 +1,6 @@
 # 邮箱验证码登录维护说明
 
-1.4.18状态：发布级 `EMAIL_LOGIN_AVAILABLE=True`（实验性开放；修复 `_find_captcha()` 被 `-1000000px` 隐藏预加载框截胡，补齐腾讯防水墙国际版全域名白名单与 `click` 点选/点击验证人工中转，保留登录页实验性标注与导入 Cookie 推荐）。保留 `email_login_available()` 熔断闸门与全部安全限制，若官方改版可随时置回 `False`。
+1.5.0状态：`email_login_available()` 改为读取 GsCore 后台配置 `AliceUID_EnableEmailLogin`（**默认 `False`**，因官方验证码接口调用大概率异常基本不可用，默认隐藏邮箱入口）；管理员在后台主动开启后方可显示「邮箱验证码（实验性）」Tab，保留 `_find_captcha()` 活跃框筛选、`click` 2D 点选验证人工中转、`503` 熔断闸门与 60 秒双桶冷却。
 
 适用模块：AliceUID 网页绑定。实现日期与公开页面核对日期：2026-10-17。
 

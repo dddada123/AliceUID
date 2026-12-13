@@ -8,13 +8,13 @@
 
 <p align="center">
   <strong>适用于 GsCore 的《胜利女神：NIKKE》全能战术数据插件</strong><br>
-  个人名片 · 角色练度与图鉴 · 全量导出与等级模拟 · 通用攻略查询 · 官网活动日历 · 联盟会战 · 收菜提醒 · 自动兑换码 · 社区签到 · DILDORO 个人突袭推荐
+  个人名片 · 角色练度与图鉴 · 全量导出与等级模拟 · 通用攻略与官方公告 · 官网活动日历 · 联盟会战 · 收菜提醒 · 自动兑换码 · 社区签到 · DILDORO 个人突袭推荐 · MV3 浏览器助手
 </p>
 
 <p align="center">
   <a href="https://github.com/Genshin-bots/gsuid_core"><img src="https://img.shields.io/badge/Framework-GsCore-8A2BE2?style=flat-square" alt="Framework: GsCore"></a>
   <a href="https://github.com/dddada123/AliceUID/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License: MIT"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.4.22-ff69b4?style=flat-square" alt="Version: 1.4.22"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.5.0-ff69b4?style=flat-square" alt="Version: 1.5.0"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-%E2%89%A53.10-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python: ≥3.10"></a>
   <a href="https://github.com/dddada123/AliceUID/stargazers"><img src="https://img.shields.io/github/stars/dddada123/AliceUID?style=flat-square" alt="GitHub Stars"></a>
 </p>
@@ -37,15 +37,12 @@
 
 ---
 
-> **当前版本：1.4.22**
+> **当前版本：1.5.0（里程碑正式版）**
 >
-> - **内置 MV3 浏览器 Cookie 助手与短匹配码登录**：随仓提供兼容 Chrome / Edge 商店规范的 `AliceUID Cookie 助手`（`assets/aliceuid-cookie-helper.zip`，支持本机穿透直下、CDN 加速镜像与可选商店链接），支持自动识别已开登录页、粘贴专属链接或记住 Bot 后输入 8 位短匹配码一键提取 8 项白名单字段绑定；群聊 Cookie 引导同步保留 `Get cookies.txt Clean` 通用兜底。
-> - **登录页无跳变重构与邮箱登录开关**：登录页「导入Cookie」增加 `推荐` 角标、直达 Blablalink 官网按钮与紧凑 `96px` 输入区消除切换跳变；新增 GsCore 后台开关 `AliceUID_EnableEmailLogin`（默认关闭）。
->
-> - **全新 Bento 视觉体系与亮暗双主题精调**：全面升级 `nk信息`（Bento v3 非对称名片）、横/纵版角色练度卡（支持亮色图标 90% 深灰反色与低扩散白外发光、通透玻璃衬底）及 `nk出刀` 双列「龙傲天 / 活菩萨」榜单；拆分 `nk卡片`（主力妮姬）与 `nk图鉴`（含灰阶未解锁角色）。
-> - **Blablalink 通用攻略查询与官网活动日历**：无需登录即可查询 `nk<角色/别名/关键词>攻略`、`nk攻略查询`（支持翻页、默认双气泡 20 条与 120 秒 `nk查询1~20` 点选，与角色歧义/拼写相近候选共用点选路由）、`nk会战攻略` 与高还原 `nk日历`，全面迁移至 GsCore 内置原生渲染引擎。
-> - **交互体验与运维能力增强**：统一支持后置 `刷新` 语法（如 `nk信息 刷新`、`nk爱丽丝练度 刷新`、`nk卡片 刷新`）；增强 `nk我的账号` / `nk我的状态` 总览；补全 `爱丽丝风格`（默认）与 `默认说明文` 双文风，支持全局主题随机策略（`纯随机` / `交替` / `昼夜`）；新增 Bot 主 `nk自检` 与 `nk清理缓存`。
-> - **稳定三档串行查询与隐私保护**：游戏查询提供高速（1 秒）/ 中速（推荐，默认 2 秒）/ 缓速（5 秒）三档串行速率；`nk日志导出` 自动脱敏发送者身份与敏感凭据。默认指令前缀为 `nk`，可在 Core 插件管理中自定义。
+> - **内置 MV3 浏览器 Cookie 助手与 8 位短匹配码登录**：随仓提供兼容 Chrome / Edge 商店规范的 `AliceUID Cookie 助手`（`assets/aliceuid-cookie-helper.zip`，支持本机穿透直下、GitHub CDN 加速与可选商店链接），仅声明 Blablalink 白名单 8 字段并采用严格扩展 CORS，首次打开弹窗即自动核对会话、一步确认完成绑定；群聊同时提供独立 8 位短匹配码、网页账密与 `Get cookies.txt Clean` 兜底三方式引导，新增后台开关 `AliceUID_EnableEmailLogin`（默认关闭）。
+> - **NIKKE 官方公告查询与自动推送**：无需登录即可通过 `nk公告` / `nk刷新公告` 查询最新官网公告，支持群管 `nk订阅公告` 每 20 分钟自动巡检推送（冷启动建库不刷屏，不 `@` 人）；支持 `YouTube` 封面图提取与独立媒体代理出口，技能展示与壁纸/头像/四格漫画公告自动双发高清原图与长图。
+> - **Liquid Glass 视觉体系、人脸居中与 SP 立绘差分**：全面升级横/纵版角色卡（支持亮色图标深灰反色与 `AliceUID_WideArtScaleOffset` 微调）、Bento v3 名片与 `nk自检` 诊断卡片；支持背景/卡片模糊与透明度分级（0~100）、基于 YuNet 的 `nk资源查询` / `nk帮助` 底图人脸居中裁切，以及物理隔离的 **SP 特殊角色立绘差分**（原生 1:1 高清裁边与智能锚定）。
+> - **DILDORO 三项官网隐私联动与全链路双文风**：个人突袭推荐支持自动临时公开官网游戏卡片、妮姬资料与前哨资讯并在后台自动恢复；全链路回复支持 `爱丽丝风格`（默认）与 `默认说明文` 双文风及主题随机策略（`纯随机` / `交替` / `昼夜`）。
 
 ---
 
@@ -53,15 +50,15 @@
 
 | 模块 | 主要能力 |
 |---|---|
-| **养成卡片与图鉴** | 横版 / 纵版亮暗角色练度卡（支持横版大立绘缩放微调）、Bento v3 指挥官名片、`nk卡片` 主力妮姬展示与 `nk图鉴` 全量图鉴（含灰阶未解锁）；内置常用别名表，支持本人与公开链接的 **Excel / JSON（schema v3）全量导出**与 **1400 级内任意指定等级模拟**。 |
-| **通用攻略与会战攻略** | 无需登录即可查询 Blablalink 角色袖珍指南、单突/联盟战与机制攻略（自动中文翻译、别名/标点模糊匹配、原皮/异格精准区分、带原帖二维码长图与纯文字保序转发），以及自动核对赛季归属的当期会战阵容攻略。 |
+| **养成卡片与图鉴** | 横版 / 纵版亮暗角色练度卡（支持 SP 立绘差分、大立绘缩放微调、Liquid Glass 透明度与模糊控制）、Bento v3 指挥官名片、`nk卡片` 主力妮姬与 `nk图鉴` 全量图鉴（含灰阶未解锁）；支持 **Excel / JSON（schema v3）全量导出**与 **1400 级内等级模拟**。 |
+| **通用攻略与官方公告** | 无需登录即可查询 Blablalink 角色袖珍指南、单突/联盟战与机制攻略（自动中文翻译、别名/标点模糊匹配、原皮/异格精准区分、带原帖二维码长图），以及 `nk公告` 查询与 20 分钟自动推送（支持 YouTube 封面代理与技能/图集高清原图双发）。 |
 | **官网活动日历** | 无需登录即可生成高还原官网活动日历（队员招募、最新时装、版本活动奖励、模拟室双倒计时、竞技场双赛程表），支持亮/暗双主题与默认合并转发。 |
 | **联盟会战** | BOSS 血量、出刀总览、Day1 / Day2 切换、成员阵容按伤害排名查询、缺刀与尾刀统计。 |
-| **资源与收菜提醒** | 8 类核心资源与前哨保管箱进度卡（90% 警戒刻度 + 满仓时间估算），支持按群聊/私聊独立开启 90%、满仓及睡前收菜提醒与免打扰时段。 |
+| **资源与收菜提醒** | 8 类核心资源与前哨保管箱进度卡（90% 警戒刻度 + 满仓时间估算、YuNet 人脸居中裁切），支持按群聊/私聊独立开启 90%、满仓及睡前收菜提醒与免打扰时段。 |
 | **兑换码与自动兑换** | 汇总官方、GameWith 与成员贡献三源并跨源去重；支持手动与自动兑换、新绑定即时补领，单码重复兑换时由爱丽丝贴心提示已兑时间。 |
 | **社区任务** | 本人授权手动/自动社区签到、浏览与点赞，支持单群/全群通知控制与签到异常原因归类合并转发。 |
-| **DILDORO 个人突袭** | 接入 [DILDORO](https://dildoro.com/) 按本人养成生成推荐编队与模拟伤害卡片；支持受限账号临时公开妮姬资料并后台自动恢复、翻译异常自动切换原文与降级出图。 |
-| **可选 Core AI 查询** | 配合 GsCore AI 开启只读工具后，可用自然语言查询本人资料、角色练度、别名与帮助（默认关闭，不开放登录与写操作）。 |
+| **DILDORO 个人突袭** | 接入 [DILDORO](https://dildoro.com/) 按本人养成生成推荐编队与模拟伤害卡片；支持受限账号三项官网隐私自动临时公开与后台恢复、翻译异常自动切换原文与降级出图。 |
+| **浏览器助手与运维** | 内置 Chrome / Edge MV3 Cookie 助手（首开即核对、一步确认绑定），支持 `nk自检` Bento 诊断卡片、`nk清理缓存`、`nk日志导出` 与可选 Core AI 只读查询。 |
 
 ---
 
@@ -69,7 +66,7 @@
 
 AliceUID 依托 **GsCore** 运行，不支持独立启动，环境要求 **Python ≥ 3.10**。
 
-1. **备份与解压**：备份原有插件及 `data/AliceUID` 数据目录，将 **完整安装 ZIP** 解压至 GsCore 的 `plugins/` 父目录覆盖同名文件（完整包已内置图片、背景与字体，无需额外下载素材包）。
+1. **备份与解压**：备份原有插件及 `data/AliceUID` 数据目录，将 **发布安装 ZIP** 解压至 GsCore 的 `plugins/` 父目录覆盖同名文件（背景壁纸、SP 立绘与卡片字体在首次启动后按 `AliceUID_PicMirror` 自动从外置图库同步至 `data/AliceUID/resource/`，也可在 WebUI 手动上传自定义素材）。
 2. **安装依赖**：在 **GsCore 实际使用的 Python 环境** 中执行：
 
 ```bash
@@ -88,10 +85,13 @@ python -m pip install -r plugins/AliceUID/requirements.txt
 
 ## 快速开始
 
-支持 **日服、北美服、韩服、国际服、东南亚服**，登录时需显式选服（港澳台网页登录暂未开放；邮箱验证码登录为实验性功能，**最推荐使用「导入Cookie」**，可与本地浏览器共享登录状态以维持更持久）。
+支持 **日服、北美服、韩服、国际服、东南亚服**，登录时需显式选服（港澳台网页登录暂未开放；**最推荐使用方式一「AliceUID 浏览器助手」或「导入Cookie」**，可与本地浏览器共享登录状态以维持更持久；邮箱验证码登录默认关闭，可在后台按需开启实验性开关）。
 
-1. 发送 `nk登录日服`（可将 `日服` 替换为目标区服，支持 `登录` / `登陆`），打开本人专属一次性链接。
-2. 在网页中使用账号密码完成验证，或直接导入 Cookie 请求头 / `cookies.txt` 文件（输入框默认打码保护）。
+1. 发送 `nk登录日服`（可将 `日服` 替换为目标区服，支持 `登录` / `登陆`），获取本人专属一次性链接与 **8 位短匹配码**。
+2. 任选以下三种方式之一完成绑定：
+   - **方式一（推荐 · 安装 AliceUID 浏览器助手）**：打开登录链接切到「导入Cookie」，点击 **「安装AliceUID浏览器助手」** 按弹窗 4 步安装并登录 [Blablalink 官网](https://www.blablalink.com/)；随后点浏览器右上角扩展图标，首开即自动核对会话，点击 **「确认提取 Cookie 并绑定」** 一步完成（记住本 Bot 后后续重登可仅用 8 位短匹配码）。
+   - **方式二（免装扩展 · 手机端适用）**：在登录页默认的「账号密码」界面输入邮箱密码并完成拼图/点选验证。
+   - **方式三（通用兜底）**：使用已安装的 `Get cookies.txt Clean` 导出 `cookies.txt` 或复制请求头，在登录页「导入Cookie」中粘贴或选择文件导入。
 3. 登录成功后插件会在后台自动采集完整资料并向原会话发送指挥官名片；随后即可使用 `nk信息`、`nk爱丽丝练度`、`nk卡片`、`nk图鉴`、`nk资源查询` 等指令。
 
 > 凭据失效请发送 `nk重新登录` 更新同区服 Cookie（失败自动保留原绑定）；换号或换服请先 `nk解绑`。无需登录即可直接使用 `nk攻略查询`、`nk<角色>攻略`、`nk会战攻略`、`nk日历`、`nk查询兑换码` 与别名查询。
@@ -125,13 +125,15 @@ python -m pip install -r plugins/AliceUID/requirements.txt
 | `nk练度全量导出` / `nk练度全量导出json` | 导出本人实际等级 Excel / JSON |
 | `nk400练度全量导出` / `nk1000全量导出JSON` | 导出原始与指定等级模拟对照（支持自定义等级与公开链接组合） |
 
-### 攻略查询（无需登录）
+### 攻略查询与官方公告（无需登录）
 | 命令 | 说明 |
 |---|---|
 | `nk<角色/别名/关键词>攻略` | 查询角色、单人突袭或机制攻略（如 `nk红莲攻略`、`nk黑莲攻略`、`nk魔方攻略`） |
 | `nk攻略查询 [筛选/页码]` | 查看最新攻略并检查新帖（默认双气泡转发 20 篇，支持分类筛选与翻页） |
 | `nk查询1` ～ `nk查询20` | 收到攻略列表或角色候选提示后 120 秒内回复编号获取对应结果 |
 | `nk会战攻略` / `nk会战阵容` | 转发当前或最近一期联盟战攻略（标题来源、组队原图、完整长图） |
+| `nk公告 [分类/页码]` / `nk刷新公告` | 查询最新 NIKKE 官方公告（含技能/图集高清原图双发）或手动刷新抓取 |
+| `nk订阅公告 [全部/核心]` / `nk取消订阅公告` | 群主/群管/Bot 主开关当前群 20 分钟官方公告自动推送（`nk公告订阅状态` 查状态） |
 
 ### 联盟会战、资源与个人突袭
 | 命令 | 说明 |
@@ -215,9 +217,10 @@ Bot 主可在 GsCore WebUI 调整以下配置（修改 Core 插件前缀或开�
 | 分组 / 配置项 | 关键说明 |
 |---|---|
 | **游戏查询速度 / 风控策略** | `AliceUID_PanelRiskStrategy`：高速（1 秒）/ 中速（推荐，默认 2 秒）/ 缓速（5 秒），三档均串行；个人突袭、签到、兑换与数据库独立控制。 |
-| **登录地址与 HTTPS** | `AliceUID_LoginUrl` 填写外网可访问地址（反代需转发 `/nikke/`）；开启 `LoginRequireHTTPS` 前请确认 Core 正确识别外部 HTTPS 协议。 |
-| **登录方式与浏览器** | `AliceUID_LoginMode` 可选 `browser`（账密+Cookie 导入）或 `cookie`（仅导入）；`BrowserAutoInstall` 默认开启自动补装配套 Chromium。 |
-| **卡片外观与主题策略** | 全局主题支持 `random` / `dark` / `light`；新增 `AliceUID_ThemeRandomStrategy`（`纯随机` / `交替` / `昼夜`，06:00–18:00 亮色 / 18:00–06:00 暗色）；角色练度支持 `横版/纵版亮暗`、`关闭/横版/纵版/全部随机` 及横版大立绘缩放微调（`-100%`～`+100%`）；支持 `爱丽丝风格` / `默认说明文` 通知文风切换。 |
+| **登录地址与浏览器** | `AliceUID_LoginUrl` 填写外网可访问地址（反代需转发 `/nikke/`）；`AliceUID_EnableEmailLogin` 默认关闭；`CookieHelperDownloadMode` 控制扩展默认下载通道（本机穿透优先 / CDN 镜像优先），`CookieHelperStoreUrl` 可配置商店直达链接。 |
+| **外置图库与媒体代理** | `AliceUID_PicMirror` 支持图床直连与国内 CDN 镜像测速拉取外置背景、字体与 SP 立绘（`AliceUID_UseSpecialArt`）；`AliceUID_MediaProxy` / `MediaProxyMode` 为公告视频封面与原图提供独立代理出口。 |
+| **卡片外观与主题策略** | 全局主题支持 `random` / `dark` / `light` 与 `ThemeRandomStrategy`（`纯随机` / `交替` / `昼夜`）；支持 `GlassStrength`（背景模糊）、`CardBlur`（面板模糊）、`CardTransparency`（透明度 0~100）、`ResourceSmartFocus`（YuNet 人脸居中）、`WideArtScaleOffset`（大立绘微调）与 `NoticeStyle` 双文风。 |
+| **官方公告与自检** | `AliceUID_NewsPushEnabled`（默认开启，轮询间隔 `NewsPollMinutes` 默认 20 分钟）；`AliceUID_SelfCheckMode` 支持 `卡片模式`（默认）/ `转发模式` / `纯文本模式`。 |
 | **消息转发** | 帮助、图鉴、出刀、会战攻略、通用攻略、活动日历、登录链接、账号列表、签到异常名单与兑换码均可独立开关；NapCat 回执等待默认 30 秒（5–300 秒），未确认自动普通回退一次并暂停该通道转发 60 秒。 |
 | **社区与兑换码** | `AliceUID_CommunitySignTime` 默认 `08:33`；`AliceUID_EnableWriteOps` 默认关闭，开启后方可执行 CDK 兑换。 |
 | **公开数据库与 AI** | 支持首次启动、招募日历与周五 `02:33` 自动维护公开资料；`AliceUID_AIQueryEnabled` 默认关闭。 |
