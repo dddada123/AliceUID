@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AliceUID Cookie 助手</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <img class="brand-icon" src="icons/icon48.png" alt="AliceUID">
+      <div class="brand-text">
+        <h1>AliceUID Cookie 助手</h1>
+        <p>仅提取 Blablalink 8 项白名单登录字段</p>
+      </div>
+      <span class="ver-pill" id="ext-version">v1.0.0</span>
+    </header>
+
+    <section class="panel cookie-state" id="cookie-state">
+      <div class="state-row">
+        <span class="dot" id="cookie-dot"></span>
+        <span class="state-label" id="cookie-label">正在检测 Blablalink 登录态…</span>
+      </div>
+      <div class="state-actions">
+        <button class="btn-link" id="open-blabla" type="button">前往 Blablalink 官网 ↗</button>
+        <button class="btn-link" id="recheck-cookie" type="button">重新检测</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="field-head">
+        <label for="target-input">专属登录链接或 8 位短匹配码</label>
+        <span class="auto-badge" id="auto-badge" hidden>已识别登录页</span>
+      </div>
+      <input
+        id="target-input"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="粘贴 https://.../nikke/i/... 或短码如 K7M9-P4X2"
+      >
+
+      <div class="origin-row" id="origin-row" hidden>
+        <label for="saved-origin">已记住的 Bot 服务器</label>
+        <div class="origin-controls">
+          <select id="saved-origin" aria-label="已记住的 Bot 服务器"></select>
+          <button class="btn-mini" id="forget-origin" type="button" title="移除当前选中的服务器记录">移除</button>
+        </div>
+      </div>
+
+      <p class="sub-hint" id="parse-hint">打开 QQ 返回的登录页会自动识别，也可直接粘贴完整链接；记住 Bot 后可仅输入 8 位短匹配码。</p>
+    </section>
+
+    <section class="panel confirm-card" id="confirm-card" hidden>
+      <div class="confirm-title">请核对绑定目标</div>
+      <div class="kv"><span>目标服务器</span><strong id="meta-origin">-</strong></div>
+      <div class="kv"><span>绑定区服</span><strong id="meta-area">-</strong></div>
+      <div class="kv"><span>操作类型</span><strong id="meta-type">-</strong></div>
+      <div class="kv"><span>剩余有效期</span><strong id="meta-ttl">-</strong></div>
+      <div class="warn-box" id="http-warn" hidden>
+        当前目标为非本机明文 HTTP 地址，Cookie 传输未加密，请确认该 Bot 服务器可信。
+      </div>
+      <div class="warn-box" id="ver-warn" hidden></div>
+    </section>
+
+    <div class="status" id="status" hidden></div>
+
+    <div class="actions">
+      <button class="btn primary" id="main-btn" type="button" disabled>授权并核对目标会话</button>
+      <button class="btn ghost" id="copy-cookie-btn" type="button" disabled>仅复制当前站点 Cookie（兜底）</button>
+    </div>
+
+    <footer class="footer">
+      绝不静默上传 · 仅在点击确认后发送至您指定的 AliceUID Bot
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

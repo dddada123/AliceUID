@@ -1,6 +1,24 @@
 ﻿# CHANGELOG
 
-当前版本 **1.4.20**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.4.21**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.3.09` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.4.21 · 内置 MV3 浏览器 Cookie 助手、8 位短匹配码、登录页重构与邮箱登录开关（2026-12-13）
+
+- **内置 MV3 浏览器 Cookie 助手（Chrome / Edge 通用，兼容 Edge 商店规范）**：
+  - 在 `AliceUID/assets/cookie_helper/` 与成品包 `AliceUID/assets/aliceuid-cookie-helper.zip`（约 58 KB）提供纯原生 Manifest V3 扩展（复用 `ICON.png` 4 尺寸图标，含 `PRIVACY.md` 与 `README.md`）。
+  - 仅声明 `https://*.blablalink.com/*` 固定权限，目标 Bot 域名经 `optional_host_permissions` 按需单域名授权；严格过滤 `cookie_import.py` 白名单 8 字段并输出标准 Netscape 7 列格式（含 `expirationDate`），绝不静默上传，非本机 HTTP 强警告。
+  - 支持三种匹配方式：① 自动识别已打开的 `/nikke/i/{token}` 登录页；② 粘贴专属登录链接；③ 记住目标 Bot 域名后直接输入 8 位短匹配码（如 `K7M9-P4X2`）；内置「仅复制当前站点 Cookie」兜底。
+- **后端短匹配码与双通道扩展分发**：
+  - `nikke_login/session.py` 新增 8 位去歧义短匹配码与 `ext_submitted` 标记（防止已开网页 `pagehide` 信标误杀扩展校验）；
+  - `nikke_login/routes.py` 新增 `GET /nikke/cookie-helper/download`（穿透节点直下）、`POST /nikke/api/ext/session`（脱敏预检 + 单 IP 频控）与 `POST /nikke/api/ext/cookie`，并复用 `pic_sync.py` 镜像体系自动拼装 GitHub CDN 加速下载链接；
+  - 新增后台配置 `AliceUID_CookieHelperDownloadMode`（默认本机穿透优先，可切 CDN 镜像优先）与 `AliceUID_CookieHelperStoreUrl`（可选商店链接）。
+- **群聊双轨 Cookie 引导与登录页体验重构**：
+  - `nikke_login/commands.py` 在登录转发消息中独立发送 8 位短匹配码节点，并保留 `Get cookies.txt Clean` 通用插件方案作为双轨兜底；
+  - `templates/login.html` 为「导入Cookie」添加柔和 `推荐` 角标、新增一键跳转 `https://www.blablalink.com/` 按钮与浏览器助手安装弹窗；将 `.cookie-editor` 压缩至 `96px` 并将文件上传收进同行触发器、首次切 Tab 不弹冗余状态栏，基本消除切换跳变。
+- **邮箱验证码登录改为后台可控开关（默认关闭）**：
+  - 新增 GsCore 后台配置 `AliceUID_EnableEmailLogin`（默认 `False`，注明当前调用官方验证码大概率异常基本不可用）；关闭时前端隐藏邮箱 Tab，后端接口同步拦截。
 
 ---
 

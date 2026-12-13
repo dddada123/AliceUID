@@ -9,6 +9,27 @@ from typing import Dict, Optional
 
 from .browser import LoginResult
 
+_PAIR_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+_PAIR_LENGTH = 8
+
+
+def normalize_pair_code(raw: str) -> str:
+    compact = "".join(ch for ch in str(raw or "").strip().upper() if ch not in ("-", " ", "\t", "\r", "\n"))
+    if len(compact) == _PAIR_LENGTH and all(ch in _PAIR_ALPHABET for ch in compact):
+        return compact
+    return ""
+
+
+def format_pair_code(raw: str) -> str:
+    norm = normalize_pair_code(raw)
+    if not norm:
+        return ""
+    return f"{norm[:4]}-{norm[4:]}"
+
+
+def _new_pair_code() -> str:
+    return "".join(secrets.choice(_PAIR_ALPHABET) for _ in range(_PAIR_LENGTH))
+
 
 @dataclass
 class LoginSession:
@@ -50,6 +71,8 @@ class LoginSession:
     code_deadline: float = 0
     resend_at: float = 0
     heartbeat_at: float = field(default_factory=time.time)
+    pair_code: str = ""
+    ext_submitted: bool = False
 
     def cancel(self):
         self.browser_preparing = False
@@ -80,6 +103,14 @@ class LoginSession:
 class SessionStore:
     def __init__(self):
         self._data: Dict[str, LoginSession] = {}
+        self._pair_codes: Dict[str, str] = {}
+
+    def _allocate_pair_code(self) -> str:
+        for _ in range(32):
+            code = _new_pair_code()
+            if code not in self._pair_codes:
+                return code
+        return _new_pair_code()
 
     def create(self, user_id: str, bot_id: str, group_id: Optional[str], *, area_id: int, ttl: int = 600) -> LoginSession:
         self.cleanup()
@@ -89,8 +120,18 @@ class SessionStore:
         for token in [k for k, v in self._data.items() if v.user_id == user_id and v.bot_id == bot_id]:
             self.delete(token)
         token = secrets.token_urlsafe(18)
-        session = LoginSession(token=token, user_id=user_id, bot_id=bot_id, group_id=group_id, area_id=area_id, ttl=max(60, int(ttl)))
+        pair_code = self._allocate_pair_code()
+        session = LoginSession(
+            token=token,
+            user_id=user_id,
+            bot_id=bot_id,
+            group_id=group_id,
+            area_id=area_id,
+            ttl=max(60, int(ttl)),
+            pair_code=pair_code,
+        )
         self._data[token] = session
+        self._pair_codes[pair_code] = token
         return session
 
     def active(self, user_id: str, bot_id: str) -> Optional[LoginSession]:
@@ -106,6 +147,24 @@ class SessionStore:
             return None
         return session
 
+    def resolve(self, token_or_code: str) -> Optional[LoginSession]:
+        raw = str(token_or_code or "").strip()
+        if not raw:
+            return None
+        session = self.get(raw)
+        if session is not None:
+            return session
+        norm = normalize_pair_code(raw)
+        if not norm:
+            return None
+        mapped = self._pair_codes.get(norm)
+        if not mapped:
+            return None
+        session = self.get(mapped)
+        if session is None:
+            self._pair_codes.pop(norm, None)
+        return session
+
     def clear_owner(self, user_id: str, bot_id: str):
         for token in [key for key, value in self._data.items()
                       if value.user_id == user_id and value.bot_id == bot_id]:
@@ -114,6 +173,8 @@ class SessionStore:
     def delete(self, token: str):
         session = self._data.pop(token, None)
         if session:
+            if session.pair_code and self._pair_codes.get(session.pair_code) == token:
+                self._pair_codes.pop(session.pair_code, None)
             session.cancel()
 
     def cleanup(self):

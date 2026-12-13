@@ -19,7 +19,16 @@ from ..nikke_api.client import NikkeClient, REGIONS
 from ..nikke_config.config import AliceUIDConfig
 from ..nikke_user.models import AliceBind
 from ..nikke_user.service import BindingPersistenceError, bind_summary, is_master, save_login, set_public
+from . import session as _session_mod
 from .session import sessions
+
+
+def _pair_code_text(sess) -> str:
+    raw = str(getattr(sess, "pair_code", "") or "")
+    fn = getattr(_session_mod, "format_pair_code", None)
+    if callable(fn):
+        return fn(raw)
+    return f"{raw[:4]}-{raw[4:]}" if len(raw) == 8 else ""
 from .expiry import expiry_notice
 from .transport import external_base, require_https, LoginAddressError
 from .regions import REGION_ALIASES, REGION_HELP, selected_role
@@ -95,7 +104,7 @@ async def nikke_login_cmd(bot: Bot, ev: Event):
         await _send_login_link(bot,
             f"[AliceUID·账号绑定]\n已有「{REGIONS[active.area_id].label}」登录正在处理，请继续原链接完成验证：\n{url}\n"
             "本次未更换区服；完成或超时后再重新选择。",
-            url, ev=ev,
+            url, pair_code=_pair_code_text(active), ev=ev,
         )
         return
     base_url = get_base_url()
@@ -104,17 +113,19 @@ async def nikke_login_cmd(bot: Bot, ev: Event):
     session.completion_target = (bot, ev)
     session.mode = "cookie" if AliceUIDConfig.get_config("AliceUID_LoginMode").data == "cookie" else "password"
     url = f"{base_url}/nikke/i/{session.token}"
+    pair_code = _pair_code_text(session)
     text = (
         f"[AliceUID·账号绑定]\n区服：{REGIONS[area_id].label}\n"
         f"请在{ttl // 60}分钟内打开下一条链接，登录账号或导入Cookie。\n"
         f"{url}\n\n"
+        "已安装 AliceUID 浏览器助手并记住本 Bot 后，可直接复制下方短匹配码快速验证。\n"
         "仅绑定所选区服，不自动换区。\n"
         "登录后加密保存Cookie，请勿在聊天中发送密码。\n"
-        "链接仅供本人使用，请勿转发；请不要使用其他人的链接。\n"
+        "链接与短匹配码仅供本人使用，请勿转发；请不要使用其他人的链接。\n"
         "如有拼图验证，按页面提示完成。\n" + expiry_notice()
     )
 
-    await _send_login_link(bot, text, url, ev=ev)
+    await _send_login_link(bot, text, url, pair_code=pair_code, ev=ev)
     asyncio.create_task(_notify_login(bot, ev, session.token))
 
 
@@ -131,7 +142,10 @@ async def nikke_relogin_cmd(bot: Bot, ev: Event):
     active = sessions.active(ev.user_id, ev.bot_id)
     if active is not None:
         url = f"{get_base_url()}/nikke/i/{active.token}"
-        await _send_login_link(bot, f"已有登录正在处理，请继续原链接：\n{url}", url, ev=ev)
+        await _send_login_link(
+            bot, f"已有登录正在处理，请继续原链接：\n{url}",
+            url, pair_code=_pair_code_text(active), ev=ev,
+        )
         return
     base_url = get_base_url()
     ttl = int(AliceUIDConfig.get_config("AliceUID_LoginTTL").data or 600)
@@ -140,32 +154,41 @@ async def nikke_relogin_cmd(bot: Bot, ev: Event):
     session.completion_target = (bot, ev)
     session.mode = "cookie" if AliceUIDConfig.get_config("AliceUID_LoginMode").data == "cookie" else "password"
     url = f"{base_url}/nikke/i/{session.token}"
+    pair_code = _pair_code_text(session)
     method = "导入新Cookie" if AliceUIDConfig.get_config("AliceUID_LoginMode").data == "cookie" else "登录原blablalink账号或导入其Cookie"
     text = (f"[AliceUID·重新登录]\n区服：{REGIONS[bind.area_id].label}\n请在{ttl // 60}分钟内打开链接，{method}：\n{url}\n"
-            "仅更新本人同账号同区服的Cookie；失败保留原绑定。链接仅供本人使用，请勿转发。\n"
+            "已安装 AliceUID 浏览器助手并记住本 Bot 后，也可直接复制下方短匹配码一键更新。\n"
+            "仅更新本人同账号同区服的Cookie；失败保留原绑定。链接与短匹配码仅供本人使用，请勿转发。\n"
             "同号更新后将自动尝试延续已开启的自动签到与自动兑换码；收菜提醒需按需重新开启，每日预算不会重置。")
-    await _send_login_link(bot, text, url, ev=ev)
+    await _send_login_link(bot, text, url, pair_code=pair_code, ev=ev)
     asyncio.create_task(_notify_login(bot, ev, session.token))
 
 
-async def _send_login_link(bot, text, url, *, ev=None):
+async def _send_login_link(bot, text, url, *, pair_code="", ev=None):
     from ..nikke_message import send_with_forward
     qr_enabled = bool(AliceUIDConfig.get_config("AliceUID_LoginQRCode").data)
     qr_png = _make_qr_png(url) if qr_enabled else None
-    # URL is an independent node for QQ Select All/Copy; no duplicate embedded URL.
+    # URL & pair code are independent nodes for QQ Select All/Copy; no duplicate embedded URL.
     explanation = "\n".join(line.strip() for line in text.replace(url, "").splitlines() if line.strip())
     content = [MessageSegment.text(explanation), MessageSegment.text(url)]
+    if pair_code:
+        content.append(MessageSegment.text(pair_code))
     if qr_png:
         content.append(MessageSegment.image(qr_png))
     content.append(MessageSegment.text(
-        '可选：使用Cookie登录\n'
-        '如使用账号密码登录，无需安装扩展。\n'
+        '推荐：使用 Cookie 登录（与本地浏览器共享登录态，更持久）\n'
+        '如使用账号密码登录，无需安装扩展。\n\n'
+        '【方式一：AliceUID 浏览器助手（推荐 · 自动提取免手动复制）】\n'
+        '1. 打开上方登录链接，切到“导入Cookie”，点击下载/安装内置浏览器助手（支持电脑版 Chrome / Edge）。\n'
+        '2. 打开 https://www.blablalink.com/ 登录自己的账号后，点击浏览器右上角助手图标。\n'
+        '3. 助手会自动识别已打开的登录页，也可直接粘贴上方专属链接（记住本 Bot 后可直接贴上方短匹配码）一键完成绑定。\n\n'
+        '【方式二：通用兜底 · Get cookies.txt Clean（已装过可直接用）】\n'
         '1. 安装 Get cookies.txt Clean：\n'
         'https://chromewebstore.google.com/detail/get-cookiestxt-clean/ahmnmhfbokciafffnknlekllgcnafnie\n'
         '2. 安装后打开 https://www.blablalink.com/ 并登录自己的账号。\n'
         '3. 点击浏览器中的扩展，复制当前站点Cookie，或导出cookies.txt。\n'
-        '4. 回到上方Bot登录链接，选择“导入Cookie”，粘贴或选择导出的文件。\n'
-        'Cookie请只在登录网页中录入，不要发到群里。'))
+        '4. 回到上方Bot登录链接，选择“导入Cookie”，粘贴或选择导出的文件。\n\n'
+        'Cookie请只在登录网页或浏览器助手中录入，不要发到群里。'))
     return await send_with_forward(bot, ev, content,
                                    config_key='AliceUID_LoginForward')
 

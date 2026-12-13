@@ -11,9 +11,10 @@ import secrets
 import math
 import time
 import re
+from collections import deque
 from pathlib import Path
 from typing import Optional
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 from fastapi import Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -31,7 +32,7 @@ from ..nikke_user.service import BindingPersistenceError, save_login
 from ..nikke_user.models import AliceBind
 from .regions import selected_role
 from .browser import CaptchaChallenge, LoginError, login
-from .session import sessions
+from .session import format_pair_code, sessions
 from .expiry import expiry_notice
 from ..nikke_permissions.runtime import get_policy
 from .email_flow import cooldown, valid_email, email_login_available, EMAIL_LOGIN_NOTICE
@@ -120,6 +121,7 @@ class ModePayload(BaseModel):
     token: str
     mode: str
     generation: Optional[int] = None
+    beacon: bool = False
 
 
 class CaptchaPayload(BaseModel):
@@ -140,6 +142,160 @@ class CookiePayload(BaseModel):
     token: str
     cookie: str = Field(repr=False)
     generation: int
+
+
+class ExtSessionPayload(BaseModel):
+    token: str = ""
+    code: str = ""
+
+
+class ExtCookiePayload(BaseModel):
+    token: str = ""
+    code: str = ""
+    cookie: str = Field(repr=False)
+
+
+COOKIE_HELPER_FILENAME = "aliceuid-cookie-helper.zip"
+COOKIE_HELPER_RAW_URL = (
+    "https://raw.githubusercontent.com/dddada123/AliceUID/main/assets/aliceuid-cookie-helper.zip"
+)
+COOKIE_HELPER_MIN_VERSION = "1.0.0"
+
+
+class _ExtMissLimiter:
+    """In-memory per-IP sliding window for failed extension session lookups."""
+
+    def __init__(self, limit: int = 15, window_seconds: float = 60.0):
+        self.limit = limit
+        self.window = window_seconds
+        self._hits: dict[str, deque[float]] = {}
+
+    def _prune(self, key: str, now: float) -> deque[float]:
+        bucket = self._hits.get(key)
+        if bucket is None:
+            bucket = deque()
+            self._hits[key] = bucket
+        cutoff = now - self.window
+        while bucket and bucket[0] <= cutoff:
+            bucket.popleft()
+        if not bucket:
+            self._hits.pop(key, None)
+        return bucket
+
+    def blocked(self, ip: str, *, now: Optional[float] = None) -> bool:
+        t = time.monotonic() if now is None else now
+        bucket = self._prune(ip or "unknown", t)
+        return len(bucket) >= self.limit
+
+    def record_miss(self, ip: str, *, now: Optional[float] = None) -> None:
+        t = time.monotonic() if now is None else now
+        key = ip or "unknown"
+        bucket = self._hits.setdefault(key, deque())
+        cutoff = t - self.window
+        while bucket and bucket[0] <= cutoff:
+            bucket.popleft()
+        bucket.append(t)
+        if len(self._hits) > 2048:
+            for k in list(self._hits):
+                self._prune(k, t)
+
+
+_ext_miss_limiter = _ExtMissLimiter()
+
+
+def _client_ip(request: Optional[Request]) -> str:
+    client = getattr(request, "client", None)
+    host = getattr(client, "host", "") if client is not None else ""
+    return str(host or "unknown")
+
+
+def _cookie_helper_zip_path() -> Path:
+    return Path(__file__).resolve().parents[2] / "assets" / COOKIE_HELPER_FILENAME
+
+
+def _sanitize_store_url(raw: str) -> str:
+    val = str(raw or "").strip()
+    if not val:
+        return ""
+    try:
+        parsed = urlparse(val)
+    except Exception:
+        return ""
+    if parsed.scheme != "https" or not parsed.netloc:
+        return ""
+    return val
+
+
+def _cookie_helper_urls() -> dict[str, str]:
+    default_nodes = ("gh-proxy.com", "hk.gh-proxy.com", "gh.dpik.top", "edgeone.gh-proxy.com")
+    default_map = {
+        "gh-proxy.com (推荐)": "gh-proxy.com",
+        "智能测速国内镜像 (国内免梯推荐)": "auto",
+        "hk.gh-proxy.com": "hk.gh-proxy.com",
+        "gh.dpik.top": "gh.dpik.top",
+        "edgeone.gh-proxy.com": "edgeone.gh-proxy.com",
+        "Github 原生拉取 (海外/代理专用)": "direct",
+    }
+    try:
+        from ..nikke_resource import pic_sync
+        mirror_map = pic_sync.MIRROR_OPTION_MAP
+        mirror_nodes = pic_sync.MIRROR_NODES
+        best_cache = pic_sync._BEST_NODE_CACHE
+        best_ttl = pic_sync._BEST_NODE_TTL
+    except Exception:
+        mirror_map = default_map
+        mirror_nodes = default_nodes
+        best_cache = None
+        best_ttl = 1800.0
+
+    local_url = "/nikke/cookie-helper/download"
+    raw_url = COOKIE_HELPER_RAW_URL
+    try:
+        mirror_choice = str(AliceUIDConfig.get_config("AliceUID_PicMirror").data or "")
+    except Exception:
+        mirror_choice = "gh-proxy.com (推荐)"
+    mirror_mode = mirror_map.get(mirror_choice, mirror_nodes[0])
+    if mirror_mode == "direct":
+        cdn_node = "GitHub 原生"
+        cdn_url = raw_url
+    elif mirror_mode == "auto":
+        node = best_cache[0] if best_cache and (time.monotonic() - best_cache[1] < best_ttl) else mirror_nodes[0]
+        cdn_node = node
+        cdn_url = f"https://{node}/{raw_url}"
+    else:
+        cdn_node = mirror_mode
+        cdn_url = f"https://{mirror_mode}/{raw_url}"
+
+    try:
+        dl_mode = str(AliceUIDConfig.get_config("AliceUID_CookieHelperDownloadMode").data or "")
+    except Exception:
+        dl_mode = "本机穿透优先（推荐）"
+    try:
+        store_raw = str(AliceUIDConfig.get_config("AliceUID_CookieHelperStoreUrl").data or "")
+    except Exception:
+        store_raw = ""
+    store_url = _sanitize_store_url(store_raw)
+
+    if store_url:
+        primary_mode = "store"
+        primary_url = store_url
+    elif dl_mode == "CDN镜像优先":
+        primary_mode = "cdn"
+        primary_url = cdn_url
+    else:
+        primary_mode = "local"
+        primary_url = local_url
+
+    return {
+        "local_url": local_url,
+        "raw_url": raw_url,
+        "cdn_url": cdn_url,
+        "cdn_node": cdn_node,
+        "store_url": store_url,
+        "primary_mode": primary_mode,
+        "primary_url": primary_url,
+        "local_available": "true" if _cookie_helper_zip_path().is_file() else "false",
+    }
 
 
 def _resolve_login_mode() -> str:
@@ -174,21 +330,50 @@ def _choose_login_bg_url(mode: str) -> str:
     return ""
 
 
-def _render(token: str, area_label: str, ttl: int) -> str:
+def _render(token: str, area_label: str, ttl: int, *, pair_code: str = "") -> str:
     text = TEMPLATE.read_text(encoding="utf-8")
     mode = "cookie" if AliceUIDConfig.get_config("AliceUID_LoginMode").data == "cookie" else "browser"
     login_mode = _resolve_login_mode()
     bg_url = _choose_login_bg_url(login_mode)
     bg_style = f"url('{bg_url}') center/cover no-repeat fixed" if bg_url else ""
     theme_class = "theme-light" if login_mode == "day" else "theme-dark"
+    email_ok = email_login_available()
+    if not pair_code:
+        session = sessions.get(token)
+        if session and session.pair_code:
+            pair_code = format_pair_code(session.pair_code)
+    helper = _cookie_helper_urls()
     return (text.replace("{{TOKEN}}", html.escape(token)).replace("{{REGION}}", html.escape(area_label))
             .replace("{{TTL}}", str(ttl // 60)).replace("{{MODE}}", mode).replace('{{COMMAND_PREFIX}}', command_prefix())
             .replace('{{LOGIN_THEME_CLASS}}', theme_class)
             .replace('{{LOGIN_BG_STYLE}}', bg_style)
-            .replace('{{EMAIL_LOGIN_AVAILABLE}}', 'true' if email_login_available() else 'false')
-            .replace('{{EMAIL_TAB_DISABLED}}', '' if email_login_available() else 'disabled aria-disabled="true"')
-            .replace('{{EMAIL_NOTICE_HIDDEN}}', 'hidden' if email_login_available() else '')
-            .replace('{{EMAIL_LOGIN_NOTICE}}', html.escape(EMAIL_LOGIN_NOTICE)))
+            .replace('{{PAIR_CODE}}', html.escape(pair_code))
+            .replace('{{EMAIL_LOGIN_AVAILABLE}}', 'true' if email_ok else 'false')
+            .replace('{{EMAIL_TAB_DISABLED}}', '' if email_ok else 'disabled aria-disabled="true"')
+            .replace('{{EMAIL_TAB_HIDDEN}}', '' if email_ok else 'hidden')
+            .replace('{{EMAIL_NOTICE_HIDDEN}}', 'hidden')
+            .replace('{{EMAIL_LOGIN_NOTICE}}', html.escape(EMAIL_LOGIN_NOTICE))
+            .replace('{{HELPER_PRIMARY_MODE}}', html.escape(helper['primary_mode']))
+            .replace('{{HELPER_PRIMARY_URL}}', html.escape(helper['primary_url']))
+            .replace('{{HELPER_LOCAL_URL}}', html.escape(helper['local_url']))
+            .replace('{{HELPER_CDN_URL}}', html.escape(helper['cdn_url']))
+            .replace('{{HELPER_CDN_NODE}}', html.escape(helper['cdn_node']))
+            .replace('{{HELPER_RAW_URL}}', html.escape(helper['raw_url']))
+            .replace('{{HELPER_STORE_URL}}', html.escape(helper['store_url']))
+            .replace('{{HELPER_LOCAL_AVAILABLE}}', helper['local_available']))
+
+
+@app.get("/nikke/cookie-helper/download")
+async def nikke_cookie_helper_download():
+    path = _cookie_helper_zip_path()
+    if not path.is_file():
+        return JSONResponse({"ok": False, "msg": "未找到内置浏览器助手压缩包"}, status_code=404)
+    return FileResponse(
+        path,
+        media_type="application/zip",
+        filename=COOKIE_HELPER_FILENAME,
+        headers={"Cache-Control": "no-cache"},
+    )
 
 
 @app.get("/nikke/login-bg/{mode}/{filename}")
@@ -227,7 +412,10 @@ async def nikke_login_page(token: str):
             "</body></html>",
             status_code=410,
         )
-    return HTMLResponse(_render(token, REGIONS[session.area_id].label, session.ttl), headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+    return HTMLResponse(
+        _render(token, REGIONS[session.area_id].label, session.ttl, pair_code=format_pair_code(session.pair_code)),
+        headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
+    )
 
 
 @app.post("/nikke/api/login")
@@ -283,7 +471,10 @@ async def nikke_api_mode(payload: ModePayload):
         return JSONResponse({"ok": False, "msg": "登录方式已更新", "generation": session.generation})
     if session.status == "success":
         return JSONResponse({"ok": False, "msg": "已完成绑定"})
+    if payload.mode == "cancel" and payload.beacon and session.ext_submitted and session.status == "logging_in":
+        return JSONResponse({"ok": True, "generation": session.generation, "mode": session.mode})
     session.cancel()
+    session.ext_submitted = False
     if payload.mode != "cancel":
         session.mode = payload.mode
     session.status = "created"
@@ -557,6 +748,7 @@ async def nikke_api_status(payload: TokenPayload):
         "uid": session.uid,
         "area": session.area_label,
         "relogin": bool(session.replace_revision),
+        "ext_submitted": bool(session.ext_submitted),
         "expiry_hint": expiry_notice(session.cookie_expire) if session.status == 'success' else '',
     }
     if session.status == 'success' and session.replace_revision:
@@ -661,6 +853,7 @@ async def nikke_api_cookie(payload: CookiePayload):
             return JSONResponse({"ok":False,"msg":"未找到可用于Blablalink的game_openid / game_token，请重新导出当前站点。"})
         session.cancel()
         session.mode = 'cookie'
+        session.ext_submitted = False
         session.status = 'logging_in'
         session.operation_started_at = session.heartbeat_at = time.time()
         session.error = ''
@@ -668,6 +861,74 @@ async def nikke_api_cookie(payload: CookiePayload):
         return JSONResponse({"ok":True,"generation":session.generation})
     finally:
         payload.cookie = ''
+
+
+@app.post("/nikke/api/ext/session")
+async def nikke_api_ext_session(payload: ExtSessionPayload, request: Request):
+    ip = _client_ip(request)
+    if _ext_miss_limiter.blocked(ip):
+        return JSONResponse({"ok": False, "msg": "查询过于频繁，请稍后再试"}, status_code=429)
+    key = (payload.token or payload.code or "").strip()
+    session = sessions.resolve(key)
+    if not session:
+        _ext_miss_limiter.record_miss(ip)
+        return JSONResponse({"ok": False, "msg": "登录会话已失效或匹配码无效"}, status_code=410)
+    if not _owner_allowed(session):
+        return _denied()
+    if session.area_id not in REGIONS:
+        return JSONResponse({"ok": False, "msg": "绑定区服无效，请重新获取链接"}, status_code=400)
+    ttl_left = max(0, int(session.created_at + session.ttl - time.time()))
+    return JSONResponse({
+        "ok": True,
+        "token": session.token,
+        "pair_code": format_pair_code(session.pair_code),
+        "area_label": REGIONS[session.area_id].label,
+        "relogin": bool(session.replace_revision),
+        "status": session.status,
+        "ttl_left": ttl_left,
+        "min_ext_version": COOKIE_HELPER_MIN_VERSION,
+    })
+
+
+@app.post("/nikke/api/ext/cookie")
+async def nikke_api_ext_cookie(payload: ExtCookiePayload, request: Request):
+    try:
+        ip = _client_ip(request)
+        if _ext_miss_limiter.blocked(ip):
+            return JSONResponse({"ok": False, "msg": "请求过于频繁，请稍后再试"}, status_code=429)
+        key = (payload.token or payload.code or "").strip()
+        session = sessions.resolve(key)
+        if not session:
+            _ext_miss_limiter.record_miss(ip)
+            return JSONResponse({"ok": False, "msg": "登录会话已失效或匹配码无效"}, status_code=410)
+        if not _owner_allowed(session):
+            return _denied()
+        if session.status not in ("created", "failed") or session.area_id not in REGIONS:
+            return JSONResponse({"ok": False, "msg": "链接正在使用或已完成"})
+        initial_generation = session.generation
+        existing = await AliceBind.get_bind(session.user_id, session.bot_id)
+        if not _owner_allowed(session):
+            return _denied()
+        if _binding_blocks(session, existing):
+            return JSONResponse({"ok": False, "msg": "已有绑定或绑定已变化，不会自动覆盖"})
+        if sessions.get(session.token) is not session or session.generation != initial_generation or session.status not in ("created", "failed"):
+            return JSONResponse({"ok": False, "msg": "登录状态已更新"})
+        try:
+            cred = credentials_from_cookie(payload.cookie, 0)
+        except CookieInputError as exc:
+            return JSONResponse({"ok": False, "msg": str(exc)})
+        if cred is None:
+            return JSONResponse({"ok": False, "msg": "未找到可用于Blablalink的game_openid / game_token，请确认已登录官网。"})
+        session.cancel()
+        session.mode = "cookie"
+        session.ext_submitted = True
+        session.status = "logging_in"
+        session.operation_started_at = session.heartbeat_at = time.time()
+        session.error = ""
+        session.task = asyncio.create_task(_run_cookie(session.token, session.generation, cred))
+        return JSONResponse({"ok": True, "token": session.token, "generation": session.generation})
+    finally:
+        payload.cookie = ""
 
 
 class CookieLoginError(ValueError):

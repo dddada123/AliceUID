@@ -13,13 +13,19 @@ from urllib.parse import urlsplit
 EMAIL_FORM = "#loginCodeForm"
 EMAIL_ACCOUNT = "#loginCodeForm_account"
 EMAIL_CODE = '#loginCodeForm input[placeholder="電郵驗證碼"]'
-EMAIL_LOGIN_AVAILABLE = True
-EMAIL_LOGIN_NOTICE = '暂时不开放邮箱验证码登录接口，故障排查中。'
+EMAIL_LOGIN_AVAILABLE: bool | None = None
+EMAIL_LOGIN_NOTICE = '邮箱验证码登录默认已关闭（当前调用官方验证码大概率异常，基本不可用），请使用导入Cookie或账号密码登录。'
 
 
-def email_login_available():
-    """Release gate; retain the complete adapter while the failure is investigated."""
-    return EMAIL_LOGIN_AVAILABLE
+def email_login_available() -> bool:
+    """Read GsCore config `AliceUID_EnableEmailLogin` (default False), honoring explicit test override."""
+    if EMAIL_LOGIN_AVAILABLE is not None:
+        return bool(EMAIL_LOGIN_AVAILABLE)
+    try:
+        from ..nikke_config.config import AliceUIDConfig
+        return bool(AliceUIDConfig.get_config("AliceUID_EnableEmailLogin").data)
+    except Exception:
+        return False
 
 
 class EmailCooldown:

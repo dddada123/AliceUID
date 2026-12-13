@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://github.com/Genshin-bots/gsuid_core"><img src="https://img.shields.io/badge/Framework-GsCore-8A2BE2?style=flat-square" alt="Framework: GsCore"></a>
   <a href="https://github.com/dddada123/AliceUID/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License: MIT"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.4.20-ff69b4?style=flat-square" alt="Version: 1.4.20"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.4.21-ff69b4?style=flat-square" alt="Version: 1.4.21"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-%E2%89%A53.10-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python: ≥3.10"></a>
   <a href="https://github.com/dddada123/AliceUID/stargazers"><img src="https://img.shields.io/github/stars/dddada123/AliceUID?style=flat-square" alt="GitHub Stars"></a>
 </p>
@@ -37,7 +37,10 @@
 
 ---
 
-> **当前版本：1.4.20**
+> **当前版本：1.4.21**
+>
+> - **内置 MV3 浏览器 Cookie 助手与短匹配码登录**：随仓提供兼容 Chrome / Edge 商店规范的 `AliceUID Cookie 助手`（`assets/aliceuid-cookie-helper.zip`，支持本机穿透直下、CDN 加速镜像与可选商店链接），支持自动识别已开登录页、粘贴专属链接或记住 Bot 后输入 8 位短匹配码一键提取 8 项白名单字段绑定；群聊 Cookie 引导同步保留 `Get cookies.txt Clean` 通用兜底。
+> - **登录页无跳变重构与邮箱登录开关**：登录页「导入Cookie」增加 `推荐` 角标、直达 Blablalink 官网按钮与紧凑 `96px` 输入区消除切换跳变；新增 GsCore 后台开关 `AliceUID_EnableEmailLogin`（默认关闭）。
 >
 > - **全新 Bento 视觉体系与亮暗双主题精调**：全面升级 `nk信息`（Bento v3 非对称名片）、横/纵版角色练度卡（支持亮色图标 90% 深灰反色与低扩散白外发光、通透玻璃衬底）及 `nk出刀` 双列「龙傲天 / 活菩萨」榜单；拆分 `nk卡片`（主力妮姬）与 `nk图鉴`（含灰阶未解锁角色）。
 > - **Blablalink 通用攻略查询与官网活动日历**：无需登录即可查询 `nk<角色/别名/关键词>攻略`、`nk攻略查询`（支持翻页、默认双气泡 20 条与 120 秒 `nk查询1~20` 点选，与角色歧义/拼写相近候选共用点选路由）、`nk会战攻略` 与高还原 `nk日历`，全面迁移至 GsCore 内置原生渲染引擎。
