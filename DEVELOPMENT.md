@@ -137,11 +137,11 @@
 - 任何可见排版、字段或主题变更必须同步递增对应 `render_version` / `STYLE_VERSION` / `CACHE_VERSION`。
 
 ### 4.3 全局主题随机策略（`AliceUID_ThemeRandomStrategy`）
-- 仅在主题处于随机模式时生效，固定亮/暗设置不受影响：
-  - `纯随机`（默认）：兼容旧版随机亮暗。
-  - `交替`：任务内亮/暗轮替发出，双槽缓存互不串色。
-  - `昼夜`：按北京时间 `06:00~17:59` 亮色、`18:00~05:59` 暗色。
-- 完整兼容角色练度卡的 `关闭随机` / `横版随机` / `纵版随机` / `全部随机`（宽/窄版式与明暗策略协同）及个人突袭独立开关（`AliceUID_SoloCardTheme`）。
+- 仅在主题处于随机模式时生效，固定亮/暗/官方设置不受影响：
+  - `纯随机`（默认）：在 `light` / `dark` / `official` 三者间随机。
+  - `交替`：任务内按 `light → dark → official` 三态轮替发出，三套独立缓存槽互不串图。
+  - `昼夜`：按北京时间 `06:00~17:59` 在 `light` 与 `official` 之间随机（单次请求任务内锁定同一槽防错位）、`18:00~05:59` 自动 `dark`。
+- 完整兼容角色练度卡的 `关闭随机` / `横版随机` / `纵版随机` / `全部随机`（宽/窄版式 × 亮/暗/官方三主题协同）及个人突袭独立开关（`AliceUID_SoloCardTheme`）。
 
 ### 4.4 生产卡片规格与缓存指纹汇总
 
@@ -266,13 +266,13 @@ Core资源根/AliceUID/
 | **权限名单** | `AliceUID_MasterQQ` | ListStr | `[]` | 主人 QQ 标记名单（不提升 Core pm） |
 | | `AliceUID_GroupWhitelist` / `Blacklist` | ListStr | `[]` | 群黑白名单（冲突拒绝保存） |
 | | `AliceUID_UserWhitelist` / `Blacklist` | ListStr | `[]` | 用户黑白名单（Bot 主亦受限） |
-| **卡片外观与图库** | `AliceUID_CardTheme` | Str | `random` | 全局卡片主题（`random` / `dark` / `light`） |
-| | `AliceUID_ThemeRandomStrategy` | Str | `纯随机` | `纯随机` / `交替` / `昼夜`（06–18 亮） |
-| | `AliceUID_CharacterCardStyle` | Str | `横版亮色` | 横/纵版 × 亮/暗（兼容旧英文值迁移） |
+| **卡片外观与图库** | `AliceUID_CardTheme` | Str | `random` | 全局卡片主题（`random` / `dark` / `light` / `official`） |
+| | `AliceUID_ThemeRandomStrategy` | Str | `纯随机` | `纯随机`（三主题）/ `交替`（三态轮替）/ `昼夜`（06–18 亮色与官方随机） |
+| | `AliceUID_CharacterCardStyle` | Str | `横版亮色` | 横/纵版 × 亮/暗/官方（兼容旧英文值迁移） |
 | | `AliceUID_CharacterRandomTheme` | Str | `关闭随机` | `关闭随机` / `横版随机` / `纵版随机` / `全部随机` |
 | | `AliceUID_WideArtScaleOffset` | Str | `"0"` | 横版大立绘缩放微调（`-100%`～`+100%`） |
 | | `AliceUID_NoticeStyle` | Str | `爱丽丝风格` | `爱丽丝风格` / `默认说明文` |
-| | `AliceUID_SoloCardTheme` | Str | `dark` | 个人突袭独立主题（`dark` / `light` / `random`） |
+| | `AliceUID_SoloCardTheme` | Str | `dark` | 个人突袭独立主题（`dark` / `light` / `official` / `random`） |
 | | `AliceUID_CardLanguage` | Str | `zh-CN` | 卡片文字语言（`zh-CN` / `zh-TW`） |
 | | `AliceUID_CardFont` | Str | `AaZongYiYuan-2.ttf` | 优先读取外置 `resource/formts/` |
 | | `AliceUID_GlassStrength` | Int | `0` | 背景高斯模糊强度（0–100，默认清晰原图） |

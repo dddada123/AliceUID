@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://github.com/Genshin-bots/gsuid_core"><img src="https://img.shields.io/badge/Framework-GsCore-8A2BE2?style=flat-square" alt="Framework: GsCore"></a>
   <a href="https://github.com/dddada123/AliceUID/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License: MIT"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.5.01-ff69b4?style=flat-square" alt="Version: 1.5.01"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.5.02-ff69b4?style=flat-square" alt="Version: 1.5.02"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-%E2%89%A53.10-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python: ≥3.10"></a>
   <a href="https://github.com/dddada123/AliceUID/stargazers"><img src="https://img.shields.io/github/stars/dddada123/AliceUID?style=flat-square" alt="GitHub Stars"></a>
 </p>
@@ -219,7 +219,7 @@ Bot 主可在 GsCore WebUI 调整以下配置（修改 Core 插件前缀或开�
 | **游戏查询速度 / 风控策略** | `AliceUID_PanelRiskStrategy`：高速（1 秒）/ 中速（推荐，默认 2 秒）/ 缓速（5 秒），三档均串行；个人突袭、签到、兑换与数据库独立控制。 |
 | **登录地址与浏览器** | `AliceUID_LoginUrl` 填写外网可访问地址（反代需转发 `/nikke/`）；`AliceUID_EnableEmailLogin` 默认关闭；`CookieHelperDownloadMode` 控制扩展默认下载通道（本机穿透优先 / CDN 镜像优先），`CookieHelperStoreUrl` 可配置商店直达链接。 |
 | **外置图库与媒体代理** | `AliceUID_PicMirror` 支持图床直连与国内 CDN 镜像测速拉取外置背景、字体与 SP 立绘（`AliceUID_UseSpecialArt`）；`AliceUID_MediaProxy` / `MediaProxyMode` 为公告视频封面与原图提供独立代理出口。 |
-| **卡片外观与主题策略** | 全局主题支持 `random` / `dark` / `light` 与 `ThemeRandomStrategy`（`纯随机` / `交替` / `昼夜`）；支持 `GlassStrength`（背景模糊）、`CardBlur`（面板模糊）、`CardTransparency`（透明度 0~100）、`ResourceSmartFocus`（YuNet 人脸居中）、`WideArtScaleOffset`（大立绘微调）与 `NoticeStyle` 双文风。 |
+| **卡片外观与主题策略** | 全局主题支持 `random` / `dark` / `light` / `official` 与 `ThemeRandomStrategy`（`纯随机` 三主题随机 / `交替` 亮→暗→官方轮替 / `昼夜` 06–18 亮色与官方随机、18–06 暗色）；支持 `GlassStrength`（背景模糊）、`CardBlur`（面板模糊）、`CardTransparency`（透明度 0~100）、`ResourceSmartFocus`（YuNet 人脸居中）、`WideArtScaleOffset`（大立绘微调）与 `NoticeStyle` 双文风。 |
 | **官方公告与自检** | `AliceUID_NewsPushEnabled`（默认开启，轮询间隔 `NewsPollMinutes` 默认 20 分钟）；`AliceUID_SelfCheckMode` 支持 `卡片模式`（默认）/ `转发模式` / `纯文本模式`。 |
 | **消息转发** | 帮助、图鉴、出刀、会战攻略、通用攻略、活动日历、登录链接、账号列表、签到异常名单与兑换码均可独立开关；NapCat 回执等待默认 30 秒（5–300 秒），未确认自动普通回退一次并暂停该通道转发 60 秒。 |
 | **社区与兑换码** | `AliceUID_CommunitySignTime` 默认 `08:33`；`AliceUID_EnableWriteOps` 默认关闭，开启后方可执行 CDK 兑换。 |

@@ -10,9 +10,12 @@ import threading
 from weakref import WeakKeyDictionary
 
 THEME_RANDOM_STRATEGIES = ('纯随机', '交替', '昼夜')
+RANDOM_THEMES = ('light', 'dark', 'official')
+_DAY_LIGHT_THEMES = ('light', 'official')
 _ALT_LOCK = threading.Lock()
 _ALT_NEXT = 'light'
 _TASK_ALT_THEME: WeakKeyDictionary = WeakKeyDictionary()
+_TASK_DAY_THEME: WeakKeyDictionary = WeakKeyDictionary()
 _BJ_TZ = timezone(timedelta(hours=8))
 
 
@@ -30,8 +33,22 @@ def get_theme_random_strategy() -> str:
 
 
 def _day_night_theme(now: datetime | None = None) -> str:
+    import random
     dt = now.astimezone(_BJ_TZ) if now is not None else datetime.now(_BJ_TZ)
-    return 'light' if 6 <= dt.hour < 18 else 'dark'
+    if not (6 <= dt.hour < 18):
+        return 'dark'
+    if now is not None:
+        return random.choice(_DAY_LIGHT_THEMES)
+    try:
+        task = asyncio.current_task()
+    except RuntimeError:
+        task = None
+    if task is not None and task in _TASK_DAY_THEME:
+        return _TASK_DAY_THEME[task]
+    chosen = random.choice(_DAY_LIGHT_THEMES)
+    if task is not None:
+        _TASK_DAY_THEME[task] = chosen
+    return chosen
 
 
 def _next_alternating_theme() -> str:
@@ -44,8 +61,8 @@ def _next_alternating_theme() -> str:
         return _TASK_ALT_THEME[task]
     global _ALT_NEXT
     with _ALT_LOCK:
-        cur = _ALT_NEXT
-        _ALT_NEXT = 'dark' if cur == 'light' else 'light'
+        cur = _ALT_NEXT if _ALT_NEXT in RANDOM_THEMES else RANDOM_THEMES[0]
+        _ALT_NEXT = RANDOM_THEMES[(RANDOM_THEMES.index(cur) + 1) % len(RANDOM_THEMES)]
     if task is not None:
         _TASK_ALT_THEME[task] = cur
     return cur
@@ -58,7 +75,7 @@ def resolve_random_color(*, strategy: str | None = None, now: datetime | None = 
         return _day_night_theme(now)
     if strat == '交替':
         return _next_alternating_theme()
-    return random.choice(('light', 'dark'))
+    return random.choice(RANDOM_THEMES)
 
 
 def get_card_theme(theme: str | None = None, default: str = 'random') -> str:
@@ -71,7 +88,7 @@ def get_card_theme(theme: str | None = None, default: str = 'random') -> str:
 
 
 def get_card_theme_mode(default='random'):
-    """Stable cache identity; resolves concrete light/dark under 交替/昼夜 so dual caches work."""
+    """Stable cache identity; resolves concrete theme under 交替/昼夜 so per-theme caches work."""
     raw = _configured('AliceUID_CardTheme', ('light', 'dark', 'official', 'random'), default if default in ('light', 'dark', 'official', 'random') else 'random')
     if raw == 'random':
         strat = get_theme_random_strategy()
@@ -198,8 +215,6 @@ def resolve_character_presentation(style=None, theme=None):
             color = mode.get('resolved_color') or resolve_random_color()
     if theme in ('light', 'dark', 'official'):
         color = theme
-        if color == 'official' and style is None:
-            layout = 'wide'
     elif theme == 'random':
         color = resolve_random_color()
     return layout, color
