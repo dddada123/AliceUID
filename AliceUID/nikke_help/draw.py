@@ -57,8 +57,8 @@ def build_help_context(permission: int = 6, *, login_mode='browser') -> dict:
             {'command': f'{p}会战血量 [刷新]', 'description': '查看联盟当前阶段与 BOSS 血量'},
         ]},
         {'title': '个人查询', 'tag': '本人面板与公开工具', 'description': '指挥官名片、角色练度、图鉴、练度导出、活动日历与别名查询。', 'items': [
-            {'command': f'{p}信息 / 名片 [刷新]', 'description': '展示或快速刷新指挥官名片、战役爬塔与主推立绘'},
-            {'command': f'{p}[刷新]<角色>面板 / 练度', 'description': '查看或刷新指定角色立绘、装备与技能练度'},
+            {'command': f'{p}信息 / 名片 [官方/亮色/暗色] [刷新]', 'description': '展示或刷新指挥官名片、战役爬塔与主推立绘'},
+            {'command': f'{p}[刷新]<角色>面板 / 练度 [主题]', 'description': '查看或刷新指定角色立绘、装备与技能练度（支持官方/亮/暗）'},
             {'command': f'{p}卡片 / 阵容卡片', 'description': '生成主力妮姬卡片（任一技能 ≥ Lv.7）'},
             {'command': f'{p}图鉴 / 妮姬图鉴', 'description': '生成全量图鉴（含灰阶未解锁妮姬展示）'},
             {'command': f'{p}刷新面板', 'description': '全量刷新本人资料与全部角色练度并出图'},
@@ -67,7 +67,7 @@ def build_help_context(permission: int = 6, *, login_mode='browser') -> dict:
             {'command': f'{p}<角色>别名查询', 'description': '查询角色官方名称与可用别名（无需登录）'},
         ]},
         {'title': '收菜与个人突袭', 'tag': '本人助手', 'description': '前哨基地收菜提醒与个人突袭智能配队推荐。', 'items': [
-            {'command': f'{p}资源查询 [刷新]', 'description': '查看本人收菜进度与 90%/满仓预计时间，每 5 分钟可查询一次'},
+            {'command': f'{p}资源查询 / 资源 / 保管箱 [紧凑/详细] [主题] [刷新]', 'description': '查看收菜进度与 90%/满仓预估（支持官方/亮/暗，每5分可查）'},
             {'command': f'{p}开启/关闭收菜提醒 / 收菜提醒状态', 'description': '开关当前会话收菜提醒或查进度（连两晚满仓自动暂停）'},
             {'command': f'{p}收菜免打扰 00:00-08:00', 'description': '设置收菜免打扰时段（北京时间，输入关闭取消）'},
             {'command': f'{p}个人突袭推荐[属性][刷新] [主题]', 'description': '实验性：按火/水/风/电/铁生成或重算配队（亮/暗/随机）'},

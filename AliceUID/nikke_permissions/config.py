@@ -192,7 +192,7 @@ def ValidatedStringConfig(config_name, CONFIG_PATH, config_list, *, legacy_path=
                     if key == 'AliceUID_ForwardReceiptSeconds':
                         if type(value) is not int or not 5 <= value <= 300:
                             return False
-                    if key == 'AliceUID_SoloCardTheme' and value not in ('light','dark','random'):
+                    if key == 'AliceUID_SoloCardTheme' and value not in ('light','dark','official','random'):
                         return False
                     if key == 'AliceUID_CardFont':
                         from ..nikke_render.fonts import font_options

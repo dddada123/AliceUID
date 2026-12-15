@@ -45,7 +45,7 @@ def icon_effect(source, theme='light', maxed=False, *, light_glow=False):
         px, py = round(w / 4), round(h / 4)
         size = (w + 2 * px, h + 2 * py)
         mask = Image.new('L', size)
-        if light_glow and theme == 'light':
+        if light_glow and theme in ('light', 'official'):
             mask.paste(icon.getchannel('A'), (px, py))
             color = (255, 255, 255)
             radius = min(w, h) * 0.015
@@ -73,7 +73,7 @@ def prepare_light_icon(source, theme='light', *, maxed=False):
     """Return (foreground_uri, shadow_uri) with 90% gray inversion + tight white glow on light theme."""
     if not source:
         return source, None
-    if theme == 'light':
+    if theme in ('light', 'official'):
         return invert_icon_light(source), icon_effect(source, theme, maxed, light_glow=True)
     return source, icon_effect(source, theme, maxed)
 

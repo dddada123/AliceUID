@@ -57,7 +57,9 @@ def _parse_self_check_args(raw_text: str, default_mode: str) -> tuple[str, str |
         mode = '卡片模式'
 
     theme = None
-    if '亮色' in text:
+    if '官方' in text:
+        theme = 'official'
+    elif '亮色' in text:
         theme = 'light'
     elif '暗色' in text:
         theme = 'dark'

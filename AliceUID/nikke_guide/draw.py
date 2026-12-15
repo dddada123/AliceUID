@@ -257,6 +257,9 @@ def render_guide_html(
     loc_title = localize_html(title, language=resolved_lang)
     loc_author = localize_html(author_name, language=resolved_lang)
     loc_cat = localize_html(category_label, language=resolved_lang)
+    base_theme = 'light' if resolved_theme == 'official' else resolved_theme
+    from ..nikke_render.theme import official_diag_uris
+    diag_dark, diag_light = official_diag_uris() if resolved_theme == 'official' else ('', '')
     ctx = {
         'title': loc_title,
         'body_html': body_html,
@@ -268,7 +271,10 @@ def render_guide_html(
         'qr_uri': _qr_data_uri(post_url),
         'published_text': _format_published(published_on),
         'card_theme': resolved_theme,
-        'palette': v2_theme_tokens(None, resolved_theme)['palette'],
+        'base_theme': base_theme,
+        'official_diag_dark_uri': diag_dark,
+        'official_diag_light_uri': diag_light,
+        'palette': v2_theme_tokens(None, base_theme)['palette'],
         'html_lang': resolved_lang,
         'translated_from': translated_from,
         'font_family': 'MiSans',

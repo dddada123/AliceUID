@@ -25,12 +25,12 @@ class Selection:
 
 def parse_selection(text):
     text = re.sub(r'\s+', '', text or '')
-    tokens = re.findall(r'燃烧|水冷|风压|电击|铁甲|刷新|亮色|暗色|随机|[火水风电铁]', text)
+    tokens = re.findall(r'燃烧|水冷|风压|电击|铁甲|刷新|官方|亮色|暗色|随机|[火水风电铁]', text)
     if ''.join(tokens) != text:
         raise ValueError('未知参数')
     modes = [ALIASES[t] for t in tokens if t in ALIASES]
-    themes = [{'亮色': 'light', '暗色': 'dark', '随机': 'random'}[t]
-              for t in tokens if t in ('亮色', '暗色', '随机')]
+    themes = [{'官方': 'official', '亮色': 'light', '暗色': 'dark', '随机': 'random'}[t]
+              for t in tokens if t in ('官方', '亮色', '暗色', '随机')]
     if len(modes) > 1 or len(themes) > 1 or tokens.count('刷新') > 1:
         raise ValueError('参数重复')
     return Selection(modes[0] if modes else 'default', '刷新' in tokens,

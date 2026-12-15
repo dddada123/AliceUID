@@ -1,6 +1,20 @@
 ﻿# CHANGELOG
 
-当前版本 **1.5.0**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.4.22` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.4.22_20261213.md`](assets/doc_backup/CHANGELOG_v1.4.22_20261213.md) 与 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.5.01**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.4.22` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.4.22_20261213.md`](assets/doc_backup/CHANGELOG_v1.4.22_20261213.md) 与 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.5.01 · `NIKKE_OFFICIAL` 官方战术 HUD 主题接入与体验优化（2026-12-15）
+
+### 1. 正式接入 `NIKKE_OFFICIAL`（方舟通透战术 HUD 主题）
+- **配置与背景复用**：`AliceUID_CardTheme` 新增 `official`、`AliceUID_CharacterCardStyle` 新增 `横版官方`（默认值保留不变）；横版/竖版背景直接复用 `aliceuid_pic/landscape/day` 与 `portrait/day` 目录。
+- **全家族卡片全链路联动**：新增共享 `templates/nikke_official_v3.css`（严格 `pytakumi` 原生兼容，无网格衬底、通透冷白玻璃 + 浅冷银灰金属槽 + 克制单锚点半透深炭/电光蓝玻璃），全面覆盖 **横版/纵版角色练度（含别名与 `纵版官方`）、指挥官名片（主推纯白小图标防黑叠黑）、资源查询（紧凑圆环与详细网格双布局 + 原生 `dark` 深海发光圆环）、主力与图鉴、联盟出刀、会战 BOSS 血量、个人突袭推荐（实质亮色官方主题）、官网活动日历、帮助卡片、插件自检、角色别名查询及攻略公告长图**。
+
+### 2. 高频体验优化与问题修复
+- **单次指令临时切换主题**：`nk信息`、`nk<角色>练度/面板`、`nk资源查询`、`nk个人突袭推荐`、`nk自检` 均支持末尾追加 `[官方 / 亮色 / 暗色]` 临时切主题，自动复用本地快照缓存秒出图且绝不串图。
+- **高频简写别名**：`nk资源查询` 新增 `nk资源` / `nk保管箱` 简写指令。
+- **对齐与同步**：`nk信息` 补齐对齐全局 `glass_strength` 背景模糊设置；`nk帮助` 与 `nk自检` 同步补充新主题与别名展示。
+- **公告/攻略长图多余空行修复**：修复 Blablalink 官方帖含 `<div><br></div>`、连续空段或末尾空行在 `pytakumi` 中被放大为双倍/四倍空行导致长图无故拉长的问题（折叠规范为紧凑定高分段 `.post-gap` 并去除首尾空段）。
 
 ---
 

@@ -21,7 +21,7 @@ from .background_sources import get_background_provider
 MAX_PIXELS = 24_000_000
 CROSSFADE = 128
 SEAM_BLUR = 8
-_PREFIXES = {'dark': '暗色背景', 'light': '亮色背景'}
+_PREFIXES = {'dark': '暗色背景', 'light': '亮色背景', 'official': '亮色背景'}
 _EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp'}
 Chooser = Callable[[Sequence[Path]], Path]
 
@@ -96,6 +96,8 @@ def wallpaper_scene(width: int, height: int, theme: str = 'dark',
     contain three. No full-scene cache, network, original-file writes, or font
     changes are involved.
     """
+    if theme == 'official':
+        theme = 'light'
     _validate(width, height, theme)
     paths = _sources(theme)
     choose = chooser if chooser is not None else random.choice

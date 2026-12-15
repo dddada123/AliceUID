@@ -5,10 +5,14 @@
 <style>
 {% include 'alice_v2_tokens.css' %}
 {% include 'guide_post_v2.css' %}
+{% if card_theme == 'official' %}
+{% include 'nikke_official_v3.css' %}
+{% endif %}
 </style>
 </head>
 <body style="font-family: '{{ font_family or 'MiSans' }}', 'MiSans', sans-serif;">
-  <div class="guide-root guide-root-{{ card_theme or 'light' }}">
+  {% set gt = base_theme or ('light' if card_theme == 'official' else card_theme) or 'light' %}
+  <div class="guide-root guide-root-{{ gt }}{% if card_theme == 'official' %} guide-official{% endif %}">
     <div class="guide-shell">
       <div class="guide-header">
         {% if hero_art %}

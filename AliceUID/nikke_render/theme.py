@@ -62,7 +62,7 @@ def resolve_random_color(*, strategy: str | None = None, now: datetime | None = 
 
 
 def get_card_theme(theme: str | None = None, default: str = 'random') -> str:
-    if theme in ('light', 'dark'):
+    if theme in ('light', 'dark', 'official'):
         return theme
     selected = theme if theme == 'random' else get_card_theme_mode(default)
     if selected == 'random':
@@ -72,7 +72,7 @@ def get_card_theme(theme: str | None = None, default: str = 'random') -> str:
 
 def get_card_theme_mode(default='random'):
     """Stable cache identity; resolves concrete light/dark under 交替/昼夜 so dual caches work."""
-    raw = _configured('AliceUID_CardTheme', ('light', 'dark', 'random'), default if default in ('light', 'dark', 'random') else 'random')
+    raw = _configured('AliceUID_CardTheme', ('light', 'dark', 'official', 'random'), default if default in ('light', 'dark', 'official', 'random') else 'random')
     if raw == 'random':
         strat = get_theme_random_strategy()
         if strat == '昼夜':
@@ -80,6 +80,18 @@ def get_card_theme_mode(default='random'):
         if strat == '交替':
             return _next_alternating_theme()
     return raw
+
+
+_COMMAND_THEME_TOKENS = {
+    '官方': 'official',
+    '亮色': 'light',
+    '暗色': 'dark',
+}
+
+
+def parse_theme_token(token: str | None) -> str | None:
+    """Map single-command theme suffix ('官方'/'亮色'/'暗色') to internal theme key."""
+    return _COMMAND_THEME_TOKENS.get(str(token or '').strip())
 
 
 def get_card_style(style: str | None = None) -> str:
@@ -94,18 +106,22 @@ def card_theme(theme: str | None = None) -> dict:
     return dict(resolved['theme'], card_theme=resolved['card_theme'])
 
 
-CHARACTER_THEMES = ('纵版亮色', '纵版暗色', '横版亮色', '横版暗色')
+CHARACTER_THEMES = ('纵版亮色', '纵版暗色', '横版亮色', '横版暗色', '横版官方', '纵版官方')
 LEGACY_STYLE_MAP = {
     'compact_light': '纵版亮色',
     'compact_dark': '纵版暗色',
+    'compact_official': '纵版官方',
     'wide_light': '横版亮色',
     'wide_dark': '横版暗色',
+    'wide_official': '横版官方',
 }
 STYLE_LAYOUT_THEME = {
     '纵版亮色': ('compact', 'light'),
     '纵版暗色': ('compact', 'dark'),
+    '纵版官方': ('compact', 'official'),
     '横版亮色': ('wide', 'light'),
     '横版暗色': ('wide', 'dark'),
+    '横版官方': ('wide', 'official'),
 }
 CHARACTER_RANDOM_MODES = ('关闭随机', '横版随机', '纵版随机', '全部随机')
 LEGACY_RANDOM_MAP = {
@@ -180,8 +196,10 @@ def resolve_character_presentation(style=None, theme=None):
         else:  # 全部随机
             layout = random.choice(('wide', 'compact'))
             color = mode.get('resolved_color') or resolve_random_color()
-    if theme in ('light', 'dark'):
+    if theme in ('light', 'dark', 'official'):
         color = theme
+        if color == 'official' and style is None:
+            layout = 'wide'
     elif theme == 'random':
         color = resolve_random_color()
     return layout, color
@@ -261,6 +279,8 @@ MAX_SCENE_PIXELS = 20_000_000
 
 def page_scrim(theme: str = 'light', transparency: int | None = None) -> str:
     """Full-page scrim gradient alpha tied to AliceUID_CardTransparency."""
+    if theme == 'official':
+        return 'rgba(232,240,250,0.08)'
     from .glass_settings import get_card_transparency, valid_transparency
     level = transparency if valid_transparency(transparency) else get_card_transparency()
     alpha = _scale_alpha(PAGE_SCRIM_BASE_ALPHA, level)
@@ -296,6 +316,21 @@ def v2_theme_tokens(element_key: str | None = None, theme: str = 'light', *, tra
 
 
 @lru_cache(maxsize=1)
+def official_diag_uris() -> tuple[str, str]:
+    """Cached subtle 45-deg tactical stripe PNG data URIs for NIKKE_OFFICIAL v3."""
+    from PIL import Image, ImageDraw
+    def _build(rgba: tuple[int, int, int, int]) -> str:
+        im = Image.new('RGBA', (24, 24), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(im)
+        for offset in range(-24, 48, 6):
+            draw.line((offset, 24, offset + 24, 0), fill=rgba, width=1)
+        buf = io.BytesIO()
+        im.save(buf, format='PNG')
+        return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode('ascii')
+    return _build((140, 205, 255, 11)), _build((255, 255, 255, 14))
+
+
+@lru_cache(maxsize=1)
 def light_texture_uri() -> str:
     """Tiny deterministic abstract texture; no downloaded material."""
     from PIL import Image
@@ -326,7 +361,7 @@ def apply_theme(context: dict, theme: str | None = None, *, scene_width=1000, sc
     from .glass_settings import capture_glass, blur_radius
     from ..nikke_commands import command_prefix
     context = capture_glass(context)
-    theme = theme if theme in ('light', 'dark') else get_card_theme()
+    theme = theme if theme in ('light', 'dark', 'official') else get_card_theme()
     dark = theme == 'dark'
     tokens = dict(page='#141c28' if dark else '#e9eef4',
                   ink='#f1f5fc' if dark else '#182536',
@@ -380,8 +415,13 @@ def apply_theme(context: dict, theme: str | None = None, *, scene_width=1000, sc
         photo_uri = image_uri(scene)
     else:
         photo_uri = ''
+    if theme == 'official':
+        diag_dark, diag_light = official_diag_uris()
+    else:
+        diag_dark, diag_light = '', ''
     return dict(context, command_prefix=command_prefix(), card_theme=theme, theme=tokens, texture_uri=tokens['texture_uri'],
                 frost_scene_uri=photo_uri, frost_panel_uri='',
+                official_diag_dark_uri=diag_dark, official_diag_light_uri=diag_light,
                 background_source=bg_source, background_scene_width=scene_width, background_scene_height=scene_height)
 
 

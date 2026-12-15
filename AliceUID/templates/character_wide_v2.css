@@ -7,12 +7,12 @@ html,body{width:1280px;height:820px;overflow:hidden}
 }
 .stage-scrim{
   position:absolute;inset:0;
-  background:{{ 'linear-gradient(180deg, rgba(242,247,255,0.18) 0%, rgba(242,247,255,0.0) 26%, rgba(235,242,252,0.0) 70%, rgba(230,238,248,0.34) 100%)' if card_theme=='light' else 'linear-gradient(180deg, rgba(5,12,24,0.30) 0%, rgba(5,12,24,0.04) 26%, rgba(5,12,24,0.04) 70%, rgba(4,10,20,0.46) 100%)' }};
+  background:{{ 'linear-gradient(180deg, rgba(242,247,255,0.18) 0%, rgba(242,247,255,0.0) 26%, rgba(235,242,252,0.0) 70%, rgba(230,238,248,0.34) 100%)' if card_theme!='dark' else 'linear-gradient(180deg, rgba(5,12,24,0.30) 0%, rgba(5,12,24,0.04) 26%, rgba(5,12,24,0.04) 70%, rgba(4,10,20,0.46) 100%)' }};
   z-index:0;pointer-events:none;
 }
 .panel-ambient{
   position:absolute;inset:0;
-  background:{{ 'linear-gradient(90deg, rgba(240,246,255,0.0) 0%, rgba(240,246,255,0.0) 34%, rgba(240,246,255,0.14) 52%, rgba(240,246,255,0.24) 100%)' if card_theme=='light' else 'linear-gradient(90deg, rgba(4,10,20,0.0) 0%, rgba(4,10,20,0.0) 34%, rgba(4,10,20,0.22) 52%, rgba(4,10,20,0.36) 100%)' }};
+  background:{{ 'linear-gradient(90deg, rgba(240,246,255,0.0) 0%, rgba(240,246,255,0.0) 34%, rgba(240,246,255,0.14) 52%, rgba(240,246,255,0.24) 100%)' if card_theme!='dark' else 'linear-gradient(90deg, rgba(4,10,20,0.0) 0%, rgba(4,10,20,0.0) 34%, rgba(4,10,20,0.22) 52%, rgba(4,10,20,0.36) 100%)' }};
   z-index:0;pointer-events:none;
 }
 .stage-archive-tag{
@@ -20,15 +20,15 @@ html,body{width:1280px;height:820px;overflow:hidden}
   display:flex;align-items:center;gap:8px;
   font-size:10px;font-weight:800;letter-spacing:2.2px;
   color:{{ palette.stage_tag }};z-index:1;
-  text-shadow:{{ '0 0 2px rgba(255,255,255,0.95), 0 0 5px rgba(242,247,255,0.85)' if card_theme=='light' else '0 1px 2px rgba(4,10,20,0.88), 0 0 4px rgba(4,10,20,0.65)' }};
+  text-shadow:{{ '0 0 2px rgba(255,255,255,0.95), 0 0 5px rgba(242,247,255,0.85)' if card_theme!='dark' else '0 1px 2px rgba(4,10,20,0.88), 0 0 4px rgba(4,10,20,0.65)' }};
 }
 .stage-archive-dot{
   width:7px;height:7px;border-radius:50%;background:{{ element_accent }};
-  box-shadow:{{ '0 0 2px rgba(255,255,255,0.92), 0 0 4px rgba(242,247,255,0.80)' if card_theme=='light' else '0 1px 2px rgba(4,10,20,0.80), 0 0 4px rgba(4,10,20,0.55)' }};
+  box-shadow:{{ '0 0 2px rgba(255,255,255,0.92), 0 0 4px rgba(242,247,255,0.80)' if card_theme!='dark' else '0 1px 2px rgba(4,10,20,0.80), 0 0 4px rgba(4,10,20,0.55)' }};
 }
 .stage-corp-watermark{
   position:absolute;left:22px;top:52px;width:116px;height:116px;
-  opacity:{{ '0.13' if card_theme=='light' else '0.18' }};
+  opacity:{{ '0.13' if card_theme!='dark' else '0.18' }};
   z-index:1;pointer-events:none;
 }
 .stage-corp-watermark img{width:100%;height:100%;object-fit:contain}
@@ -118,14 +118,14 @@ html,body{width:1280px;height:820px;overflow:hidden}
   font-size:10px;font-weight:700;color:{{ palette.muted }};
 }
 .agg-pill.gold{
-  background:{{ 'rgba(212,148,26,0.14)' if card_theme=='light' else 'rgba(246,196,88,0.16)' }};
-  border-color:{{ 'rgba(212,148,26,0.36)' if card_theme=='light' else 'rgba(246,196,88,0.36)' }};
-  color:{{ '#9B6406' if card_theme=='light' else '#FFD982' }};
+  background:{{ 'rgba(212,148,26,0.14)' if card_theme!='dark' else 'rgba(246,196,88,0.16)' }};
+  border-color:{{ 'rgba(212,148,26,0.36)' if card_theme!='dark' else 'rgba(246,196,88,0.36)' }};
+  color:{{ '#9B6406' if card_theme!='dark' else '#FFD982' }};
 }
 .agg-pill.blue{
-  background:{{ 'rgba(37,99,235,0.12)' if card_theme=='light' else 'rgba(96,165,250,0.16)' }};
-  border-color:{{ 'rgba(37,99,235,0.34)' if card_theme=='light' else 'rgba(96,165,250,0.38)' }};
-  color:{{ '#1D4ED8' if card_theme=='light' else '#93C5FD' }};
+  background:{{ 'rgba(37,99,235,0.12)' if card_theme!='dark' else 'rgba(96,165,250,0.16)' }};
+  border-color:{{ 'rgba(37,99,235,0.34)' if card_theme!='dark' else 'rgba(96,165,250,0.38)' }};
+  color:{{ '#1D4ED8' if card_theme!='dark' else '#93C5FD' }};
 }
 
 .agg-list-single{display:flex;flex-direction:column;gap:8px;flex:1;justify-content:center}

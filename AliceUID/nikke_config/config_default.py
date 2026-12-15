@@ -122,13 +122,13 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
 
     # 卡片外观
     'AliceUID_CardTheme': GsStrConfig(
-        "全局卡片主题", "默认random随机亮暗；dark暗色、light亮色。只在新渲染时随机，已有缓存图片直接复用，保留已有自定义值", "random", options=["dark", "light", "random"],
+        "全局卡片主题", "默认random随机亮暗；dark暗色、light亮色、official官方战术HUD（支持横版角色/名片/资源卡，其余卡片沿用亮色）。只在新渲染时生效，已有缓存直接复用，保留已有自定义值", "random", options=["dark", "light", "official", "random"],
     ),
     'AliceUID_ThemeRandomStrategy': GsStrConfig(
         "卡片主题随机策略", "纯随机=默认随机亮暗（兼容原策略）；交替=在亮色与暗色之间轮替发送；昼夜=北京时间 06:00~17:59 发送亮色、18:00~05:59 发送暗色。仅在主题处于随机模式时生效，已固定亮/暗的设置不变。", "纯随机", options=["纯随机", "交替", "昼夜"],
     ),
     'AliceUID_CharacterCardStyle': GsStrConfig(
-        "角色练度卡片主题", "默认横版亮色；可选横版亮色、横版暗色、纵版亮色、纵版暗色（兼容旧英文配置自动迁移）。", "横版亮色", options=["横版亮色", "横版暗色", "纵版亮色", "纵版暗色"],
+        "角色练度卡片主题", "默认横版亮色；可选横版亮色、横版暗色、横版官方、纵版亮色、纵版暗色、纵版官方（兼容旧英文配置自动迁移）。", "横版亮色", options=["横版亮色", "横版暗色", "横版官方", "纵版亮色", "纵版暗色", "纵版官方"],
     ),
     'AliceUID_CharacterRandomTheme': GsStrConfig(
         "角色练度卡随机主题", "关闭随机=使用上方固定样式；横版随机=横版亮暗随机；纵版随机=纵版亮暗随机；全部随机=四种全部随机。默认关闭随机，仅新渲染时选择，缓存命中直接复用。", "关闭随机", options=["关闭随机", "横版随机", "纵版随机", "全部随机"],
@@ -145,7 +145,7 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
         options=["爱丽丝风格", "默认说明文"],
     ),
     'AliceUID_SoloCardTheme': GsStrConfig(
-        "个人突袭推荐卡片主题（独立）", "只影响个人突袭推荐卡片，默认暗色；可选亮色或随机，不跟随其他卡片主题。查询时可用亮色/暗色/随机参数临时指定。毛玻璃强度仍使用全局设置。", "dark", options=["light","dark","random"],
+        "个人突袭推荐卡片主题（独立）", "只影响个人突袭推荐卡片，默认暗色；可选亮色、官方（实质亮色战术HUD）或随机，不跟随其他卡片主题。查询时可用官方/亮色/暗色/随机参数临时指定。", "dark", options=["light","dark","official","random"],
     ),
     'AliceUID_CardLanguage': GsStrConfig(
         "卡片文字语言", "只影响卡片显示；社区数据仍使用繁体中文读取。", "zh-CN", options=["zh-CN", "zh-TW"],

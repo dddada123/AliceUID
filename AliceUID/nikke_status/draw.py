@@ -258,14 +258,16 @@ def _resource_smart_focus_enabled() -> bool:
         return True
 
 
-def status_style_key(*, layout=None):
+def status_style_key(*, layout=None, theme=None):
     """Presentation changes invalidate the resource ready-image window too."""
     from ..nikke_render.cache import style_version
     from ..nikke_render.glass_settings import get_resource_card_layout
+    theme_mode = theme if theme in ('light', 'dark', 'official') else get_card_theme_mode()
     return dict(
         style_version(),
         resource_layout=get_resource_card_layout(layout),
         resource_smart_focus=_resource_smart_focus_enabled(),
+        card_theme_mode=theme_mode,
     )
 
 
@@ -304,9 +306,19 @@ def status_html(context, theme=None):
         boxes = _BOXES_DETAIL if resource_layout == '详细' else _BOXES_COMPACT
         context = apply_theme(context, resolved_theme, scene_width=730, scene_height=scene_h, boxes=boxes, dpi=render_dpi, smart_focus=_resource_smart_focus_enabled())
         color = context['card_theme']
-        accent = '#1565B4' if color == 'light' else '#6BC4FF'
-        palette = v2_theme_tokens('Water', color, transparency=context.get('card_transparency'))['palette']
-        lq = _liquid_resource_palette(color, palette)
+        is_official = (color == 'official')
+        ring_theme = 'dark' if is_official else color
+        accent = '#1565B4' if color in ('light', 'official') else '#6BC4FF'
+        palette = v2_theme_tokens('Water', 'light' if is_official else color, transparency=context.get('card_transparency'))['palette']
+        lq = _liquid_resource_palette('light' if is_official else color, palette)
+        from ..nikke_render.theme import official_diag_uris
+        if is_official:
+            diag_dark, diag_light = official_diag_uris()
+            context['official_diag_dark_uri'] = diag_dark
+            context['official_diag_light_uri'] = diag_light
+        else:
+            context['official_diag_dark_uri'] = ''
+            context['official_diag_light_uri'] = ''
         by_name = {}
         from .builder import compact_number
         from ..nikke_resource.media import media_path
@@ -339,56 +351,58 @@ def status_html(context, theme=None):
         context['font_family'] = 'MiSans'
         context['credit_timestamp'] = datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d·%H:%M')
         context['chevron_pattern_uri'] = _chevron_pattern_uri()
-        context['icon_region_uri'] = _micro_icon_uri('globe', lq['ink_soft'], 12, dpr)
-        context['icon_uid_uri'] = _micro_icon_uri('id', lq['ink_soft'], 12, dpr)
-        context['icon_battery_uri'] = _micro_icon_uri('battery', accent, 16, dpr)
+        context['icon_region_uri'] = _micro_icon_uri('globe', '#1278DC' if is_official else lq['ink_soft'], 12, dpr)
+        context['icon_uid_uri'] = _micro_icon_uri('id', '#1278DC' if is_official else lq['ink_soft'], 12, dpr)
+        context['icon_battery_uri'] = _micro_icon_uri('battery', '#36C8FF' if is_official else accent, 16, dpr)
 
         raw_color = str(context.get('storage_color') or '').lower()
+        dark_badge = (color == 'dark' or is_official)
+        est_full_default = '#DCE8F6' if is_official else lq['ink']
         if not context.get('storage_known'):
             context['storage_badge_text'] = '未知'
-            context['storage_badge_color'] = lq['muted']
-            context['storage_badge_bg'] = lq['est_glass_bg']
-            context['storage_badge_border'] = lq['est_glass_border']
+            context['storage_badge_color'] = '#B4CBE2' if is_official else lq['muted']
+            context['storage_badge_bg'] = 'rgba(255,255,255,0.08)' if is_official else lq['est_glass_bg']
+            context['storage_badge_border'] = 'rgba(110,200,255,0.28)' if is_official else lq['est_glass_border']
             context['storage_fill_gradient'] = accent
-            context['storage_ring_uri'] = _optical_ring_uri(0.0, (99, 200, 255), (29, 114, 210), color, size=ring_phys)
+            context['storage_ring_uri'] = _optical_ring_uri(0.0, (99, 200, 255), (29, 114, 210), ring_theme, size=ring_phys)
             context['ring_sub_text'] = '未知'
-            context['est_90_color'] = lq['ink']
-            context['est_full_color'] = lq['ink']
+            context['est_90_color'] = '#DCE8F6' if is_official else lq['ink']
+            context['est_full_color'] = est_full_default
         elif raw_color == '#d84b50':
-            c = '#D84B50' if color == 'light' else '#FF6E74'
+            c = '#FF6E74' if dark_badge else '#D84B50'
             context['storage_badge_text'] = '即将满仓'
             context['storage_badge_color'] = c
-            context['storage_badge_bg'] = 'rgba(216,75,80,0.12)' if color == 'light' else 'rgba(255,110,116,0.16)'
-            context['storage_badge_border'] = 'rgba(216,75,80,0.34)' if color == 'light' else 'rgba(255,110,116,0.40)'
+            context['storage_badge_bg'] = 'rgba(255,110,116,0.16)' if dark_badge else 'rgba(216,75,80,0.12)'
+            context['storage_badge_border'] = 'rgba(255,110,116,0.40)' if dark_badge else 'rgba(216,75,80,0.34)'
             context['storage_fill_gradient'] = 'linear-gradient(90deg, #D84B50, #FF7A7F)'
             pct = float(Decimal(context['storage_width']))
-            context['storage_ring_uri'] = _optical_ring_uri(pct, (255, 148, 152), (216, 67, 78), color, size=ring_phys)
+            context['storage_ring_uri'] = _optical_ring_uri(pct, (255, 148, 152), (216, 67, 78), ring_theme, size=ring_phys)
             context['ring_sub_text'] = '已满仓' if pct >= 100 else '即将满仓'
             context['est_90_color'] = c
             context['est_full_color'] = c
         elif raw_color == '#e39327':
-            c = '#C97810' if color == 'light' else '#F6B856'
+            c = '#F6B856' if dark_badge else '#C97810'
             context['storage_badge_text'] = '较高水位'
             context['storage_badge_color'] = c
-            context['storage_badge_bg'] = 'rgba(227,147,39,0.12)' if color == 'light' else 'rgba(246,184,86,0.16)'
-            context['storage_badge_border'] = 'rgba(227,147,39,0.32)' if color == 'light' else 'rgba(246,184,86,0.40)'
+            context['storage_badge_bg'] = 'rgba(246,184,86,0.16)' if dark_badge else 'rgba(227,147,39,0.12)'
+            context['storage_badge_border'] = 'rgba(246,184,86,0.40)' if dark_badge else 'rgba(227,147,39,0.32)'
             context['storage_fill_gradient'] = 'linear-gradient(90deg, #E39327, #F6C15C)'
             pct = float(Decimal(context['storage_width']))
-            context['storage_ring_uri'] = _optical_ring_uri(pct, (246, 193, 92), (227, 147, 39), color, size=ring_phys)
+            context['storage_ring_uri'] = _optical_ring_uri(pct, (246, 193, 92), (227, 147, 39), ring_theme, size=ring_phys)
             context['ring_sub_text'] = '较高水位'
             context['est_90_color'] = c
-            context['est_full_color'] = lq['ink']
+            context['est_full_color'] = est_full_default
         else:
             context['storage_badge_text'] = '充能中'
-            context['storage_badge_color'] = accent
-            context['storage_badge_bg'] = 'rgba(21,101,180,0.12)' if color == 'light' else 'rgba(107,196,255,0.14)'
-            context['storage_badge_border'] = 'rgba(21,101,180,0.32)' if color == 'light' else 'rgba(107,196,255,0.34)'
+            context['storage_badge_color'] = '#36C8FF' if is_official else accent
+            context['storage_badge_bg'] = 'rgba(107,196,255,0.14)' if dark_badge else 'rgba(21,101,180,0.12)'
+            context['storage_badge_border'] = 'rgba(107,196,255,0.34)' if dark_badge else 'rgba(21,101,180,0.32)'
             context['storage_fill_gradient'] = 'linear-gradient(90deg, #1E7AD4, #4CA5F5)'
             pct = float(Decimal(context['storage_width']))
-            context['storage_ring_uri'] = _optical_ring_uri(pct, (99, 200, 255), (29, 114, 210), color, size=ring_phys)
+            context['storage_ring_uri'] = _optical_ring_uri(pct, (99, 200, 255), (29, 114, 210), ring_theme, size=ring_phys)
             context['ring_sub_text'] = '充能中'
-            context['est_90_color'] = lq['ink']
-            context['est_full_color'] = lq['ink']
+            context['est_90_color'] = '#36C8FF' if is_official else lq['ink']
+            context['est_full_color'] = est_full_default
         return apply_font_html(ENV.get_template('status.html').render(**context), embed=False)
 
     height = max(760, 440 + 118 * len(context.get('bosses', [])))
@@ -399,20 +413,20 @@ def status_html(context, theme=None):
     return apply_font_html(ENV.get_template('status.html').render(**context), embed=False)
 
 
-async def draw_status(context, *, owner_key):
+async def draw_status(context, *, owner_key, theme=None):
     from ..nikke_render.render import render_html
     from ..nikke_render.language import get_card_language
     from ..nikke_render.fonts import resolve_font
     from ..nikke_render.glass_settings import capture_glass, get_resource_card_layout
     context = capture_glass(context)
-    mode = get_card_theme_mode()
+    mode = theme if theme in ('light', 'dark', 'official') else get_card_theme_mode()
     font = resolve_font()
     resource_layout = get_resource_card_layout(context.get('resource_layout')) if context.get('kind') == 'resources' else None
     stable = dict(
-        context, render_version='alice-v1406-sharp-1', theme_mode=mode,
+        context, render_version='alice-v1501-sharp-1', theme_mode=mode,
         language=get_card_language(), font=font.fingerprint, owner=owner_key,
     )
-    stable['presentation'] = status_style_key(layout=resource_layout)
+    stable['presentation'] = status_style_key(layout=resource_layout, theme=theme)
     key = hashlib.sha256(json.dumps(stable, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
     store = _resource_store() if context.get('kind') == 'resources' else None
     owner = hashlib.sha256(json.dumps(owner_key, sort_keys=True, default=str).encode()).hexdigest()

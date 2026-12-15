@@ -252,6 +252,7 @@ def build_calendar_context(
     resolved_theme = get_card_theme(theme, default='random')
     resolved_lang = language or get_card_language()
     themed = apply_theme({}, resolved_theme, scene_width=960, scene_height=2400)
+    base_theme = 'light' if resolved_theme == 'official' else resolved_theme
     return {
         'char_items': char_items,
         'skin_items': skin_items,
@@ -267,8 +268,11 @@ def build_calendar_context(
         'hero_art': _alice_icon_uri(),
         'app_version': VERSION,
         'card_theme': resolved_theme,
+        'base_theme': base_theme,
+        'official_diag_dark_uri': themed.get('official_diag_dark_uri', ''),
+        'official_diag_light_uri': themed.get('official_diag_light_uri', ''),
         'frost_scene_uri': themed.get('frost_scene_uri', ''),
-        'palette': v2_theme_tokens(None, resolved_theme)['palette'],
+        'palette': v2_theme_tokens(None, base_theme)['palette'],
         'html_lang': resolved_lang,
         'font_family': 'MiSans',
         'credit_timestamp': datetime.fromtimestamp(cur_now, _BJ_TZ).strftime('%Y-%m-%d·%H:%M'),

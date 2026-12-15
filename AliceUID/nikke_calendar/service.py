@@ -212,7 +212,7 @@ class CalendarService:
     async def get(self, *, theme: str | None = None) -> CalendarImage:
         # Shared across all service instances/groups; a queued caller rechecks disk state.
         from ..nikke_render.theme import get_card_theme
-        target_theme = theme if theme in ('light', 'dark') else get_card_theme(default='random')
+        target_theme = theme if theme in ('light', 'dark', 'official') else get_card_theme(default='random')
         img_path, meta_path = self._slot_paths(target_theme)
         async with _CAPTURE_LOCK:
             now = self.clock()

@@ -1,0 +1,1533 @@
+/* NIKKE_OFFICIAL v3 方舟通透战术 HUD 共享样式表 (pytakumi 原生兼容) */
+
+.page.page .stage-scrim,
+.page.page .panel-ambient {
+  background: transparent;
+}
+
+/* =========================================================
+   L1 通透冷白玻璃 + L2 浅银冰灰分格 + L3 浅冷银灰金属图标台
+   ========================================================= */
+.page.page .bento-card,
+.page.page .gear,
+.page.page .res-row-card,
+.page.page .res-card {
+  background: rgba(248, 251, 255, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.90);
+  border-radius: 6px;
+  box-shadow: 0 5px 16px rgba(14, 24, 42, 0.12);
+}
+
+.page.page .res-row-card,
+.page.page .res-card {
+  border-radius: 5px;
+}
+
+.page.page .avatar-glass,
+.page.page .avatar-glass > img,
+.page.page .avatar-glass-edge {
+  border-radius: 5px;
+}
+
+.page.page .avatar-glass {
+  background: #E5ECF4;
+  box-shadow: 0 2px 6px rgba(16, 26, 42, 0.12);
+}
+
+.page.page .avatar-glass-edge {
+  border: 1px solid #B0C1D6;
+  box-shadow: none;
+}
+
+.page.page .brand-credit-pill {
+  background: rgba(14, 21, 34, 0.78);
+  border: 1px solid rgba(110, 200, 255, 0.44);
+  border-radius: 3px;
+  color: #DCE8F6;
+  box-shadow: 0 3px 8px rgba(10, 16, 28, 0.18);
+}
+
+.page.page .preview-notice {
+  background: rgba(14, 21, 34, 0.78);
+  border: 1px solid rgba(110, 200, 255, 0.44);
+  border-radius: 3px;
+  color: #DCE8F6;
+}
+
+.page.page .skill-icon-box,
+.page.page .acc-icon-stage,
+.page.page .gear-stage,
+.page.page .tower-icon-box,
+.page.page .res-icon-stage,
+.page.page .research-icon {
+  background: linear-gradient(180deg, rgba(244, 248, 253, 0.92) 0%, rgba(224, 233, 245, 0.92) 100%);
+  border: 1px solid #C2D0E2;
+  border-radius: 4px;
+}
+
+/* =========================================================
+   1. 横版角色练度卡 (character_wide.html)
+   ========================================================= */
+.page.page .stage-archive-tag {
+  background: rgba(14, 21, 34, 0.78);
+  border: 1px solid rgba(110, 200, 255, 0.44);
+  color: #F4F8FC;
+  padding: 4px 10px;
+  border-radius: 3px;
+  text-shadow: none;
+}
+
+.page.page .stage-archive-dot {
+  background: #36C8FF;
+  border-radius: 1px;
+  box-shadow: none;
+}
+
+.page.page .top-bento.header {
+  border-top: 3px solid #1886F0;
+}
+
+.page.page .top-bento .eyebrow {
+  color: #1278DC;
+}
+
+.page.page .top-bento .rarity-pill {
+  background: #FF8B17;
+  border: 1px solid #F07800;
+  border-radius: 3px;
+  color: #FFFFFF;
+}
+
+.page.page .top-bento .name-row h1 {
+  color: #121822;
+}
+
+.page.page .top-bento .level-pill {
+  background: #1886F0;
+  border: 1px solid #0E6ED0;
+  border-radius: 3px;
+  color: #FFFFFF;
+}
+
+.page.page .top-bento .alias-pill {
+  background: rgba(226, 235, 246, 0.85);
+  border: 1px solid #B4C5DC;
+  border-radius: 3px;
+  color: #2B3748;
+}
+
+.page.page .top-bento .role-icon,
+.page.page .top-bento .bond-heart {
+  background: rgba(226, 235, 246, 0.80);
+  border: 1px solid #BACAE0;
+  border-radius: 4px;
+}
+
+.page.page .top-bento .commander-col {
+  background: rgba(226, 235, 246, 0.74);
+  border: 1px solid rgba(176, 195, 220, 0.88);
+  border-radius: 5px;
+  padding: 6px 10px;
+}
+
+.page.page .top-bento .commander-eyebrow {
+  color: #1278DC;
+}
+
+.page.page .power-hero {
+  background-color: rgba(18, 114, 218, 0.76);
+  {% if official_diag_light_uri %}
+  background-image: url('{{ official_diag_light_uri }}'),
+    linear-gradient(135deg, rgba(14, 108, 218, 0.78) 0%, rgba(34, 156, 248, 0.70) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 24px 24px, 100% 100%;
+  {% else %}
+  background-image: linear-gradient(135deg, rgba(14, 108, 218, 0.78) 0%, rgba(34, 156, 248, 0.70) 100%);
+  {% endif %}
+  border: 1px solid rgba(146, 218, 255, 0.65);
+  border-radius: 5px;
+  padding: 8px 12px;
+  box-shadow: 0 4px 12px rgba(14, 92, 184, 0.20);
+}
+
+.page.page .power-accent-bar {
+  background: #FFB43B;
+  border-radius: 0;
+}
+
+.page.page .power-label {
+  color: #E2F2FF;
+}
+
+.page.page .power-sub {
+  color: #C4E6FF;
+}
+
+.page.page .power-value {
+  color: #FFFFFF;
+}
+
+.page.page .agg-header {
+  border-bottom: 1px solid rgba(176, 195, 220, 0.75);
+  padding-bottom: 5px;
+}
+
+.page.page .agg-title,
+.page.page .micro-title {
+  color: #161D28;
+}
+
+.page.page .agg-pill {
+  background: rgba(226, 235, 246, 0.85);
+  border: 1px solid #B4C5DC;
+  border-radius: 3px;
+  color: #2B3748;
+}
+
+.page.page .agg-pill.gold {
+  background: #FFB43B;
+  border-color: #E89618;
+  color: #161D28;
+}
+
+.page.page .agg-pill.blue {
+  background: #1886F0;
+  border-color: #0E6ED0;
+  color: #FFFFFF;
+}
+
+.page.page .agg-tile,
+.page.page .agg-row-single {
+  background: rgba(226, 235, 246, 0.78);
+  border: 1px solid rgba(176, 195, 220, 0.85);
+  border-left: 3px solid #1886F0;
+  border-radius: 4px;
+}
+
+.page.page .agg-tile span,
+.page.page .agg-row-single span {
+  color: #4D5C70;
+}
+
+.page.page .agg-tile b,
+.page.page .agg-row-single b {
+  color: #121822;
+}
+
+.page.page .micro-head {
+  border-bottom: 1px solid rgba(176, 195, 220, 0.75);
+  padding-bottom: 4px;
+}
+
+.page.page .skill-summary-code {
+  color: #1278DC;
+}
+
+.page.page .skill-tile {
+  background: rgba(226, 235, 246, 0.78);
+  border: 1px solid rgba(176, 195, 220, 0.85);
+  border-top: 2px solid #88A2C0;
+  border-radius: 4px;
+}
+
+.page.page .skill-name {
+  color: #364354;
+}
+
+.page.page .skill-lv-pill {
+  background: #FFFFFF;
+  border: 1px solid #B4C5DC;
+  border-radius: 3px;
+  color: #161D28;
+}
+
+.page.page .skill-lv-pill.maxed {
+  background: #1886F0;
+  border-color: #0E6ED0;
+  color: #FFFFFF;
+}
+
+.page.page .acc-slot {
+  background: rgba(226, 235, 246, 0.78);
+  border: 1px solid rgba(176, 195, 220, 0.85);
+  border-radius: 4px;
+}
+
+.page.page .acc-slot.empty-slot {
+  background: rgba(222, 231, 243, 0.52);
+  border: 1px dashed #B0C1D6;
+}
+
+.page.page .acc-slot.empty-slot .acc-icon-stage {
+  background: rgba(236, 242, 250, 0.72);
+  border: 1px dashed #B0C1D6;
+}
+
+.page.page .acc-empty-dash {
+  color: #7A8B9F;
+}
+
+.page.page .acc-eyebrow {
+  color: #1278DC;
+}
+
+.page.page .acc-title {
+  color: #161D28;
+}
+
+.page.page .acc-sub {
+  color: #4D5C70;
+}
+
+.page.page .research-item.right-side {
+  border-left: 1px solid rgba(176, 195, 220, 0.75);
+}
+
+.page.page .research-label {
+  color: #4D5C70;
+}
+
+.page.page .research-lv {
+  color: #1278DC;
+}
+
+.page.page .gear.gear-t10 {
+  border-top: 3px solid #E8458B;
+}
+
+.page.page .gear-tier-pill {
+  background: rgba(22, 31, 46, 0.86);
+  border: 1px solid rgba(110, 188, 255, 0.36);
+  border-radius: 3px;
+  color: #F4F8FC;
+}
+
+.page.page .gear-head {
+  border-bottom: 1px solid rgba(176, 195, 220, 0.75);
+  padding-bottom: 3px;
+}
+
+.page.page .gear-slot-name {
+  color: #161D28;
+}
+
+.page.page .gear-tag {
+  background: rgba(226, 235, 246, 0.88);
+  border: 1px solid #B4C5DC;
+  color: #2B3748;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.page.page .line {
+  background: rgba(226, 235, 246, 0.76);
+  border: 1px solid rgba(176, 195, 220, 0.85);
+  border-radius: 4px;
+}
+
+.page.page .line.empty,
+.page.page .line.unknown {
+  background: rgba(222, 231, 243, 0.48);
+  border: 1px dashed #B0C1D6;
+}
+
+.page.page .line .line-name {
+  color: #2B3748;
+}
+
+.page.page .line .line-value {
+  color: #121822;
+}
+
+.page.page .line .line-level {
+  color: #526277;
+}
+
+.page.page .line.rare {
+  background: rgba(24, 134, 240, 0.14);
+  border: 1px solid rgba(24, 134, 240, 0.45);
+}
+
+.page.page .line-rare-bar {
+  background: #1886F0;
+  border-radius: 0;
+}
+
+.page.page .line.rare .line-value {
+  color: #0B65C2;
+}
+
+.page.page .line.rare .line-level {
+  color: #1886F0;
+}
+
+.page.page .line.max {
+  background: rgba(14, 21, 34, 0.82);
+  border: 1px solid rgba(255, 180, 59, 0.76);
+  box-shadow: 0 2px 6px rgba(10, 16, 28, 0.16);
+}
+
+.page.page .line-max-bar {
+  background: #FFB43B;
+  border-radius: 0;
+}
+
+.page.page .line.max .line-name {
+  color: #E8F0F8;
+}
+
+.page.page .line.max .line-value {
+  color: #36C8FF;
+}
+
+.page.page .line.max .line-level {
+  color: #FFB43B;
+}
+
+/* =========================================================
+   2. 指挥官名片 (profile.html)
+   ========================================================= */
+.page.page .lead-pane {
+  background: rgba(242, 247, 253, 0.36);
+}
+
+.page.page .lead-archive-tag {
+  background: rgba(14, 21, 34, 0.78);
+  border: 1px solid rgba(110, 200, 255, 0.44);
+  color: #F4F8FC;
+  padding: 3px 9px;
+  border-radius: 3px;
+}
+
+.page.page .lead-archive-dot {
+  background: #36C8FF;
+  border-radius: 1px;
+}
+
+.page.page .lead-caption {
+  background-color: rgba(12, 19, 32, 0.74);
+  {% if official_diag_dark_uri %}
+  background-image: url('{{ official_diag_dark_uri }}'),
+    linear-gradient(135deg, rgba(12, 19, 32, 0.76) 0%, rgba(20, 31, 48, 0.68) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 24px 24px, 100% 100%;
+  {% else %}
+  background-image: linear-gradient(135deg, rgba(12, 19, 32, 0.76) 0%, rgba(20, 31, 48, 0.68) 100%);
+  {% endif %}
+  border: 1px solid rgba(110, 200, 255, 0.52);
+  border-radius: 5px;
+  box-shadow: 0 6px 16px rgba(8, 14, 24, 0.24);
+}
+
+.page.page .lead-accent-bar {
+  background: #FFB43B;
+  border-radius: 0;
+}
+
+.page.page .lead-name-group h1 {
+  color: #FFFFFF;
+}
+
+.page.page .lead-rarity-pill {
+  background: #FF8B17;
+  border-color: #FFB057;
+  color: #FFFFFF;
+  border-radius: 3px;
+}
+
+.page.page .lead-lv-pill {
+  background: linear-gradient(135deg, #1270D6 0%, #2498F6 100%);
+  border: 1px solid rgba(146, 218, 255, 0.65);
+  color: #FFFFFF;
+  border-radius: 3px;
+}
+
+.page.page .lead-power-pill {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(110, 200, 255, 0.42);
+  color: #36C8FF;
+  border-radius: 3px;
+}
+
+.page.page .prof-eyebrow {
+  color: #1278DC;
+}
+
+.page.page .prof-name-row h2 {
+  color: #161D28;
+}
+
+.page.page .prof-lv-pill {
+  background: #1886F0;
+  border: 1px solid #0E6ED0;
+  border-radius: 3px;
+  color: #FFFFFF;
+}
+
+.page.page .prof-guild-pill {
+  background: rgba(226, 235, 246, 0.85);
+  border: 1px solid #B4C5DC;
+  border-radius: 3px;
+  color: #161D28;
+}
+
+.page.page .prof-power-box {
+  background-color: rgba(18, 114, 218, 0.78);
+  {% if official_diag_light_uri %}
+  background-image: url('{{ official_diag_light_uri }}'),
+    linear-gradient(135deg, rgba(14, 108, 218, 0.80) 0%, rgba(34, 156, 248, 0.72) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 24px 24px, 100% 100%;
+  {% else %}
+  background-image: linear-gradient(135deg, rgba(14, 108, 218, 0.80) 0%, rgba(34, 156, 248, 0.72) 100%);
+  {% endif %}
+  border: 1px solid rgba(146, 218, 255, 0.65);
+  border-radius: 5px;
+  box-shadow: 0 4px 12px rgba(14, 92, 184, 0.20);
+}
+
+.page.page .prof-power-bar {
+  background: #FFB43B;
+  border-radius: 0;
+}
+
+.page.page .prof-power-label {
+  color: #E2F2FF;
+}
+
+.page.page .prof-power-val {
+  color: #FFFFFF;
+}
+
+.page.page .kpi-cell,
+.page.page .camp-slot,
+.page.page .tower-slot {
+  background: rgba(226, 235, 246, 0.78);
+  border: 1px solid rgba(176, 195, 220, 0.85);
+  border-radius: 4px;
+}
+
+.page.page .camp-bar {
+  background: #1886F0;
+  border-radius: 0;
+}
+
+.page.page .kpi-cell span,
+.page.page .camp-copy span,
+.page.page .tower-slot span {
+  color: #4D5C70;
+}
+
+.page.page .camp-copy small {
+  color: #1278DC;
+}
+
+.page.page .kpi-cell b,
+.page.page .camp-slot b,
+.page.page .tower-slot b {
+  color: #121822;
+}
+
+.page.page .tower-all-badge {
+  background: #1886F0;
+  border: none;
+  color: #FFFFFF;
+  border-radius: 2px;
+}
+
+.page.page .panel-head-left {
+  border-left: 3px solid #1886F0;
+  padding-left: 8px;
+}
+
+.page.page .panel-head-left h3 {
+  color: #161D28;
+}
+
+.page.page .head-tag {
+  background: rgba(226, 235, 246, 0.88);
+  border: 1px solid #B4C5DC;
+  color: #2B3748;
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+
+.page.page .prof-outpost {
+  background-color: rgba(12, 19, 32, 0.72);
+  {% if official_diag_dark_uri %}
+  background-image: url('{{ official_diag_dark_uri }}'),
+    linear-gradient(135deg, rgba(12, 19, 32, 0.74) 0%, rgba(20, 31, 48, 0.66) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 24px 24px, 100% 100%;
+  {% else %}
+  background-image: linear-gradient(135deg, rgba(12, 19, 32, 0.74) 0%, rgba(20, 31, 48, 0.66) 100%);
+  {% endif %}
+  border: 1px solid rgba(110, 200, 255, 0.52);
+  box-shadow: 0 6px 20px rgba(8, 14, 24, 0.24);
+  color: #F4F8FC;
+}
+
+.page.page .prof-outpost .panel-head-left {
+  border-left-color: #36C8FF;
+}
+
+.page.page .prof-outpost .panel-head-left h3 {
+  color: #FFFFFF;
+}
+
+.page.page .prof-outpost .head-tag {
+  background: #FF4D38;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.page.page .prof-outpost .outpost-hero-slot {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(110, 200, 255, 0.36);
+  border-radius: 4px;
+}
+
+.page.page .prof-outpost .outpost-hero-bar {
+  background: #36C8FF;
+  border-radius: 0;
+}
+
+.page.page .prof-outpost .outpost-hero-copy span {
+  color: #E4EEF8;
+}
+
+.page.page .prof-outpost .outpost-hero-copy small {
+  color: #9CC2E6;
+}
+
+.page.page .prof-outpost .outpost-hero-slot b {
+  color: #36C8FF;
+}
+
+.page.page .prof-outpost .outpost-sub-slot {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(110, 200, 255, 0.30);
+  border-radius: 4px;
+}
+
+.page.page .prof-outpost .outpost-sub-slot span {
+  color: #B4CBE2;
+}
+
+.page.page .prof-outpost .outpost-sub-slot b {
+  color: #FFB43B;
+}
+
+.page.page .synchro-pill {
+  background: #1886F0;
+  border: 1px solid #0E6ED0;
+  border-radius: 3px;
+  color: #FFFFFF;
+}
+
+.page.page .fallback-pill {
+  background: rgba(226, 235, 246, 0.85);
+  border: 1px solid #B4C5DC;
+  border-radius: 3px;
+  color: #2B3748;
+}
+
+.page.page .squad-member {
+  background: rgba(226, 235, 246, 0.78);
+  border: 1px solid rgba(176, 195, 220, 0.85);
+  border-radius: 4px;
+}
+
+.page.page .member-name {
+  color: #161D28;
+}
+
+.page.page .member-power {
+  background: rgba(14, 21, 34, 0.84);
+  border: 1px solid rgba(110, 200, 255, 0.34);
+  border-radius: 3px;
+}
+
+.page.page .member-power-lbl {
+  color: #B4CBE2;
+}
+
+.page.page .member-power b {
+  color: #36C8FF;
+}
+
+.page.page .member-bottom-accent {
+  background: #1886F0;
+  border-radius: 0;
+}
+
+/* =========================================================
+   3. 资源与保管箱查询卡 (status.html · 紧凑 & 详细双布局)
+   ========================================================= */
+.page.page .res-hero {
+  background-color: rgba(18, 114, 218, 0.78);
+  {% if official_diag_light_uri %}
+  background-image: url('{{ official_diag_light_uri }}'),
+    linear-gradient(135deg, rgba(14, 108, 218, 0.80) 0%, rgba(34, 156, 248, 0.72) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 24px 24px, 100% 100%;
+  {% else %}
+  background-image: linear-gradient(135deg, rgba(14, 108, 218, 0.80) 0%, rgba(34, 156, 248, 0.72) 100%);
+  {% endif %}
+  border: 1px solid rgba(146, 218, 255, 0.65);
+  border-radius: 6px;
+  box-shadow: 0 5px 16px rgba(14, 92, 184, 0.22);
+}
+
+.page.page .res-hero .res-eyebrow,
+.page.page .res-hero .res-name,
+.page.page .res-hero .res-summary h1,
+.page.page .res-hero .res-brand {
+  color: #FFFFFF;
+}
+
+.page.page .res-hero .res-summary {
+  border-left: 1px solid rgba(255, 255, 255, 0.36);
+}
+
+.page.page .res-hero .meta-micro-pill {
+  background: #FFFFFF;
+  border: 1px solid #D9ECFF;
+  border-radius: 3px;
+  color: #1278DC;
+}
+
+.page.page .res-item-name {
+  color: #2B3748;
+}
+
+.page.page .res-item-tag,
+.page.page .res-subnote {
+  color: #526277;
+}
+
+.page.page .res-divider {
+  border-bottom: 1px solid rgba(176, 195, 220, 0.70);
+}
+
+.page.page .res-amount {
+  color: #121822;
+}
+
+.page.page .res-side-bar,
+.page.page .res-top-bar {
+  border-radius: 0;
+}
+
+.page.page .storage-card {
+  background-color: rgba(12, 19, 32, 0.74);
+  {% if official_diag_dark_uri %}
+  background-image: url('{{ official_diag_dark_uri }}'),
+    linear-gradient(135deg, rgba(12, 19, 32, 0.76) 0%, rgba(20, 31, 48, 0.68) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 24px 24px, 100% 100%;
+  {% else %}
+  background-image: linear-gradient(135deg, rgba(12, 19, 32, 0.76) 0%, rgba(20, 31, 48, 0.68) 100%);
+  {% endif %}
+  border: 1px solid rgba(110, 200, 255, 0.52);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(8, 14, 24, 0.24);
+  color: #F4F8FC;
+}
+
+.page.page .storage-card .storage-title-left h2,
+.page.page .storage-card .storage-title-row h2 {
+  color: #FFFFFF;
+}
+
+.page.page .storage-card .storage-eyebrow {
+  color: #36C8FF;
+}
+
+.page.page .storage-card .storage-state-pill {
+  border-radius: 3px;
+}
+
+.page.page .storage-card .ring-sub {
+  color: #DCE8F6;
+}
+
+.page.page .storage-card .track {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(110, 200, 255, 0.34);
+  border-radius: 3px;
+}
+
+.page.page .storage-card .fill {
+  border-radius: 2px;
+}
+
+.page.page .storage-card .mark-90 {
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.page.page .storage-card .mark-90-label {
+  color: #B4CBE2;
+}
+
+.page.page .storage-card .yield-row {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(110, 200, 255, 0.30);
+  border-radius: 4px;
+}
+
+.page.page .storage-card .yield-icon {
+  background: rgba(12, 19, 32, 0.55);
+  border: 1px solid rgba(110, 200, 255, 0.26);
+  border-radius: 3px;
+}
+
+.page.page .storage-card .yield-name {
+  color: #E4EEF8;
+}
+
+.page.page .storage-card .yield-val {
+  color: #36C8FF;
+}
+
+.page.page .storage-card .est-slot {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(110, 200, 255, 0.30);
+  border-radius: 4px;
+}
+
+.page.page .storage-card .est-label {
+  color: #B4CBE2;
+}
+
+.page.page .footer-card {
+  background: rgba(242, 247, 253, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.90);
+  border-radius: 5px;
+  color: #364354;
+}
+
+/* =========================================================
+   4. 纵版角色练度卡 (character_compact.html)
+   ========================================================= */
+.page.page .compact-top.header {
+  border-top: 3px solid #1886F0;
+}
+
+.page.page .compact-top .eyebrow {
+  color: #1278DC;
+}
+
+.page.page .compact-top .rarity-pill {
+  background: #FF8B17;
+  border: 1px solid #F07800;
+  border-radius: 3px;
+  color: #FFFFFF;
+}
+
+.page.page .compact-top .name-row h1 {
+  color: #121822;
+}
+
+.page.page .compact-top .level-pill {
+  background: #1886F0;
+  border: 1px solid #0E6ED0;
+  border-radius: 3px;
+  color: #FFFFFF;
+}
+
+.page.page .compact-top .role-icon,
+.page.page .compact-top .bond-heart {
+  background: rgba(226, 235, 246, 0.80);
+  border: 1px solid #BACAE0;
+  border-radius: 4px;
+}
+
+.page.page .compact-power-box {
+  background-color: rgba(18, 114, 218, 0.78);
+  {% if official_diag_light_uri %}
+  background-image: url('{{ official_diag_light_uri }}'),
+    linear-gradient(135deg, rgba(14, 108, 218, 0.80) 0%, rgba(34, 156, 248, 0.72) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 24px 24px, 100% 100%;
+  {% else %}
+  background-image: linear-gradient(135deg, rgba(14, 108, 218, 0.80) 0%, rgba(34, 156, 248, 0.72) 100%);
+  {% endif %}
+  border: 1px solid rgba(146, 218, 255, 0.65);
+  border-radius: 5px;
+}
+
+.page.page .compact-power-bar {
+  background: #FFB43B;
+  border-radius: 0;
+}
+
+.page.page .compact-power-box .power-label,
+.page.page .compact-power-box .power-value {
+  color: #FFFFFF;
+}
+
+.page.page .compact-commander {
+  background: rgba(226, 235, 246, 0.78);
+  border: 1px solid rgba(176, 195, 220, 0.85);
+  border-radius: 4px;
+}
+
+.page.page .portrait-archive-tag {
+  background: rgba(14, 21, 34, 0.78);
+  border: 1px solid rgba(110, 200, 255, 0.44);
+  color: #F4F8FC;
+  border-radius: 3px;
+}
+
+.page.page .portrait-archive-dot {
+  background: #36C8FF;
+  border-radius: 1px;
+}
+
+.page.page .portrait-card {
+  background: rgba(242, 247, 253, 0.46);
+}
+
+.page.page .portrait-art-wrap {
+  border-radius: 5px;
+}
+
+.page.page .portrait-frame-edge {
+  display: none;
+}
+
+/* =========================================================
+   5. 主力卡片 & 全量图鉴 (roster.html)
+   ========================================================= */
+.page.page .roster-header-main .eyebrow {
+  color: #1278DC;
+}
+
+.page.page .header.bento-card {
+  border-top: 3px solid #1886F0;
+}
+
+.page.page .header-metric {
+  background: rgba(226, 235, 246, 0.80);
+  border: 1px solid rgba(176, 195, 220, 0.88);
+  border-left: 3px solid #1886F0;
+  border-radius: 5px;
+}
+
+.page.page .header-metric b {
+  color: #1278DC;
+}
+
+.page.page .header-tip {
+  color: #1278DC;
+}
+
+.page.page .grid .card,
+.page.page .grid .card > .avatar-glass-edge {
+  border-radius: 6px;
+}
+
+.page.page .grid .game-avatar {
+  border-radius: 5px 5px 0 0;
+}
+
+.page.page .grid .card-info {
+  background: rgba(248, 251, 255, 0.86);
+  border-top: 1px solid #C2CEDE;
+}
+
+.page.page .grid .icon-badge {
+  background: rgba(14, 21, 34, 0.86);
+  border: 1px solid rgba(110, 200, 255, 0.44);
+  color: #FFB43B;
+  border-radius: 3px;
+}
+
+.page.page .section-transition {
+  background: rgba(12, 19, 32, 0.80);
+  background-image: none;
+  border: 1px solid rgba(110, 200, 255, 0.50);
+  border-radius: 5px;
+  color: #FFFFFF;
+}
+
+.page.page .section-transition-sub {
+  color: #36C8FF;
+}
+
+/* =========================================================
+   6. 联盟出刀 (union.html)
+   ========================================================= */
+.page.page.union-page .hero {
+  border-top: 3px solid #1886F0;
+}
+
+.page.page.union-page .eyebrow {
+  color: #1278DC;
+}
+
+.page.page.union-page .season-pill {
+  background: #1886F0;
+  border: 1px solid #0E6ED0;
+  color: #FFFFFF;
+  border-radius: 3px;
+}
+
+.page.page.union-page .raid-state {
+  background: #1886F0;
+  border: 1px solid #0E6ED0;
+  color: #FFFFFF;
+  border-radius: 3px;
+}
+
+.page.page.union-page .raid-state.history {
+  background: rgba(226, 235, 246, 0.85);
+  border-color: #B4C5DC;
+  color: #2B3748;
+}
+
+.page.page.union-page .stat-slot {
+  background: rgba(226, 235, 246, 0.80);
+  border: 1px solid rgba(176, 195, 220, 0.88);
+  border-left: 3px solid #1886F0;
+  border-radius: 4px;
+}
+
+.page.page.union-page .panel-head {
+  border-left: 3px solid #1886F0;
+  padding-left: 8px;
+}
+
+.page.page.union-page .panel-head-sub {
+  background: rgba(226, 235, 246, 0.88);
+  border: 1px solid #B4C5DC;
+  color: #2B3748;
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+
+.page.page.union-page .leader-row {
+  background: rgba(226, 235, 246, 0.78);
+  border: 1px solid rgba(176, 195, 220, 0.85);
+  border-radius: 4px;
+}
+
+.page.page.union-page .leader-row.own {
+  background: rgba(24, 134, 240, 0.14);
+  border-color: rgba(24, 134, 240, 0.48);
+}
+
+.page.page.union-page .rank-num {
+  background: rgba(14, 21, 34, 0.86);
+  color: #F4F8FC;
+  border-radius: 3px;
+}
+
+.page.page.union-page .rank-num.top1 {
+  background: #FF8B17;
+  color: #FFFFFF;
+}
+
+.page.page.union-page .own-pill {
+  background: #1886F0;
+  color: #FFFFFF;
+  border-radius: 3px;
+}
+
+.page.page.union-page .kill-pill {
+  background: rgba(14, 21, 34, 0.86);
+  color: #36C8FF;
+  border-radius: 3px;
+}
+
+.page.page.union-page .rank-table th {
+  background: rgba(14, 21, 34, 0.82);
+  color: #DCE8F6;
+}
+
+.page.page.union-page .rank-table tr.own td {
+  background: rgba(24, 134, 240, 0.12);
+}
+
+.page.page.union-page .team-slot {
+  background: rgba(226, 235, 246, 0.78);
+  border: 1px solid rgba(176, 195, 220, 0.85);
+  border-radius: 5px;
+}
+
+.page.page.union-page .team-dmg {
+  color: #1278DC;
+}
+
+/* =========================================================
+   7. 会战 BOSS 血量 (status.html bosses 分支)
+   ========================================================= */
+.page.page.status-page .hero {
+  border-top: 3px solid #1886F0;
+}
+
+.page.page.status-page .eyebrow {
+  color: #1278DC;
+}
+
+.page.page.status-page .state-pill {
+  background: rgba(226, 235, 246, 0.88);
+  border: 1px solid #B4C5DC;
+  color: #2B3748;
+  border-radius: 3px;
+}
+
+.page.page.status-page .state-pill.active {
+  background: #1886F0;
+  border-color: #0E6ED0;
+  color: #FFFFFF;
+}
+
+.page.page.status-page .phase-slot {
+  background: rgba(226, 235, 246, 0.80);
+  border: 1px solid rgba(176, 195, 220, 0.88);
+  border-left: 3px solid #1886F0;
+  border-radius: 4px;
+}
+
+.page.page.status-page .boss-idx {
+  background: rgba(14, 21, 34, 0.86);
+  border: 1px solid rgba(110, 200, 255, 0.40);
+  color: #36C8FF;
+  border-radius: 3px;
+}
+
+.page.page.status-page .boss-card .track {
+  background: rgba(14, 21, 34, 0.82);
+  border: 1px solid rgba(110, 200, 255, 0.36);
+  border-radius: 3px;
+}
+
+.page.page.status-page .boss-card .fill {
+  background: linear-gradient(90deg, #1270D6 0%, #36C8FF 100%);
+  border-radius: 2px;
+}
+
+/* =========================================================
+   8. 个人突袭推荐 (solo.html · 实质亮色官方战术 HUD)
+   ========================================================= */
+.page.page.solo-page .hero {
+  border-top: 3px solid #1886F0;
+}
+
+.page.page.solo-page .eyebrow {
+  color: #1278DC;
+}
+
+.page.page.solo-page .exp-pill {
+  background: #FFB43B;
+  border: 1px solid #E89618;
+  color: #161D28;
+  border-radius: 3px;
+}
+
+.page.page.solo-page .metric-slot {
+  background: rgba(226, 235, 246, 0.80);
+  border: 1px solid rgba(176, 195, 220, 0.88);
+  border-left: 3px solid #1886F0;
+  border-radius: 4px;
+}
+
+.page.page.solo-page .element-icon-box {
+  background: linear-gradient(180deg, rgba(244, 248, 253, 0.94) 0%, rgba(224, 233, 245, 0.94) 100%);
+  border: 1px solid #C2D0E2;
+  border-radius: 4px;
+}
+
+.page.page.solo-page .times-row {
+  background: rgba(226, 235, 246, 0.72);
+  border: 1px solid rgba(176, 195, 220, 0.80);
+  border-radius: 4px;
+  color: #364354;
+}
+
+.page.page.solo-page .shot-panel {
+  padding: 10px;
+  border-radius: 6px;
+}
+
+/* =========================================================
+   9. 官网活动日历 (.cal-root.cal-official)
+   ========================================================= */
+.cal-root.cal-official .cal-hero-card {
+  background-color: rgba(18, 114, 218, 0.80);
+  {% if official_diag_light_uri %}
+  background-image: url('{{ official_diag_light_uri }}'),
+    linear-gradient(135deg, rgba(14, 108, 218, 0.82) 0%, rgba(34, 156, 248, 0.74) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 24px 24px, 100% 100%;
+  {% else %}
+  background-image: linear-gradient(135deg, rgba(14, 108, 218, 0.82) 0%, rgba(34, 156, 248, 0.74) 100%);
+  {% endif %}
+  border: 1px solid rgba(146, 218, 255, 0.65);
+  border-radius: 6px;
+}
+
+.cal-root.cal-official .cal-hero-avatar,
+.cal-root.cal-official .cal-hero-avatar > img,
+.cal-root.cal-official .cal-hero-avatar .avatar-glass-edge {
+  border-radius: 5px;
+}
+
+.cal-root.cal-official .cal-eyebrow,
+.cal-root.cal-official .cal-title,
+.cal-root.cal-official .cal-hero-sub,
+.cal-root.cal-official .cal-hero-mark {
+  color: #FFFFFF;
+}
+
+.cal-root.cal-official .cal-hero-brand-pill,
+.cal-root.cal-official .cal-hero-ver {
+  background: #FFFFFF;
+  border: 1px solid #D9ECFF;
+  border-radius: 3px;
+  color: #1278DC;
+}
+
+.cal-root.cal-official .cal-stamp {
+  background: rgba(14, 21, 34, 0.78);
+  border: 1px solid rgba(110, 200, 255, 0.44);
+  border-radius: 3px;
+  color: #DCE8F6;
+}
+
+.cal-root.cal-official .sec-tag {
+  background: rgba(14, 21, 34, 0.84);
+  border: 1px solid rgba(110, 200, 255, 0.44);
+  color: #FFFFFF;
+  border-radius: 3px;
+}
+
+.cal-root.cal-official .sec-slash {
+  color: #36C8FF;
+}
+
+.cal-root.cal-official .banner-card,
+.cal-root.cal-official .sub-card,
+.cal-root.cal-official .row-card,
+.cal-root.cal-official .empty-card {
+  background: rgba(248, 251, 255, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(14, 24, 42, 0.10);
+}
+
+.cal-root.cal-official .cal-av,
+.cal-root.cal-official .sub-av {
+  border-radius: 5px;
+}
+
+.cal-root.cal-official .av-timer,
+.cal-root.cal-official .skin-tag,
+.cal-root.cal-official .st-pill {
+  border-radius: 3px;
+}
+
+.cal-root.cal-official .brand-credit-pill {
+  background: rgba(14, 21, 34, 0.78);
+  border: 1px solid rgba(110, 200, 255, 0.44);
+  border-radius: 3px;
+  color: #DCE8F6;
+}
+
+/* =========================================================
+   10. 帮助卡片 (help.html)
+   ========================================================= */
+.page.page.help-page .hero {
+  background-color: rgba(18, 114, 218, 0.78);
+  {% if official_diag_light_uri %}
+  background-image: url('{{ official_diag_light_uri }}'),
+    linear-gradient(135deg, rgba(14, 108, 218, 0.80) 0%, rgba(34, 156, 248, 0.72) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 24px 24px, 100% 100%;
+  {% else %}
+  background-image: linear-gradient(135deg, rgba(14, 108, 218, 0.80) 0%, rgba(34, 156, 248, 0.72) 100%);
+  {% endif %}
+  border: 1px solid rgba(146, 218, 255, 0.65);
+}
+
+.page.page.help-page .hero .eyebrow,
+.page.page.help-page .hero h1,
+.page.page.help-page .hero .hero-sub {
+  color: #FFFFFF;
+}
+
+.page.page.help-page .hero .ver-pill,
+.page.page.help-page .hero .role-pill,
+.page.page.help-page .hero .prefix-pill {
+  background: #FFFFFF;
+  border: 1px solid #D9ECFF;
+  border-radius: 3px;
+  color: #1278DC;
+}
+
+.page.page.help-page .step-slot {
+  background: rgba(226, 235, 246, 0.80);
+  border: 1px solid rgba(176, 195, 220, 0.88);
+  border-left: 3px solid #1886F0;
+  border-radius: 4px;
+}
+
+.page.page.help-page .step-num {
+  color: #1278DC;
+}
+
+.page.page.help-page .region-pill {
+  background: rgba(226, 235, 246, 0.88);
+  border: 1px solid #B4C5DC;
+  border-radius: 3px;
+  color: #161D28;
+}
+
+.page.page.help-page .section-header {
+  border-left: 3px solid #1886F0;
+  padding-left: 8px;
+}
+
+.page.page.help-page .tag-pill {
+  background: rgba(14, 21, 34, 0.84);
+  border: 1px solid rgba(110, 200, 255, 0.36);
+  color: #DCE8F6;
+  border-radius: 3px;
+}
+
+.page.page.help-page .item-row {
+  background: rgba(226, 235, 246, 0.68);
+  border: 1px solid rgba(176, 195, 220, 0.75);
+  border-radius: 4px;
+}
+
+.page.page.help-page .item-bar {
+  background: #1886F0;
+  border-radius: 0;
+}
+
+/* =========================================================
+   11. 插件自检卡片 (self_check.html)
+   ========================================================= */
+.page.page .diag-hero {
+  background-color: rgba(18, 114, 218, 0.78);
+  {% if official_diag_light_uri %}
+  background-image: url('{{ official_diag_light_uri }}'),
+    linear-gradient(135deg, rgba(14, 108, 218, 0.80) 0%, rgba(34, 156, 248, 0.72) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 24px 24px, 100% 100%;
+  {% else %}
+  background-image: linear-gradient(135deg, rgba(14, 108, 218, 0.80) 0%, rgba(34, 156, 248, 0.72) 100%);
+  {% endif %}
+  border: 1px solid rgba(146, 218, 255, 0.65);
+}
+
+.page.page .diag-eyebrow,
+.page.page .diag-title-row h1,
+.page.page .diag-sub {
+  color: #FFFFFF;
+}
+
+.page.page .diag-ver-pill {
+  background: #FFFFFF;
+  border: 1px solid #D9ECFF;
+  border-radius: 3px;
+  color: #1278DC;
+}
+
+.page.page .health-badge {
+  background: #FFFFFF;
+  border: 1px solid #D9ECFF;
+  border-radius: 3px;
+}
+
+.page.page .health-badge.ok,
+.page.page .svc-detail.ok {
+  color: #0B7A43;
+}
+
+.page.page .dot.ok {
+  background: #109652;
+}
+
+.page.page .health-badge.warn,
+.page.page .svc-detail.warn {
+  color: #A65C00;
+}
+
+.page.page .dot.warn {
+  background: #D97E00;
+}
+
+.page.page .health-badge.err,
+.page.page .svc-detail.err {
+  color: #C0253A;
+}
+
+.page.page .dot.err {
+  background: #D62F46;
+}
+
+.page.page .dep-chip,
+.page.page .svc-row,
+.page.page .data-kpi,
+.page.page .bucket-cell {
+  background: rgba(226, 235, 246, 0.80);
+  border: 1px solid rgba(176, 195, 220, 0.88);
+  border-radius: 4px;
+}
+
+.page.page .diag-right .panel-head {
+  border-left: 3px solid #1886F0;
+  padding-left: 8px;
+}
+
+.page.page .diag-right .head-tag {
+  background: rgba(226, 235, 246, 0.88);
+  border: 1px solid #B4C5DC;
+  color: #2B3748;
+  border-radius: 3px;
+}
+
+/* =========================================================
+   12. 攻略 & 官方公告长图 (.guide-root.guide-official)
+   ========================================================= */
+.guide-root.guide-official .guide-shell {
+  background: rgba(248, 251, 255, 0.94);
+  border: 1px solid #C2CEDE;
+  border-radius: 6px;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.guide-root.guide-official .guide-header {
+  background-color: rgba(18, 114, 218, 0.86);
+  {% if official_diag_light_uri %}
+  background-image: url('{{ official_diag_light_uri }}'),
+    linear-gradient(135deg, rgba(14, 108, 218, 0.88) 0%, rgba(34, 156, 248, 0.80) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 24px 24px, 100% 100%;
+  {% else %}
+  background-image: linear-gradient(135deg, rgba(14, 108, 218, 0.88) 0%, rgba(34, 156, 248, 0.80) 100%);
+  {% endif %}
+  border-bottom: 1px solid rgba(146, 218, 255, 0.60);
+  border-radius: 0;
+  padding: 20px 24px;
+  align-items: center;
+  color: #FFFFFF;
+}
+
+.guide-root.guide-official .guide-avatar,
+.guide-root.guide-official .guide-avatar > img {
+  border-radius: 6px;
+}
+
+.guide-root.guide-official .guide-header-main {
+  min-height: 108px;
+  justify-content: center;
+  gap: 8px;
+}
+
+.guide-root.guide-official .guide-title,
+.guide-root.guide-official .guide-meta {
+  color: #FFFFFF;
+}
+
+.guide-root.guide-official .guide-badges {
+  align-items: center;
+}
+
+.guide-root.guide-official .badge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  border-radius: 3px;
+  padding: 0 10px;
+  line-height: 1;
+}
+
+.guide-root.guide-official .badge-brand {
+  background: #FFFFFF;
+  color: #1278DC;
+}
+
+.guide-root.guide-official .badge-exp {
+  background: rgba(14, 21, 34, 0.78);
+  border: 1px solid rgba(110, 200, 255, 0.44);
+  color: #FFB43B;
+}
+
+.guide-root.guide-official .guide-body {
+  padding: 22px 28px;
+}
+
+.guide-root.guide-official .guide-footer {
+  background: rgba(14, 21, 34, 0.90);
+  border-top: 1px solid rgba(110, 200, 255, 0.44);
+  border-radius: 0;
+  padding: 18px 24px;
+  color: #DCE8F6;
+}
+
+.guide-root.guide-official .footer-author,
+.guide-root.guide-official .footer-author strong {
+  color: #FFFFFF;
+}
+
+.guide-root.guide-official .footer-hint {
+  color: #B4CBE2;
+}
+
+.guide-root.guide-official .guide-footer .brand-credit-pill {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(110, 200, 255, 0.36);
+  color: #DCE8F6;
+  border-radius: 3px;
+}
+
+.guide-root.guide-official .guide-qr-card {
+  background: #FFFFFF;
+  border-radius: 4px;
+}
+
+/* =========================================================
+   13. 角色别名查询卡片 (aliases.html)
+   ========================================================= */
+.page.page .hero-copy .eyebrow {
+  color: #1278DC;
+}
+
+.page.page .hero-bar {
+  background: #1886F0;
+  border-radius: 0;
+}
+
+.page.page .count-pill {
+  background: #1886F0;
+  border: 1px solid #0E6ED0;
+  color: #FFFFFF;
+  border-radius: 3px;
+}
+
+.page.page .aliases .alias-pill {
+  background: rgba(24, 134, 240, 0.14);
+  border: 1px solid rgba(24, 134, 240, 0.45);
+  color: #0B65C2;
+  border-radius: 4px;
+}
+
+.page.page .aliases .auto-pill {
+  background: rgba(226, 235, 246, 0.82);
+  border: 1px solid #B4C5DC;
+  color: #2B3748;
+  border-radius: 4px;
+}
+
+.page.page .tip-box {
+  background: rgba(226, 235, 246, 0.78);
+  border: 1px solid rgba(176, 195, 220, 0.85);
+  border-radius: 4px;
+}

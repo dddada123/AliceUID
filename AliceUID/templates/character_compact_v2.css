@@ -7,7 +7,7 @@ html,body{width:570px;height:1048px;overflow:hidden}
 }
 .page-scrim{
   position:absolute;inset:0;
-  background:{{ 'rgba(240,246,255,0.16)' if card_theme=='light' else 'rgba(4,10,20,0.34)' }};
+  background:{{ 'rgba(240,246,255,0.16)' if card_theme!='dark' else 'rgba(4,10,20,0.34)' }};
   z-index:0;pointer-events:none;
 }
 
@@ -81,7 +81,7 @@ html,body{width:570px;height:1048px;overflow:hidden}
 .portrait-archive-dot{width:5px;height:5px;border-radius:50%;background:{{ element_accent }}}
 .portrait-corp-watermark{
   position:absolute;right:10px;top:10px;width:64px;height:64px;
-  opacity:{{ '0.11' if card_theme=='light' else '0.16' }};z-index:1;pointer-events:none;
+  opacity:{{ '0.11' if card_theme!='dark' else '0.16' }};z-index:1;pointer-events:none;
 }
 .portrait-corp-watermark img{width:100%;height:100%;object-fit:contain}
 .portrait-art-wrap{
@@ -92,7 +92,7 @@ html,body{width:570px;height:1048px;overflow:hidden}
 .portrait-art-wrap img[data-kind]{z-index:1}
 .portrait-bottom-scrim{
   position:absolute;left:0;right:0;bottom:0;height:54px;
-  background:{{ 'linear-gradient(180deg, rgba(252,254,255,0) 0%, rgba(242,247,255,0.48) 100%)' if card_theme=='light' else 'linear-gradient(180deg, rgba(8,16,30,0) 0%, rgba(8,16,30,0.58) 100%)' }};
+  background:{{ 'linear-gradient(180deg, rgba(252,254,255,0) 0%, rgba(242,247,255,0.48) 100%)' if card_theme!='dark' else 'linear-gradient(180deg, rgba(8,16,30,0) 0%, rgba(8,16,30,0.58) 100%)' }};
   z-index:3;pointer-events:none;
 }
 .portrait-frame-edge{
@@ -164,14 +164,14 @@ html,body{width:570px;height:1048px;overflow:hidden}
   font-size:9px;font-weight:700;color:{{ palette.muted }};
 }
 .agg-pill.gold{
-  background:{{ 'rgba(212,148,26,0.14)' if card_theme=='light' else 'rgba(246,196,88,0.16)' }};
-  border-color:{{ 'rgba(212,148,26,0.36)' if card_theme=='light' else 'rgba(246,196,88,0.36)' }};
-  color:{{ '#9B6406' if card_theme=='light' else '#FFD982' }};
+  background:{{ 'rgba(212,148,26,0.14)' if card_theme!='dark' else 'rgba(246,196,88,0.16)' }};
+  border-color:{{ 'rgba(212,148,26,0.36)' if card_theme!='dark' else 'rgba(246,196,88,0.36)' }};
+  color:{{ '#9B6406' if card_theme!='dark' else '#FFD982' }};
 }
 .agg-pill.blue{
-  background:{{ 'rgba(37,99,235,0.12)' if card_theme=='light' else 'rgba(96,165,250,0.16)' }};
-  border-color:{{ 'rgba(37,99,235,0.34)' if card_theme=='light' else 'rgba(96,165,250,0.38)' }};
-  color:{{ '#1D4ED8' if card_theme=='light' else '#93C5FD' }};
+  background:{{ 'rgba(37,99,235,0.12)' if card_theme!='dark' else 'rgba(96,165,250,0.16)' }};
+  border-color:{{ 'rgba(37,99,235,0.34)' if card_theme!='dark' else 'rgba(96,165,250,0.38)' }};
+  color:{{ '#1D4ED8' if card_theme!='dark' else '#93C5FD' }};
 }
 .agg-list-single{display:flex;flex-direction:column;gap:7px;flex:1;justify-content:center}
 .agg-row-single{

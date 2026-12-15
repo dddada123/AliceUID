@@ -10,7 +10,7 @@ html,body{width:1280px;height:740px;overflow:hidden}
 .lead-pane{
   position:absolute;left:24px;top:24px;width:410px;height:672px;
   overflow:hidden;
-  background:{{ 'rgba(255,255,255,0.20)' if card_theme=='light' else 'rgba(5,13,25,0.26)' }};
+  background:{{ 'rgba(255,255,255,0.20)' if card_theme!='dark' else 'rgba(5,13,25,0.26)' }};
   z-index:2;
 }
 .lead-archive-tag{
@@ -22,7 +22,7 @@ html,body{width:1280px;height:740px;overflow:hidden}
 .lead-archive-dot{width:6px;height:6px;border-radius:50%;background:{{ lead_accent }}}
 .lead-corp-watermark{
   position:absolute;right:14px;top:14px;width:82px;height:82px;
-  opacity:{{ '0.11' if card_theme=='light' else '0.16' }};
+  opacity:{{ '0.11' if card_theme!='dark' else '0.16' }};
   z-index:1;pointer-events:none;
 }
 .lead-corp-watermark img{width:100%;height:100%;object-fit:contain}

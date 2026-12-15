@@ -6,6 +6,9 @@
 <style>
 {% include 'alice_v2_tokens.css' %}
 {% include 'character_wide_v2.css' %}
+{% if card_theme == 'official' %}
+{% include 'nikke_official_v3.css' %}
+{% endif %}
 .ordinary-note{font-size:11px;color:{{ palette.muted }};margin:auto 0;text-align:center}
 .avatar-empty{font-weight:800;color:{{ element_accent }};font-size:20px}
 .wide-art img[data-kind="icons"]{padding:60px}

@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <style>
 {% include 'alice_v2_tokens.css' %}
+{% if card_theme == 'official' %}
+{% include 'nikke_official_v3.css' %}
+{% endif %}
 html,body{margin:0;padding:0;width:{{ page_width }}px;color:{{ palette.ink }}}
 .page{
   width:{{ page_width }}px;height:{{ image_height }}px;padding:8px 24px 0;
@@ -89,7 +92,7 @@ html,body{margin:0;padding:0;width:{{ page_width }}px;color:{{ palette.ink }}}
 </head>
 <body>
 {% from 'card_badges.html' import progression as rank_badges, role_corners %}
-<div class="page">
+<div class="page {{ card_theme }}">
   <header class="bento-card header">
     <div class="roster-header-main">
       <div class="avatar-glass">

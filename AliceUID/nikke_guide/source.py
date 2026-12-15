@@ -795,11 +795,45 @@ class _TakumiHtmlSanitizer(HTMLParser):
             self.parts.append(f'&#{name};')
 
 
+_EMPTY_BLOCK_RE = re.compile(
+    r'<(?:div|p)(?:\s+style="[^"]*")?\s*>\s*'
+    r'(?:(?:<br\s*/?>|&nbsp;|\u00a0|\s|<span(?:\s+style="[^"]*")?\s*>\s*(?:<br\s*/?>|&nbsp;|\u00a0|\s)*</span>)+)\s*'
+    r'</(?:div|p)>',
+    re.IGNORECASE,
+)
+_MULTI_BR_RE = re.compile(r'(?:<br\s*/?>\s*){2,}', re.IGNORECASE)
+_MULTI_GAP_RE = re.compile(
+    r'(?:<div class="post-gap"></div>\s*(?:<br\s*/?>\s*)*){2,}',
+    re.IGNORECASE,
+)
+_EDGE_GAP_RE = re.compile(
+    r'^(?:\s*(?:<div class="post-gap"></div>|<br\s*/?>)\s*)+|(?:\s*(?:<div class="post-gap"></div>|<br\s*/?>)\s*)+$',
+    re.IGNORECASE,
+)
+
+
+def _normalize_takumi_gaps(html: str) -> str:
+    """Collapse empty Quill blocks (e.g. <div><br/></div>) into single fixed-height .post-gap spacers.
+
+    pytakumi renders an empty <div><br/></div> as ~2 line-heights, causing double/quadruple blank
+    gaps when official posts insert empty spacer blocks. Normalizing them to .post-gap keeps
+    paragraph spacing faithful to the official Blablalink page and avoids bloated tall images.
+    """
+    out = _EMPTY_BLOCK_RE.sub('<div class="post-gap"></div>', html)
+    out = _MULTI_BR_RE.sub('<div class="post-gap"></div>', out)
+    out = _MULTI_GAP_RE.sub('<div class="post-gap"></div>', out)
+    # Remove redundant trailing/leading <br/> directly adjacent to a .post-gap
+    out = re.sub(r'(?:<br\s*/?>\s*)+<div class="post-gap"></div>', '<div class="post-gap"></div>', out, flags=re.IGNORECASE)
+    out = re.sub(r'<div class="post-gap"></div>(?:\s*<br\s*/?>)+', '<div class="post-gap"></div>', out, flags=re.IGNORECASE)
+    out = _EDGE_GAP_RE.sub('', out)
+    return out
+
+
 def sanitize_html_for_takumi(content_html: str, image_map: dict[str, str]) -> str:
     parser = _TakumiHtmlSanitizer(image_map)
     parser.feed(str(content_html or ''))
     parser.close()
-    html = ''.join(parser.parts)
+    html = _normalize_takumi_gaps(''.join(parser.parts))
     try:
         from gsuid_core.utils.html_render.table_rewrite import rewrite_tables_for_takumi
         if '<table' in html.lower():

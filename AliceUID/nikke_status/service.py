@@ -90,9 +90,9 @@ class ResourceStatusService:
         self._failure_codes[key] = getattr(exc, 'code', None)
 
     @staticmethod
-    def _style_key(layout=None):
+    def _style_key(layout=None, theme=None):
         from .draw import status_style_key
-        return status_style_key(layout=layout)
+        return status_style_key(layout=layout, theme=theme)
 
     def _prune_ready(self):
         for key,(created,_,_) in list(self._ready.items()):
@@ -101,7 +101,7 @@ class ResourceStatusService:
         while sum(len(value[1]) for value in self._ready.values())>self.MAX_IMAGE_BYTES:
             self._ready.popitem(last=False)
 
-    async def prepare_image(self,client,bind,*,refresh=False,layout=None,actor=None,renderer=None,still_current=None,on_snapshot=None):
+    async def prepare_image(self,client,bind,*,refresh=False,layout=None,theme=None,actor=None,renderer=None,still_current=None,on_snapshot=None):
         """Single-flight fetch -> render -> ready. Missing images always fetch anew.
 
         A send failure keeps the successfully rendered image for the next send;
@@ -116,7 +116,7 @@ class ResourceStatusService:
             self._prune_ready()
             from ..nikke_render.glass_settings import get_resource_card_layout
             resolved_layout=get_resource_card_layout(layout)
-            style=self._style_key(layout=resolved_layout)
+            style=self._style_key(layout=resolved_layout,theme=theme)
             ready=self._ready.get(key)
             if ready is not None and ready[2]==style:
                 self._ready.move_to_end(key)
@@ -140,7 +140,10 @@ class ResourceStatusService:
                     await decorate_identity(context,bind)
                     from .draw import draw_status
                     renderer=draw_status
-                image=await renderer(context,owner_key=key)
+                if theme is not None:
+                    image=await renderer(context,owner_key=key,theme=theme)
+                else:
+                    image=await renderer(context,owner_key=key)
                 from ..nikke_resource.cache import validate_image
                 validate_image(image)
                 if self._epochs.get(key,0)!=epoch or (still_current is not None and not await still_current()):

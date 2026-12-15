@@ -6,6 +6,9 @@
 {% include 'alice_v2_tokens.css' %}
 {% include 'union_v2.css' %}
 {% include 'squad_badges.css' %}
+{% if card_theme == 'official' %}
+{% include 'nikke_official_v3.css' %}
+{% endif %}
 .avatar-empty{font-weight:800;color:{{ element_accent }};font-size:20px}
 .unknown{width:112px;height:112px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:{{ palette.muted }};background:{{ palette.slot_bg }};border-radius:14px}
 .notice-card{padding:14px 18px;font-size:13px;line-height:1.7;color:{{ palette.ink }};overflow-wrap:anywhere}
@@ -13,7 +16,7 @@
 </head>
 <body>
 {% from 'card_badges.html' import progression as rank_badges, role_corners %}
-<div class="page union-page">
+<div class="page union-page {{ card_theme }}">
   <section class="bento-card hero">
     <div class="union-hero-top">
       <div class="union-hero-left">

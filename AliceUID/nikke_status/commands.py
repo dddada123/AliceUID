@@ -12,7 +12,7 @@ from ..nikke_user.auth_state import RELOGIN, is_login_error, unavailable_message
 from ..nikke_union.service import union_queries,UnionCooldown
 from ..nikke_union.builder import UnionDataError
 from ..nikke_roster.service import RosterCooldown
-from .builder import StatusDataError, parse_status_args
+from .builder import StatusDataError, parse_status_command_args
 from .service import resource_status,binding_key
 
 sv_status=SV('妮姬资源与会战状态',pm=6,priority=3)
@@ -43,9 +43,9 @@ async def _query(bot,ev,kind):
     result=None
     bind=None
     try:
-        refresh,layout,valid_args=parse_status_args(ev.text,kind)
+        refresh,layout,theme,valid_args=parse_status_command_args(ev.text,kind)
         if not valid_args:
-            result=(f'用法：{command_prefix()}资源查询 [紧凑/详细] [刷新]。'
+            result=(f'用法：{command_prefix()}资源查询 [紧凑/详细] [官方/亮色/暗色] [刷新]。'
                     if kind=='resources' else f'用法：{command_prefix()}会战血量 [刷新]。')
         elif not await _allowed(ev):
             result='当前未开放妮姬查询，请联系管理员。'
@@ -56,7 +56,7 @@ async def _query(bot,ev,kind):
             else:
                 if not await _current(ev,bind):return
                 if kind=='resources':
-                    prepared=await resource_status.prepare_image(client,bind,refresh=refresh,layout=layout,
+                    prepared=await resource_status.prepare_image(client,bind,refresh=refresh,layout=layout,theme=theme,
                         actor=(ev.user_id,ev.bot_id),still_current=lambda:_current(ev,bind),
                         on_snapshot=lambda context:_observe_harvest(bind,context))
                     result=[MessageSegment.image(prepared.image)]
@@ -95,6 +95,6 @@ async def nikke_boss_health_cmd(bot,ev):
     await _query(bot,ev,'bosses')
 
 
-@sv_status.on_command('资源查询')
+@sv_status.on_command(('资源查询', '资源', '保管箱'))
 async def nikke_resource_status_cmd(bot,ev):
     await _query(bot,ev,'resources')

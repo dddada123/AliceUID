@@ -5,11 +5,15 @@
 <style>
 {% include 'alice_v2_tokens.css' %}
 {% include 'calendar_v2.css' %}
+{% if card_theme == 'official' %}
+{% include 'nikke_official_v3.css' %}
+{% endif %}
 </style>
 </head>
 <body style="font-family: '{{ font_family or 'MiSans' }}', 'MiSans', sans-serif;">
-  <div class="cal-root cal-root-{{ card_theme or 'light' }}">
-    <div class="cal-hero-card cal-hero-card-{{ card_theme or 'light' }}">
+  {% set ct = base_theme or ('light' if card_theme == 'official' else card_theme) or 'light' %}
+  <div class="cal-root cal-root-{{ ct }}{% if card_theme == 'official' %} cal-official{% endif %}">
+    <div class="cal-hero-card cal-hero-card-{{ ct }}">
       <div class="cal-hero-left">
         {% if hero_art %}
         <div class="avatar-glass cal-hero-avatar">
@@ -27,13 +31,13 @@
         </div>
       </div>
       <div class="cal-hero-right">
-        <div class="cal-hero-divider cal-hero-divider-{{ card_theme or 'light' }}"></div>
+        <div class="cal-hero-divider cal-hero-divider-{{ ct }}"></div>
         <div class="cal-hero-brand-col">
           <div class="cal-hero-mark-row">
-            <span class="cal-hero-mark cal-hero-mark-{{ card_theme or 'light' }}">NIKKE · AliceUID</span>
-            <span class="ui-pill cal-hero-ver cal-hero-ver-{{ card_theme or 'light' }}">v{{ app_version or '1.5.0' }}</span>
+            <span class="cal-hero-mark cal-hero-mark-{{ ct }}">NIKKE · AliceUID</span>
+            <span class="ui-pill cal-hero-ver cal-hero-ver-{{ ct }}">v{{ app_version or '1.5.01' }}</span>
           </div>
-          <span class="ui-pill cal-stamp cal-stamp-{{ card_theme or 'light' }}">北京时间 · {{ captured_text }}</span>
+          <span class="ui-pill cal-stamp cal-stamp-{{ ct }}">北京时间 · {{ captured_text }}</span>
         </div>
       </div>
     </div>
@@ -59,7 +63,7 @@
       </div>
       <div class="banner-stack">
         {% for item in char_items %}
-        <div class="banner-card cal-card-{{ card_theme or 'light' }}">
+        <div class="banner-card cal-card-{{ ct }}">
           {% if item.banner_uri %}
           <div class="banner-img-box"><img class="banner-img" src="{{ item.banner_uri }}" /></div>
           {% else %}
@@ -77,7 +81,7 @@
         {% endfor %}
       </div>
       {% else %}
-      <div class="empty-card cal-card-{{ card_theme or 'light' }}">当前暂无公开队员招募卡池</div>
+      <div class="empty-card cal-card-{{ ct }}">当前暂无公开队员招募卡池</div>
       {% endif %}
     </div>
 
@@ -102,7 +106,7 @@
         {% endfor %}
       </div>
       {% if featured_skin %}
-      <div class="banner-card cal-card-{{ card_theme or 'light' }}">
+      <div class="banner-card cal-card-{{ ct }}">
         {% if featured_skin.banner_uri %}
         <div class="banner-img-box"><img class="banner-img" src="{{ featured_skin.banner_uri }}" /></div>
         {% else %}
@@ -121,7 +125,7 @@
       {% if other_skins %}
       <div class="sub-grid">
         {% for item in other_skins %}
-        <div class="sub-card cal-card-{{ card_theme or 'light' }}">
+        <div class="sub-card cal-card-{{ ct }}">
           <div class="avatar-glass sub-av">
             {% if item.avatar_uri %}<img src="{{ item.avatar_uri }}" />{% endif %}
             <span class="avatar-glass-edge"></span>
@@ -136,7 +140,7 @@
       </div>
       {% endif %}
       {% else %}
-      <div class="empty-card cal-card-{{ card_theme or 'light' }}">当前暂无公开时装活动</div>
+      <div class="empty-card cal-card-{{ ct }}">当前暂无公开时装活动</div>
       {% endif %}
     </div>
 
@@ -150,7 +154,7 @@
       {% if event_items %}
       <div class="row-list">
         {% for item in event_items %}
-        <div class="row-card cal-card-{{ card_theme or 'light' }}">
+        <div class="row-card cal-card-{{ ct }}">
           <div class="row-left">
             <div class="row-title">{{ item.title }}</div>
             <div class="row-date">{{ item.time_range }}{% if item.subtitle %} · {{ item.subtitle }}{% endif %}</div>
@@ -167,7 +171,7 @@
         {% endfor %}
       </div>
       {% else %}
-      <div class="empty-card cal-card-{{ card_theme or 'light' }}">当前暂无公开版本活动</div>
+      <div class="empty-card cal-card-{{ ct }}">当前暂无公开版本活动</div>
       {% endif %}
     </div>
 
@@ -181,7 +185,7 @@
       {% if raid_items %}
       <div class="row-list">
         {% for item in raid_items %}
-        <div class="row-card cal-card-{{ card_theme or 'light' }}">
+        <div class="row-card cal-card-{{ ct }}">
           <div class="row-left">
             <div class="row-title">{{ item.title }}</div>
             <div class="row-date">{{ item.time_range }}</div>
@@ -191,7 +195,7 @@
         {% endfor %}
       </div>
       {% else %}
-      <div class="empty-card cal-card-{{ card_theme or 'light' }}">当前无排期突袭活动</div>
+      <div class="empty-card cal-card-{{ ct }}">当前无排期突袭活动</div>
       {% endif %}
     </div>
 
@@ -203,7 +207,7 @@
         <span class="sec-en">SIMULATION OVERCLOCK</span>
       </div>
       {% if sim_card %}
-      <div class="sim-card cal-card-{{ card_theme or 'light' }}">
+      <div class="sim-card cal-card-{{ ct }}">
         <div class="row-card-inner">
           <div class="row-left">
             <div class="row-title">{{ sim_card.title }}</div>
@@ -223,7 +227,7 @@
         </div>
       </div>
       {% else %}
-      <div class="empty-card cal-card-{{ card_theme or 'light' }}">当前暂无超频赛程</div>
+      <div class="empty-card cal-card-{{ ct }}">当前暂无超频赛程</div>
       {% endif %}
     </div>
 
@@ -237,7 +241,7 @@
       {% if arena_main %}
       <div class="row-list">
         {% for item in arena_main %}
-        <div class="row-card cal-card-{{ card_theme or 'light' }}">
+        <div class="row-card cal-card-{{ ct }}">
           <div class="row-left">
             <div class="row-title">{{ item.title }}</div>
             <div class="row-date">{{ item.time_range }}</div>
@@ -248,7 +252,7 @@
       </div>
       {% endif %}
       {% if promo_rows %}
-      <div class="sched-box cal-card-{{ card_theme or 'light' }}">
+      <div class="sched-box cal-card-{{ ct }}">
         <div class="sched-head"><span>晋级赛</span><span>日程 / 状态</span></div>
         {% for r in promo_rows %}
         <div class="sched-row"><span class="{% if r.active %}sched-active{% endif %}">{{ r.label }}</span><span class="{% if r.active %}sched-active{% endif %}">{{ r.state }}</span></div>
@@ -256,7 +260,7 @@
       </div>
       {% endif %}
       {% if champ_rows %}
-      <div class="sched-box cal-card-{{ card_theme or 'light' }}">
+      <div class="sched-box cal-card-{{ ct }}">
         <div class="sched-head"><span>冠军争夺赛</span><span>日程 / 状态</span></div>
         {% for r in champ_rows %}
         <div class="sched-row"><span class="{% if r.active %}sched-active{% endif %}">{{ r.label }}</span><span class="{% if r.active %}sched-active{% endif %}">{{ r.state }}</span></div>

@@ -18,9 +18,9 @@ html,body{width:800px;margin:0;padding:0}
   color:{{ element_accent }};font-size:10px;font-weight:800;
 }
 .state-pill.active{
-  background:{{ 'rgba(20,125,100,0.12)' if card_theme=='light' else 'rgba(92,224,184,0.16)' }};
-  border-color:{{ 'rgba(20,125,100,0.34)' if card_theme=='light' else 'rgba(92,224,184,0.38)' }};
-  color:{{ '#147D64' if card_theme=='light' else '#5CE0B8' }};
+  background:{{ 'rgba(20,125,100,0.12)' if card_theme!='dark' else 'rgba(92,224,184,0.16)' }};
+  border-color:{{ 'rgba(20,125,100,0.34)' if card_theme!='dark' else 'rgba(92,224,184,0.38)' }};
+  color:{{ '#147D64' if card_theme!='dark' else '#5CE0B8' }};
 }
 .hero h1{margin:0;font-size:23px;line-height:28px;font-weight:800;color:{{ palette.ink }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero-meta{font-size:11px;font-weight:600;color:{{ palette.muted }};font-variant-numeric:tabular-nums}

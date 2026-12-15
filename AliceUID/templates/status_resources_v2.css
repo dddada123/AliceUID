@@ -64,10 +64,10 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
   display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;
 }
 .res-top-bar{position:absolute;left:16px;right:16px;top:0;height:3px;border-radius:0 0 3px 3px}
-.res-top-bar.blue{background:{{ '#1565B4' if card_theme=='light' else '#6BC4FF' }}}
-.res-top-bar.red{background:{{ '#D43D51' if card_theme=='light' else '#FF6E7A' }}}
-.res-top-bar.gold{background:{{ '#D4941A' if card_theme=='light' else '#F0C362' }}}
-.res-top-bar.silver{background:{{ '#6E7B8C' if card_theme=='light' else '#B4C2D4' }}}
+.res-top-bar.blue{background:{{ '#1565B4' if card_theme!='dark' else '#6BC4FF' }}}
+.res-top-bar.red{background:{{ '#D43D51' if card_theme!='dark' else '#FF6E7A' }}}
+.res-top-bar.gold{background:{{ '#D4941A' if card_theme!='dark' else '#F0C362' }}}
+.res-top-bar.silver{background:{{ '#6E7B8C' if card_theme!='dark' else '#B4C2D4' }}}
 .res-top-bar.rainbow{background:linear-gradient(90deg,#FF5E7E 0%,#FFAE42 25%,#4CD97B 50%,#38BDF8 75%,#A855F7 100%)}
 
 .res-card-head{display:flex;align-items:center;gap:8px;height:36px;flex:none}
@@ -112,7 +112,7 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
 .fill-chevrons{position:absolute;inset:0;opacity:0.44}
 .mark-90{
   position:absolute;left:90%;top:0;bottom:0;width:2px;
-  background:{{ 'rgba(21,34,51,0.45)' if card_theme=='light' else 'rgba(255,255,255,0.58)' }};
+  background:{{ 'rgba(21,34,51,0.45)' if card_theme!='dark' else 'rgba(255,255,255,0.58)' }};
   z-index:3;
 }
 

@@ -115,7 +115,7 @@ async def _fetch(client) -> dict:
     return {"basic": basic, "outpost": outpost, "chars": chars, "saved": saved, "player": player}
 
 
-async def send_profile_image(bot, ev, client, bind, data, *, policy=None):
+async def send_profile_image(bot, ev, client, bind, data, *, policy=None, theme: str | None = None):
     from ..nikke_roster.commands import allowed
     policy = policy or get_policy()
     from ..nikke_character.service import character_queries
@@ -145,7 +145,7 @@ async def send_profile_image(bot, ev, client, bind, data, *, policy=None):
                 and await allowed(policy, ev))
     context.update(_cache_scope=panel_identity(bind), _current=still_current)
     ai_summary("profile", context)
-    png = await draw_profile(context)
+    png = await draw_profile(context, theme=theme)
     async with binding_lock(ev.user_id,ev.bot_id):
         current=await AliceBind.get_bind(ev.user_id,ev.bot_id)
         if (current is not None and _cache_key(current)==_cache_key(bind) and
@@ -166,6 +166,22 @@ async def send_profile_image(bot, ev, client, bind, data, *, policy=None):
     return False
 
 
+def _parse_profile_args(text: str) -> tuple[bool, str | None, bool]:
+    from ..nikke_render.theme import parse_theme_token
+    refresh = False
+    theme = None
+    for tok in str(text or '').strip().split():
+        if tok == '刷新':
+            refresh = True
+        else:
+            parsed = parse_theme_token(tok)
+            if parsed is not None and theme is None:
+                theme = parsed
+            else:
+                return False, None, False
+    return refresh, theme, True
+
+
 @sv_profile.on_command(("信息", "名片", "个人资料"),
     to_ai=ai_description("""查询当前用户本人绑定的妮姬个人资料，复用插件缓存；不接受他人UID或账号。
     当用户询问我的指挥官等级、推图进度、同步等级时调用。
@@ -177,12 +193,12 @@ async def send_profile_image(bot, ev, client, bind, data, *, policy=None):
 @profile_errors
 async def nikke_profile_cmd(bot: Bot, ev: Event):
     from ..nikke_message.persona import send_reply
-    arg = (ev.text or '').strip()
-    if arg == '刷新':
-        await nikke_profile_refresh_cmd(bot, ev)
+    refresh, theme, valid = _parse_profile_args(ev.text or '')
+    if not valid:
+        await send_reply(bot, ev, f'用法：{command_prefix()}信息 [官方/亮色/暗色] [刷新] / {command_prefix()}刷新信息', at_sender=True)
         return
-    if arg:
-        await send_reply(bot, ev, f'用法：{command_prefix()}信息 [刷新] / {command_prefix()}刷新信息', at_sender=True)
+    if refresh:
+        await nikke_profile_refresh_cmd(bot, ev, theme=theme)
         return
     if not await get_policy().query_allowed(ev.group_id):
         await send_reply(bot, ev, '本群未开放妮姬查询，请联系群管理员或 Bot 主。', at_sender=True)
@@ -194,7 +210,7 @@ async def nikke_profile_cmd(bot: Bot, ev: Event):
 
     try:
         data = await _profile_data(client, bind)
-        await send_profile_image(bot, ev, client, bind, data)
+        await send_profile_image(bot, ev, client, bind, data, theme=theme)
     except ProfileCooldown:
         await send_reply(bot, ev, '资料刷新较频繁，请至少等待5秒后再查询。', at_sender=True)
     except NikkeLoginRequired:
@@ -215,7 +231,7 @@ async def nikke_profile_cmd(bot: Bot, ev: Event):
 
 @sv_profile.on_fullmatch(('刷新信息', '信息刷新'))
 @profile_errors
-async def nikke_profile_refresh_cmd(bot: Bot, ev: Event):
+async def nikke_profile_refresh_cmd(bot: Bot, ev: Event, *, theme: str | None = None):
     from ..nikke_user.panel_refresh import ensure_profile
     from ..nikke_roster.commands import allowed
     from ..nikke_roster.service import RosterCooldown
@@ -232,7 +248,7 @@ async def nikke_profile_refresh_cmd(bot: Bot, ev: Event):
         from ..nikke_message.persona import wait_profile_refresh
         await send_reply(bot, ev, wait_profile_refresh(), at_sender=True)
         data = await ensure_profile(client, bind, refresh=True)
-        await send_profile_image(bot, ev, client, bind, data, policy=policy)
+        await send_profile_image(bot, ev, client, bind, data, policy=policy, theme=theme)
     except RosterCooldown as exc:
         await send_reply(bot, ev, str(exc), at_sender=True)
     except NikkeLoginRequired:

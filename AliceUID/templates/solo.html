@@ -5,10 +5,13 @@
 <style>
 {% include 'alice_v2_tokens.css' %}
 {% include 'solo_v2.css' %}
+{% if card_theme == 'official' %}
+{% include 'nikke_official_v3.css' %}
+{% endif %}
 </style>
 </head>
 <body>
-<main class="page solo-page">
+<main class="page solo-page {{ card_theme }}">
   <header class="bento-card hero">
     <div class="hero-top">
       <div class="hero-title">

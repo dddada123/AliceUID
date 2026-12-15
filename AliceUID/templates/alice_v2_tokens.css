@@ -31,7 +31,7 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
 .avatar-glass{
   position:relative;display:flex;align-items:center;justify-content:center;
   flex:none;overflow:hidden;
-  background:{{ 'rgba(255,255,255,0.38)' if card_theme=='light' else 'rgba(8,16,30,0.46)' }};
+  background:{{ 'rgba(255,255,255,0.38)' if card_theme!='dark' else 'rgba(8,16,30,0.46)' }};
   box-shadow:0 4px 14px rgba(8,18,32,0.16);
 }
 .card.avatar-glass{display:block}
@@ -39,8 +39,8 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
 .avatar-glass-edge{
   position:absolute;left:0;top:0;width:100%;height:100%;border-radius:inherit;
   z-index:5;pointer-events:none;
-  border:1px solid {{ 'rgba(255,255,255,0.92)' if card_theme=='light' else 'rgba(166,198,232,0.58)' }};
-  box-shadow:inset 0 1px 1px {{ 'rgba(255,255,255,0.75)' if card_theme=='light' else 'rgba(255,255,255,0.28)' }},inset 0 -1px 2px {{ 'rgba(19,37,56,0.12)' if card_theme=='light' else 'rgba(0,0,0,0.24)' }};
+  border:1px solid {{ 'rgba(255,255,255,0.92)' if card_theme!='dark' else 'rgba(166,198,232,0.58)' }};
+  box-shadow:inset 0 1px 1px {{ 'rgba(255,255,255,0.75)' if card_theme!='dark' else 'rgba(255,255,255,0.28)' }},inset 0 -1px 2px {{ 'rgba(19,37,56,0.12)' if card_theme!='dark' else 'rgba(0,0,0,0.24)' }};
 }
 
 /* 光学纵向居中胶囊 (修复 pytakumi + AaZongYiYuan-2.ttf 基线偏上) */
@@ -74,20 +74,20 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
   text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;
 }
 .line.rare{
-  background:{{ 'rgba(22,104,184,0.12)' if card_theme=='light' else 'rgba(107,196,255,0.14)' }};
-  border-color:{{ 'rgba(22,104,184,0.30)' if card_theme=='light' else 'rgba(107,196,255,0.32)' }};
+  background:{{ 'rgba(22,104,184,0.12)' if card_theme!='dark' else 'rgba(107,196,255,0.14)' }};
+  border-color:{{ 'rgba(22,104,184,0.30)' if card_theme!='dark' else 'rgba(107,196,255,0.32)' }};
 }
 .line-rare-bar{
   position:absolute;left:0;top:4px;bottom:4px;width:3px;border-radius:0 3px 3px 0;
-  background:{{ '#1668B8' if card_theme=='light' else '#6BC4FF' }};
+  background:{{ '#1668B8' if card_theme!='dark' else '#6BC4FF' }};
 }
-.line.rare .line-value{color:{{ '#125396' if card_theme=='light' else '#81D0FF' }}}
-.line.rare .line-level{color:{{ '#1668B8' if card_theme=='light' else '#9DD8FF' }}}
+.line.rare .line-value{color:{{ '#125396' if card_theme!='dark' else '#81D0FF' }}}
+.line.rare .line-level{color:{{ '#1668B8' if card_theme!='dark' else '#9DD8FF' }}}
 
 .line.max{
-  background:{{ 'linear-gradient(105deg,#122035,#1B2F4D)' if card_theme=='light' else 'linear-gradient(105deg,#050911,#0D1524)' }};
-  border:1px solid {{ '#CFA148' if card_theme=='light' else '#D5A94E' }};
-  box-shadow:{{ '0 2px 6px rgba(18,32,53,0.20)' if card_theme=='light' else '0 2px 6px rgba(0,0,0,0.55), 0 0 8px rgba(235,178,65,0.22)' }};
+  background:{{ 'linear-gradient(105deg,#122035,#1B2F4D)' if card_theme!='dark' else 'linear-gradient(105deg,#050911,#0D1524)' }};
+  border:1px solid {{ '#CFA148' if card_theme!='dark' else '#D5A94E' }};
+  box-shadow:{{ '0 2px 6px rgba(18,32,53,0.20)' if card_theme!='dark' else '0 2px 6px rgba(0,0,0,0.55), 0 0 8px rgba(235,178,65,0.22)' }};
 }
 .line-max-bar{
   position:absolute;left:0;top:3px;bottom:3px;width:3px;border-radius:0 3px 3px 0;

@@ -60,7 +60,7 @@ async def _solo_command(bot,ev,state=None):
         selection = parse_selection(ev.text)
     except ValueError:
         from ..nikke_message.persona import send_reply
-        await send_reply(bot, ev, f'用法：{command_prefix()}个人突袭推荐[火/水/风/电/铁][刷新] [亮色/暗色/随机]（不填属性默认跟随当期赛季）', at_sender=True)
+        await send_reply(bot, ev, f'用法：{command_prefix()}个人突袭推荐[火/水/风/电/铁][刷新] [官方/亮色/暗色/随机]（不填属性默认跟随当期赛季）', at_sender=True)
         return
     refresh = selection.refresh
     refresh_command = f'{command_prefix()}个人突袭推荐{selection.suffix}刷新'

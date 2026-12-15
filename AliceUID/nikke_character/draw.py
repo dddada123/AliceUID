@@ -328,6 +328,14 @@ def render_character_html(context: dict, style: str | None = None, theme: str | 
         context['art_shadow_url'], context['art_shadow_style'] = portrait_shadow(context['wide_art_url'], context['wide_art_style'], glow=context['card_theme'] == 'dark')
     elif style == 'compact':
         context['art_shadow_url'], context['art_shadow_style'] = portrait_shadow(context['compact_portrait_url'], context['portrait_style'], glow=context['card_theme'] == 'dark')
+    from ..nikke_render.theme import official_diag_uris
+    if context.get('card_theme') == 'official':
+        diag_dark, diag_light = official_diag_uris()
+        context['official_diag_dark_uri'] = diag_dark
+        context['official_diag_light_uri'] = diag_light
+    else:
+        context['official_diag_dark_uri'] = ''
+        context['official_diag_light_uri'] = ''
     template = layout.template
     from ..nikke_render.fonts import apply_font_html
     return apply_font_html(_ENV.get_template(template).render(**context), embed=False)
@@ -363,7 +371,7 @@ async def draw_character(context: dict, style: str | None = None, theme: str | N
             skin_val = resources._selected_skin(context)
         except Exception:
             pass
-    stable.update(render_version='alice-v1414-bento-1',
+    stable.update(render_version='alice-v1501-bento-1',
                   theme=theme,style=style,presentation_mode=character_presentation_mode(),
                   wide_art_scale=get_wide_art_scale_offset(),
                   aliases=aliases_for_code(code),

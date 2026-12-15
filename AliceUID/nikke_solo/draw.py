@@ -23,7 +23,7 @@ def get_solo_theme_mode():
         value = AliceUIDConfig.get_config(THEME_KEY).data
     except (ImportError,AttributeError,KeyError,RuntimeError,TypeError):
         return 'dark'
-    return value if value in ('light','dark','random') else 'dark'
+    return value if value in ('light','dark','official','random') else 'dark'
 
 def rounded_png(data, radius=22):
     validate_png(data)
@@ -98,10 +98,12 @@ def solo_html(image, bind, region, theme=None):
     from ..nikke_render.fonts import apply_font_html
     from ..nikke_render.icon_effects import prepare_light_icon
     from ..nikke_render.theme import v2_theme_tokens
-    theme_key = get_card_theme(theme if theme in ('light','dark','random') else get_solo_theme_mode())
-    elem_icon, elem_shadow = prepare_light_icon(presentation.get('element_icon') or '', theme_key)
-    curr_icon, curr_shadow = prepare_light_icon(presentation.get('current_element_icon') or '', theme_key)
-    ref_icon, ref_shadow = prepare_light_icon(presentation.get('reference_element_icon') or '', theme_key)
+    theme_key = get_card_theme(theme if theme in ('light','dark','official','random') else get_solo_theme_mode())
+    icon_theme = 'light' if theme_key == 'official' else theme_key
+    elem_icon, elem_shadow = prepare_light_icon(presentation.get('element_icon') or '', icon_theme)
+    curr_icon, curr_shadow = prepare_light_icon(presentation.get('current_element_icon') or '', icon_theme)
+    ref_icon, ref_shadow = prepare_light_icon(presentation.get('reference_element_icon') or '', icon_theme)
+    shot_radius = 6 if theme_key == 'official' else 22
     ctx = apply_theme(dict(commander_name=bind.nickname or '昵称未知',commander_uid=bind.uid or '未知',
         commander_region=region.label,weakness=image.weakness,rank_season=image.rank_season,
         query_mode='自动跟随赛季' if image.site.get('mode', 'default') == 'default' else '手动指定',
@@ -120,9 +122,9 @@ def solo_html(image, bind, region, theme=None):
         site_current_raid=image.site.get('current_raid'),source_time=source_time,
         captured_at=datetime.fromtimestamp(image.captured_at, ZoneInfo('Asia/Shanghai')).strftime('%Y-%m-%d %H:%M:%S'),
         notes=image.notes,image_height=height,
-        image_uri='data:image/png;base64,'+base64.b64encode(rounded_png(image.png)).decode()),
+        image_uri='data:image/png;base64,'+base64.b64encode(rounded_png(image.png, radius=shot_radius)).decode()),
         theme_key,scene_width=1072,scene_height=height+500)
-    ctx.update(v2_theme_tokens(None, ctx['card_theme']))
+    ctx.update(v2_theme_tokens(None, 'light' if ctx['card_theme'] == 'official' else ctx['card_theme']))
     ctx['font_family'] = 'MiSans'
     return apply_font_html(ENV.get_template('solo.html').render(**ctx), embed=False)
 

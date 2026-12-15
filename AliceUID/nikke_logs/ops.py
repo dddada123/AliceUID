@@ -131,6 +131,15 @@ async def collect_self_check_data() -> dict:
         'text_prefix': '⚠️ ' if comm_paused else '✅ ',
     })
 
+    card_theme = str(AliceUIDConfig.get_config('AliceUID_CardTheme').data or 'random')
+    char_style = str(AliceUIDConfig.get_config('AliceUID_CharacterCardStyle').data or '横版亮色')
+    services.append({
+        'label': '卡片主题配置',
+        'level': 'ok',
+        'detail': f'全局：{card_theme} ｜ 角色：{char_style}',
+        'text_prefix': '✅ ',
+    })
+
     try:
         from ..nikke_message import _paused, _image_paused, _login_paused
         now = monotonic()

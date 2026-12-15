@@ -67,10 +67,10 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
   position:relative;overflow:hidden;flex:none;
 }
 .res-side-bar{position:absolute;left:0;top:11px;bottom:11px;width:3.5px;border-radius:0 3px 3px 0}
-.res-side-bar.blue{background:{{ '#1565B4' if card_theme=='light' else '#6BC4FF' }}}
-.res-side-bar.red{background:{{ '#D43D51' if card_theme=='light' else '#FF6E7A' }}}
-.res-side-bar.gold{background:{{ '#D4941A' if card_theme=='light' else '#F0C362' }}}
-.res-side-bar.silver{background:{{ '#6E7B8C' if card_theme=='light' else '#B4C2D4' }}}
+.res-side-bar.blue{background:{{ '#1565B4' if card_theme!='dark' else '#6BC4FF' }}}
+.res-side-bar.red{background:{{ '#D43D51' if card_theme!='dark' else '#FF6E7A' }}}
+.res-side-bar.gold{background:{{ '#D4941A' if card_theme!='dark' else '#F0C362' }}}
+.res-side-bar.silver{background:{{ '#6E7B8C' if card_theme!='dark' else '#B4C2D4' }}}
 .res-side-bar.rainbow{background:linear-gradient(180deg,#FF5E7E 0%,#FFAE42 25%,#4CD97B 50%,#38BDF8 75%,#A855F7 100%)}
 
 .res-left{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
@@ -113,9 +113,9 @@ body{font-family:'{{ font_family }}','Microsoft YaHei','MiSans',sans-serif}
   display:flex;align-items:center;justify-content:space-between;gap:6px;overflow:hidden;
 }
 .yield-bar{position:absolute;left:0;top:8px;bottom:8px;width:2.5px;border-radius:0 3px 3px 0}
-.yield-bar.red{background:{{ '#D43D51' if card_theme=='light' else '#FF6E7A' }}}
-.yield-bar.gold{background:{{ '#D4941A' if card_theme=='light' else '#F0C362' }}}
-.yield-bar.blue{background:{{ '#1565B4' if card_theme=='light' else '#6BC4FF' }}}
+.yield-bar.red{background:{{ '#D43D51' if card_theme!='dark' else '#FF6E7A' }}}
+.yield-bar.gold{background:{{ '#D4941A' if card_theme!='dark' else '#F0C362' }}}
+.yield-bar.blue{background:{{ '#1565B4' if card_theme!='dark' else '#6BC4FF' }}}
 .yield-left{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
 .yield-icon{width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center}
 .yield-icon img{width:22px;height:22px;object-fit:contain;display:block}

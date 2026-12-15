@@ -24,7 +24,7 @@ def render_profile_html(context: dict) -> str:
     from ..nikke_render.fonts import apply_font_html
     from ..nikke_resource.cache import PLACEHOLDER
     result = apply_theme(context, context.get('card_theme'), with_wallpaper=False)
-    result.update(wide_backdrop(result['card_theme'], background_name=context.get('wide_background_name')))
+    result.update(wide_backdrop(result['card_theme'], result.get('glass_strength', 0), background_name=context.get('wide_background_name')))
     defaults = [('作战人员', '—'), ('部队战斗力', '—'), ('时装', '—'), ('苏醒日', '—'), ('同步等级', '—'), ('超频模式', '—')]
     stats = list(result.get('stats') or [])
     for label, value in defaults[len(stats):]:
@@ -38,9 +38,10 @@ def render_profile_html(context: dict) -> str:
     team = [dict(row) for row in (result.get('top_nikke') or [])[:5]]
     lead_index = profile_lead_index(team)
     lead = dict(team[lead_index]) if team else dict(name='暂无展示角色', level='—', combat_text='—', rarity='—', role_icons=[], star_states=[], core_display='')
+    lead_icon_theme = 'dark' if result['card_theme'] == 'official' else result['card_theme']
     lead_role_icons = []
     for icon in lead.get('role_icons') or []:
-        fg, sh = prepare_light_icon(icon.get('icon_url'), result['card_theme'])
+        fg, sh = prepare_light_icon(icon.get('icon_url'), lead_icon_theme)
         lead_role_icons.append(dict(icon, icon_url=fg, icon_shadow_url=sh))
     lead['role_icons'] = lead_role_icons
     result.update(top_nikke=team, lead=lead, squad_nikke=[row for index, row in enumerate(team) if index != lead_index])
@@ -76,7 +77,8 @@ def render_profile_html(context: dict) -> str:
 
     # Bento v2 theme tokens (unified gold on dark, crimson on light)
     color = result['card_theme']
-    v2_base = v2_theme_tokens(None, color)
+    v2_color = 'light' if color == 'official' else color
+    v2_base = v2_theme_tokens(None, v2_color)
     result['palette'] = v2_base['palette']
     result['accent'] = v2_base['element_accent']
     result['lead_accent'] = v2_base['element_accent']
@@ -91,49 +93,70 @@ def render_profile_html(context: dict) -> str:
     result['squad_fallback'] = bool(result.get('team_source')) and result.get('team_source') != '个人主页展示队伍'
     result['lead_name_font_size'] = 20 if len(str(lead.get('name') or '')) >= 8 else 23
     corp_icons = result.get('_corp_icons') or {}
+    corp_icon_theme = 'light' if color == 'official' else color
     towers = []
     for t in (result.get('corp_towers') or []):
-        fg, sh = prepare_light_icon(t.get('icon_url') or corp_icons.get(t.get('label'), ''), color)
+        fg, sh = prepare_light_icon(t.get('icon_url') or corp_icons.get(t.get('label'), ''), corp_icon_theme)
         towers.append(dict(t, icon_url=fg, icon_shadow_url=sh))
     result['corp_towers'] = towers
     if not result.get('lead_corp_watermark_url'):
-        result['lead_corp_watermark_url'] = next(
-            (r.get('icon_url') for r in (lead.get('role_icons') or []) if isinstance(r, dict) and r.get('kind') == 'corporation' and r.get('icon_url')),
+        # 复用与背景同源的亮/暗企业水印，避免主推铭牌黑标污染半透底水印
+        wm_raw = next(
+            (r.get('icon_url') for r in (team[lead_index].get('role_icons') or []) if isinstance(r, dict) and r.get('kind') == 'corporation' and r.get('icon_url')) if team else (),
             '',
         )
-        result['lead_corp_watermark_shadow_url'] = next(
-            (r.get('icon_shadow_url') for r in (lead.get('role_icons') or []) if isinstance(r, dict) and r.get('kind') == 'corporation' and r.get('icon_url')),
-            '',
-        )
+        if wm_raw:
+            wm_fg, wm_sh = prepare_light_icon(wm_raw, corp_icon_theme)
+            result['lead_corp_watermark_url'] = wm_fg
+            result['lead_corp_watermark_shadow_url'] = wm_sh
+        else:
+            result['lead_corp_watermark_url'] = ''
+            result['lead_corp_watermark_shadow_url'] = ''
     else:
-        wm_fg, wm_sh = prepare_light_icon(result.get('lead_corp_watermark_url'), color)
+        wm_fg, wm_sh = prepare_light_icon(result.get('lead_corp_watermark_url'), corp_icon_theme)
         result['lead_corp_watermark_url'] = wm_fg
         result['lead_corp_watermark_shadow_url'] = wm_sh
+    from ..nikke_render.theme import official_diag_uris
+    if color == 'official':
+        diag_dark, diag_light = official_diag_uris()
+        result['official_diag_dark_uri'] = diag_dark
+        result['official_diag_light_uri'] = diag_light
+    else:
+        result['official_diag_dark_uri'] = ''
+        result['official_diag_light_uri'] = ''
     result['font_family'] = 'MiSans'
     return apply_font_html(_env.get_template('profile.html').render(**result), embed=False)
 
 
-async def draw_profile(context: dict) -> bytes:
+async def draw_profile(context: dict, *, theme: str | None = None) -> bytes:
     from ..nikke_render.render import render_html
     from ..nikke_resource.service import get_resources
     from ..nikke_render.cache import get_card_cache, fingerprint, card_key
+    from ..nikke_render.theme import get_card_theme, get_card_theme_mode
     from ..nikke_resource.special_art import special_art_cache_token
     resources = get_resources()
+    if theme in ('light', 'dark', 'official'):
+        context = dict(context, card_theme=theme)
+        theme_slot = theme
+    else:
+        theme_slot = get_card_theme_mode()
     cache = get_card_cache() if context.get('_cache_scope') else None
-    slot = fingerprint(['profile', context.get('_cache_scope')])
+    slot = fingerprint(['profile', 'alice-v1501-profile-1', context.get('_cache_scope'), theme_slot])
     dependencies = cache.dependencies(slot) if cache else []
     team = context.get('top_nikke') or []
     lead = team[profile_lead_index(team)] if team else {}
     lead_rid = lead.get('resource_id') if isinstance(lead, dict) else None
     lead_skin = resources._selected_skin(lead) if isinstance(lead, dict) and callable(getattr(resources, '_selected_skin', None)) else 0
     sp_token = special_art_cache_token(lead_rid, lead_skin)
-    key = lambda: fingerprint([card_key(context, resources, dependencies=dependencies), sp_token])
+    key = lambda: fingerprint([card_key(context, resources, dependencies=dependencies), sp_token, theme_slot])
     async def build():
         from ..nikke_resource.cache import track_assets
         with track_assets() as paths:
             prepared = await resources.prepare_profile(context)
             from .presentation import prepare_profile_art
             prepared = await prepare_profile_art(prepared, resources)
+            if not prepared.get('card_theme'):
+                prepared = dict(prepared, card_theme=get_card_theme(theme_slot))
         dependencies[:] = sorted(paths)
         dependency = key()
         image = await render_html(render_profile_html(prepared), root_width=1280)

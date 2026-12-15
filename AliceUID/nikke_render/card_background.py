@@ -14,8 +14,9 @@ BACKGROUND_ROOT = media_path('card_bg')
 
 def background_candidates(theme='dark'):
     from .background_sources import get_background_provider
+    resolved = 'light' if theme == 'official' else theme
     return tuple(sorted(
-        p for p in get_background_provider().candidates(theme)
+        p for p in get_background_provider().candidates(resolved)
         if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
     ))
 
@@ -108,6 +109,8 @@ WIDE_HEIGHT = 810
 
 
 def wide_background_candidates(theme=None):
+    if theme == 'official':
+        theme = 'light'
     themes = ('light',) if theme == 'light' else ('dark',) if theme == 'dark' else ('light', 'dark')
     found = []
     for t in themes:

@@ -65,18 +65,31 @@ def compact_number(value):
 
 
 def parse_status_args(text, kind):
+    refresh, layout, theme, valid = parse_status_command_args(text, kind)
+    if not valid or theme is not None:
+        return None, None, False
+    return refresh, layout, True
+
+
+def parse_status_command_args(text, kind):
+    from ..nikke_render.theme import parse_theme_token
     tokens = [part for part in (text or '').strip().split() if part]
     refresh = False
     layout = None
+    theme = None
     allowed_layouts = ('紧凑', '详细') if kind == 'resources' else ()
     for tok in tokens:
         if tok == '刷新':
             refresh = True
-        elif tok in allowed_layouts:
+        elif tok in allowed_layouts and layout is None:
             layout = tok
         else:
-            return None, None, False
-    return refresh, layout, True
+            parsed = parse_theme_token(tok)
+            if parsed is not None and theme is None and kind == 'resources':
+                theme = parsed
+            else:
+                return None, None, None, False
+    return refresh, layout, theme, True
 
 
 def storage_estimates(storage, fetched_at):

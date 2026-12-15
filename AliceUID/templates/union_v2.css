@@ -46,7 +46,7 @@ html,body{width:1000px;margin:0;padding:0}
 .panel{padding:18px 22px;display:flex;flex-direction:column;gap:12px}
 .panel-head{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding-bottom:8px;border-bottom:1px dashed {{ 'rgba(25,50,82,0.16)' if card_theme=='light' else 'rgba(176,208,242,0.22)' }};
+  padding-bottom:8px;border-bottom:1px dashed {{ 'rgba(25,50,82,0.16)' if card_theme!='dark' else 'rgba(176,208,242,0.22)' }};
 }
 .panel-head h2{margin:0;font-size:19px;line-height:24px;font-weight:800;color:{{ palette.ink }}}
 .panel-head-sub{font-size:11px;font-weight:700;color:{{ palette.muted }}}
@@ -85,7 +85,7 @@ html,body{width:1000px;margin:0;padding:0}
 .rank-table{width:100%;border-collapse:separate;border-spacing:0 5px}
 .rank-table th{
   text-align:left;vertical-align:middle;font-size:11px;font-weight:800;color:{{ palette.muted }};
-  padding:7px 12px;background:{{ 'rgba(255,255,255,0.42)' if card_theme=='light' else 'rgba(255,255,255,0.08)' }};
+  padding:7px 12px;background:{{ 'rgba(255,255,255,0.42)' if card_theme!='dark' else 'rgba(255,255,255,0.08)' }};
 }
 .rank-table th:first-child{border-radius:8px 0 0 8px}
 .rank-table th:last-child{border-radius:0 8px 8px 0}

@@ -35,6 +35,8 @@ class LocalBackgroundProvider:
         self.custom_root = Path(root) if root else None
 
     def candidates(self, theme):
+        if theme == 'official':
+            theme = 'light'
         if theme not in ('dark', 'light'):
             raise ValueError('unknown background theme')
         legacy_prefix = '暗色背景' if theme == 'dark' else '亮色背景'
