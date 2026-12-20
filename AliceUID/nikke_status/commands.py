@@ -95,6 +95,14 @@ async def nikke_boss_health_cmd(bot,ev):
     await _query(bot,ev,'bosses')
 
 
-@sv_status.on_command(('资源查询', '资源', '保管箱'))
+@sv_status.on_command(('资源查询', '保管箱'), block=True)
 async def nikke_resource_status_cmd(bot,ev):
+    await _query(bot,ev,'resources')
+
+
+@sv_status.on_command('资源')
+async def nikke_resource_alias_cmd(bot,ev):
+    text=(getattr(ev,'text','') or '').strip()
+    if text.startswith('查询'):
+        return
     await _query(bot,ev,'resources')

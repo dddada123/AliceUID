@@ -1,6 +1,12 @@
 ﻿# CHANGELOG
 
-当前版本 **1.5.02**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.4.22` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.4.22_20261213.md`](assets/doc_backup/CHANGELOG_v1.4.22_20261213.md) 与 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+当前版本 **1.5.03**。相近小版本按功能阶段归档汇总，保留核心特性、重要修复与升级注意事项。使用说明见 [README](README.md)，架构与开发约定见 [开发文档](DEVELOPMENT.md)；`1.4.22` 及之前的逐版完整历史记录已归档至 [`assets/doc_backup/CHANGELOG_v1.4.22_20261213.md`](assets/doc_backup/CHANGELOG_v1.4.22_20261213.md) 与 [`assets/doc_backup/CHANGELOG_v1.3.09_20261124.md`](assets/doc_backup/CHANGELOG_v1.3.09_20261124.md)。
+
+---
+
+## 1.5.03 · 修复 `nk资源查询` 双触发误报用法提示（2026-12-20）
+
+- **命令拆分与短词让路**：修复 `nikke_status/commands.py` 将 `('资源查询', '资源', '保管箱')` 注册在同一触发器元组中导致发送 `nk资源查询` 时先命中短词 `'资源'`（余留 `'查询'` 触发误报 `用法：...`）再出图的问题；拆分后 `('资源查询', '保管箱')` 使用 `block=True`，`'资源'` 保持 `block=False` 并在 `text.startswith('查询')` 时直接让路，兼容新老版本 GsCore 分发顺序且不与 GsCore 内置指令冲突。
 
 ---
 
